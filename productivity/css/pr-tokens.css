@@ -3,14 +3,9 @@
    ──────────────────────────────────────────────────────────────────
    Direção: MESA DE TRABALHO — papel e tinta. Fundo de papel quente, tinta
    azul-noite, filetes finos, cantos pequenos (6px, o vocabulário das
-   ferramentas que se ensinam aqui). A cor só existe com FUNÇÃO: as quatro
-   espécies de coisas do sistema têm uma cor cada uma, e essa cor é a mesma
-   em todo o site (mapa, exercícios, playground, diretório):
-
-     Ações       → vermelho-tomate   (fazer, insistir, verificar)
-     Informação  → azul              (ouvi, decidi, aprendi)
-     Hoje        → amarelo marcador  (o foco do dia, descartável)
-     Estrutura   → verde-petróleo    (projetos, equipas, pessoas)
+   ferramentas). A cor só existe com FUNÇÃO: cada tema dos conceitos tem uma
+   cor (--th-*), a mesma em etiquetas, filtros e mosaicos. As --k-* antigas
+   ficam como paleta de base (estados, seleção).
 
    Tipo: Fraunces (títulos, serifa suave de caderno), Inter (interface — a
    mesma do portal) e JetBrains Mono (consultas, filtros, quick-add — a
@@ -43,6 +38,15 @@
   --k-info:    #2f66cc;  --k-info-tx: #2155b5;  --k-info-bg: rgba(47,102,204,.10);
   --k-today:   #e9b21f;  --k-today-tx:#855a00;  --k-today-bg:rgba(233,178,31,.18);
   --k-str:     #13806f;  --k-str-tx:  #0d6f60;  --k-str-bg:  rgba(19,128,111,.10);
+
+  /* temas dos conceitos: --th-*-tx para texto (≥4.5:1 sobre o fundo tingido), --th-* para formas */
+  --th-org:  #2f66cc; --th-org-tx:  #2155b5; --th-org-bg:  rgba(47,102,204,.10);
+  --th-time: #13806f; --th-time-tx: #0d6f60; --th-time-bg: rgba(19,128,111,.10);
+  --th-pri:  #d0482b; --th-pri-tx:  #b0371b; --th-pri-bg:  rgba(208,72,43,.10);
+  --th-proc: #d99a00; --th-proc-tx: #855a00; --th-proc-bg: rgba(233,178,31,.18);
+  --th-hab:  #3f8a2e; --th-hab-tx:  #2f6b21; --th-hab-bg:  rgba(63,138,46,.11);
+  --th-foc:  #7a4fc2; --th-foc-tx:  #6339a8; --th-foc-bg:  rgba(122,79,194,.10);
+  --th-dec:  #b8417a; --th-dec-tx:  #9a2f63; --th-dec-bg:  rgba(184,65,122,.10);
 
   --pr-focus:  #2f66cc;
   --pr-ok:     #13806f;
@@ -113,6 +117,13 @@ body.dark {
   --k-info:    #6f98ee;  --k-info-tx: #8db0f6;  --k-info-bg: rgba(111,152,238,.14);
   --k-today:   #f0c24a;  --k-today-tx:#f0c24a;  --k-today-bg:rgba(240,194,74,.14);
   --k-str:     #3fb7a1;  --k-str-tx:  #5ccbb5;  --k-str-bg:  rgba(63,183,161,.14);
+  --th-org:  #6f98ee; --th-org-tx:  #8db0f6; --th-org-bg:  rgba(111,152,238,.14);
+  --th-time: #3fb7a1; --th-time-tx: #5ccbb5; --th-time-bg: rgba(63,183,161,.14);
+  --th-pri:  #ec7457; --th-pri-tx:  #f2896f; --th-pri-bg:  rgba(236,116,87,.14);
+  --th-proc: #f0c24a; --th-proc-tx: #f0c24a; --th-proc-bg: rgba(240,194,74,.14);
+  --th-hab:  #7cc464; --th-hab-tx:  #8fd476; --th-hab-bg:  rgba(124,196,100,.14);
+  --th-foc:  #a888e6; --th-foc-tx:  #bba0f0; --th-foc-bg:  rgba(168,136,230,.15);
+  --th-dec:  #e07aa8; --th-dec-tx:  #ec92bb; --th-dec-bg:  rgba(224,122,168,.14);
   --pr-focus:  #8db0f6;
   --pr-ok:     #5ccbb5;
   --pr-warn:   #f0c24a;

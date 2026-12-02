@@ -2,7 +2,7 @@
    Diogo Productivity — shell do microsite (/productivity/)
    ──────────────────────────────────────────────────────────────────
    Mesmo padrão do microsite da Fotografia: router por HASH (o GitHub
-   Pages não reescreve caminhos), área ativa na navegação 01–04, tema,
+   Pages não reescreve caminhos), área ativa na navegação 01–02, tema,
    língua (o I18n partilhado do portal), índice móvel e service worker
    próprio (caches prod-*).
    ══════════════════════════════════════════════════════════════════ */
@@ -28,7 +28,7 @@ const PrNav = (function () {
     if (how === 'pop') {
       const y = _scroll[r];
       if (y != null) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y })));
-    } else if (prev !== null && (head(prev) !== head(r) || r.split('/').length !== prev.split('/').length || !PrApp.sameScreen(prev, r))) {
+    } else if (how !== 'keep' && prev !== null && (head(prev) !== head(r) || r.split('/').length !== prev.split('/').length || !PrApp.sameScreen(prev, r))) {
       window.scrollTo({ top: 0 });
     }
   }

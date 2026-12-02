@@ -14,10 +14,10 @@
      cache só quando offline;
    • Google Fonts → cache primeiro;
    • o resto (ícones) → cache primeiro + revalidação em fundo.
-   Não há dados remotos: o mundo de exemplo vive no código e no
-   localStorage do visitante. Mudar CACHE quando muda código.
+   Não há dados remotos: conceitos e workflows vivem no código.
+   Mudar CACHE quando muda código.
    ══════════════════════════════════════════════════════════════════ */
-const CACHE = 'prod-v8';
+const CACHE = 'prod-v9';
 const FONTS = 'prod-fonts-v1';
 
 const STATIC = [
@@ -28,26 +28,14 @@ const STATIC = [
   '/productivity/icon-192.png',
   '/productivity/css/pr-tokens.css',
   '/productivity/css/pr-ui.css',
-  '/productivity/css/pr-learn.css',
-  '/productivity/css/pr-notion.css',
-  '/productivity/css/pr-explore.css',
-  '/productivity/css/pr-apply.css',
-  '/productivity/css/pr-mind.css',
+  '/productivity/css/pr-site.css',
+  '/productivity/css/pr-mock.css',
   '/productivity/js/pr-i18n.js',
   '/productivity/js/pr-core.js',
-  '/productivity/js/pr-seed.js',
-  '/productivity/js/pr-world.js',
-  '/productivity/js/pr-learn-content.js',
-  '/productivity/js/pr-mind-content.js',
-  '/productivity/js/pr-learn.js',
-  '/productivity/js/pr-notion.js',
-  '/productivity/js/pr-capture.js',
-  '/productivity/js/pr-tools-data.js',
-  '/productivity/js/pr-explore.js',
-  '/productivity/js/pr-week.js',
-  '/productivity/js/pr-apply.js',
-  '/productivity/js/pr-mind.js',
-  '/productivity/js/pr-mind-dir.js',
+  '/productivity/js/pr-concepts-a.js',
+  '/productivity/js/pr-concepts-b.js',
+  '/productivity/js/pr-flows.js',
+  '/productivity/js/pr-mock.js',
   '/productivity/js/pr-app.js',
   '/productivity/js/pr-shell.js',
   '/js/core/i18n.js',
