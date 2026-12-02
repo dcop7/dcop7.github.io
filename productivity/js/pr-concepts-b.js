@@ -109,7 +109,7 @@
     { id: 'procrastinacao-estruturada', th: ['proc'], ev: 'auth', books: ['perry'],
       name: B('Procrastinação estruturada', 'Structured procrastination'),
       one: B('Se vais fugir à tarefa A de qualquer maneira, foge para as tarefas B, C e D, que também são úteis.', 'If you are going to dodge task A anyway, dodge into tasks B, C and D, which are useful too.'),
-      src: B('John Perry, ensaio de 1996 e livro *The Art of Procrastination* (2012) — que lhe valeu um prémio Ig Nobel da literatura em 2011', 'John Perry, a 1996 essay and the book *The Art of Procrastination* (2012) — which earned him an Ig Nobel Prize in literature in 2011'),
+      src: B('John Perry, filósofo de Stanford: o ensaio *Structured Procrastination* (1996), que lhe valeu o Ig Nobel da literatura em 2011, e depois o livro *The Art of Procrastination* (2012)', 'John Perry, a Stanford philosopher: the essay *Structured Procrastination* (1996), which earned him the 2011 Ig Nobel Prize in literature, and later the book *The Art of Procrastination* (2012)'),
       how: [B('Aceita que há uma tarefa grande que vais evitar.', 'Accept that there is a big task you will avoid.'),
             B('Põe na lista, logo abaixo dela, tarefas úteis que fazes de bom grado.', 'Put useful tasks you are happy to do on the list, right below it.'),
             B('Enquanto foges da primeira, fazes as outras.', 'While dodging the first, you do the others.')],

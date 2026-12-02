@@ -17,6 +17,7 @@
       'pr.s.start': 'Começa por aqui', 'pr.s.books': 'Conceitos por livro', 'pr.s.week': 'Planear a semana',
       'pr.offline': 'Sem ligação. O que já abriste continua disponível.', 'pr.online': 'Ligação restabelecida.',
       'pr.site.tag': 'produtividade explicada de forma simples',
+      'pr.find': 'Procurar', 'pr.find.title': 'Procurar (tecla /)',
     },
     en: {
       'pr.skip': 'Skip to content', 'pr.nav.areas': 'Sections',
@@ -30,6 +31,7 @@
       'pr.s.start': 'Start here', 'pr.s.books': 'Concepts by book', 'pr.s.week': 'Plan your week',
       'pr.offline': 'Offline. What you have already opened is still available.', 'pr.online': 'Back online.',
       'pr.site.tag': 'productivity explained simply',
+      'pr.find': 'Search', 'pr.find.title': 'Search (/ key)',
     },
   });
 })();

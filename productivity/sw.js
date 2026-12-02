@@ -17,7 +17,7 @@
    Não há dados remotos: conceitos e workflows vivem no código.
    Mudar CACHE quando muda código.
    ══════════════════════════════════════════════════════════════════ */
-const CACHE = 'prod-v9';
+const CACHE = 'prod-v10';
 const FONTS = 'prod-fonts-v1';
 
 const STATIC = [
@@ -35,6 +35,7 @@ const STATIC = [
   '/productivity/js/pr-concepts-a.js',
   '/productivity/js/pr-concepts-b.js',
   '/productivity/js/pr-flows.js',
+  '/productivity/js/pr-flows-b.js',
   '/productivity/js/pr-mock.js',
   '/productivity/js/pr-app.js',
   '/productivity/js/pr-shell.js',
