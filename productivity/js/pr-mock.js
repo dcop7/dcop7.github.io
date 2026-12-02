@@ -42,8 +42,8 @@ const PrMock = (function () {
       if (b.li) return `<p class="pp-li pp-${b.b || 'task'}"><span class="pp-b">${BUL[b.b || 'task']}</span><span class="pp-x">${inl(b.li)}</span>${num(b.n)}</p>`;
       if (b.grid) {
         const g = b.grid;
-        return `<table class="pp-grid"><thead><tr><th></th>${g.days.map(d => `<th>${esc(L(d))}</th>`).join('')}</tr></thead><tbody>${g.rows.map((r, i) =>
-          `<tr><th>${inl(r)}</th>${g.days.map((_, j) => { const v = (g.marks[i] || [])[j]; return `<td>${v === 1 ? '×' : v === 2 ? '·' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>${num(b.n)}`;
+        return `<div class="pp-gw"><table class="pp-grid"><thead><tr><th></th>${g.days.map(d => `<th>${esc(L(d))}</th>`).join('')}</tr></thead><tbody>${g.rows.map((r, i) =>
+          `<tr><th>${inl(r)}</th>${g.days.map((_, j) => { const v = (g.marks[i] || [])[j]; return `<td>${v === 1 ? '×' : v === 2 ? '·' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>${num(b.n)}</div>`;
       }
       if (b.cols) return `<div class="pp-cols">${b.cols.map(c => `<div>${paperBlocks(c)}</div>`).join('')}</div>`;
       if (b.line) return '<hr class="pp-hr"/>';
@@ -146,9 +146,9 @@ const PrMock = (function () {
     const from = m.from || 8, to = m.to || 19, span = to - from;
     const hours = []; for (let h = from; h < to; h++) hours.push(h);
     const cols = m.days.map((d, i) => `<div class="cl-day"><p class="cl-dh${m.today === i ? ' on' : ''}">${esc(L(d))}</p><div class="cl-slots">
-      ${(m.ev || []).filter(e => e.d === i).map(e => `<div class="cl-ev cl-${e.c || 'a'}${e.ghost ? ' ghost' : ''}" style="top:${((e.s - from) / span * 100).toFixed(2)}%;height:${((e.e - e.s) / span * 100).toFixed(2)}%">
+      ${(m.ev || []).filter(e => e.d === i).map(e => `<div class="cl-ev cl-${e.c || 'a'}${e.ghost ? ' ghost' : ''}${e.e - e.s < 0.75 ? ' short' : ''}" style="top:${((e.s - from) / span * 100).toFixed(2)}%;height:${((e.e - e.s) / span * 100).toFixed(2)}%${e.w === 'l' ? ';right:51%' : e.w === 'r' ? ';left:50%' : ''}">
         <span>${inl(e.t)}</span>${e.e - e.s >= 1 ? `<small>${fmtH(e.s)}–${fmtH(e.e)}</small>` : ''}${num(e.n)}</div>`).join('')}</div></div>`).join('');
-    const inner = `<div class="cl-grid" style="--rows:${span};--cols:${m.days.length}"><div class="cl-hours"><p class="cl-dh">&nbsp;</p><div class="cl-hl">${hours.map(h => `<span>${h}h</span>`).join('')}</div></div>${cols}</div>`;
+    const inner = `<div class="cl-grid" style="--rows:${span};--cols:${m.days.length};--rh:${span <= 9 ? 32 : 26}px"><div class="cl-hours"><p class="cl-dh">&nbsp;</p><div class="cl-hl">${hours.map(h => `<span>${h}h</span>`).join('')}</div></div>${cols}</div>`;
     return frame('calendar', L(m.label) || tx('Calendário', 'Calendar'), inner);
   }
   const fmtH = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return H + (M ? ':' + String(M).padStart(2, '0') : 'h'); };

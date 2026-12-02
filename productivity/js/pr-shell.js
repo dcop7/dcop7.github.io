@@ -114,6 +114,12 @@ const PrShell = (function () {
     $('[data-menu-open]')?.addEventListener('click', openMenu);
     $('[data-menu-close]')?.addEventListener('click', closeMenu);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+    /* pesquisa global: lupa, "/" fora de campos de texto, ou Ctrl/Cmd+K */
+    $$('[data-find]').forEach(b => b.addEventListener('click', () => { closeMenu(); PrApp.openFind(); }));
+    document.addEventListener('keydown', e => {
+      const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+      if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.key || '').toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); closeMenu(); PrApp.openFind(); }
+    });
     $$('.pr-menu-list a').forEach(a => a.addEventListener('click', closeMenu));
 
     document.addEventListener('langchange', () => {

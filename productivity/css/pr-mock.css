@@ -44,9 +44,10 @@ body.dark .mk { border-color: rgba(0,0,0,.5); box-shadow: 0 10px 30px rgba(0,0,0
 .pp-hr { border: 0; border-top: 1.5px dashed #cfc6b0; margin: 10px 0 4px; }
 .pp-grid { border-collapse: collapse; margin-top: 8px; font: inherit; font-size: 17px; display: inline-table; }
 .pp-grid th { font-weight: 600; color: #2a4fae; padding: 0 8px 0 0; text-align: left; white-space: nowrap; }
-.pp-grid thead th { text-align: center; padding: 0; width: 24px; color: #8a8068; }
+.pp-grid thead th { text-align: center; padding: 0 1px; min-width: 24px; color: #8a8068; font-size: 14px; }
 .pp-grid td { width: 24px; height: 22px; border: 1.5px solid #c9c0aa; text-align: center; color: #26304a; font-weight: 600; }
-.pp-grid + .mk-n { vertical-align: top; margin-top: 10px; }
+.pp-gw { display: flex; align-items: flex-start; gap: 2px; margin-top: 4px; }
+.pp-gw .mk-n { margin-top: 10px; }
 
 /* ── app de tarefas (tipo Todoist) ── */
 .mk-tasks .mk-body { background: #fff; }
@@ -161,7 +162,7 @@ body.dark .mk { border-color: rgba(0,0,0,.5); box-shadow: 0 10px 30px rgba(0,0,0
 
 /* ── calendário ── */
 .mk-calendar .mk-body { background: #fff; }
-.cl-grid { flex: 1; display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); --rh: 24px; min-width: 0; }
+.cl-grid { flex: 1; display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); min-width: 0; }
 .cl-dh { height: 30px; font-size: 11.5px; font-weight: 600; color: #3c4043; text-align: center; padding-top: 8px; border-bottom: 1px solid #dadce0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cl-dh.on { color: #1a73e8; }
 .cl-hl { display: grid; grid-template-rows: repeat(var(--rows), var(--rh)); }
@@ -184,4 +185,74 @@ body.dark .mk { border-color: rgba(0,0,0,.5); box-shadow: 0 10px 30px rgba(0,0,0
   .pp-cols > div + div { border-left: 0; padding-left: 0; border-top: 1.5px dashed #cfc6b0; margin-top: 8px; padding-top: 4px; }
   .nt-board { grid-template-columns: 1fr 1fr; }
   .nt-props p { grid-template-columns: 90px 1fr auto; }
+}
+
+/* marcador a pulsar ("Ver no exemplo") */
+@keyframes mk-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,90,54,.35); } 50% { box-shadow: 0 0 0 9px rgba(255,90,54,.12); } }
+.mk-n.pulse { animation: mk-pulse .7s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .mk-n, .mk-n.pulse { transition: none; animation: none; } }
+
+/* calendário: eventos curtos numa só linha, marcador ao centro */
+.cl-ev.short { flex-direction: row; align-items: center; padding: 0 18px 0 5px; line-height: 1; font-size: 9.5px; }
+.cl-ev.short span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-ev.short .mk-n { top: 50%; transform: translateY(-50%) scale(.82); right: 2px; }
+.cl-ev.short .mk-n.hi { transform: translateY(-50%) scale(1.15); }
+
+/* Notion: tabela larga desliza dentro do print em vez de perder colunas */
+.nt-tw { overflow-x: auto; scrollbar-width: thin; }
+@container (max-width: 540px) {
+  .nt-table { min-width: 470px; }
+  .nt-page { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ── modo escuro: as apps também têm modo escuro; o papel fica papel, só mais baço ── */
+body.dark .mk-paper { filter: brightness(.9) saturate(.95); }
+body.dark .mk-bar { background: #2b2b2b; border-bottom-color: #1c1c1c; }
+body.dark .mk-bar span { color: #a3a3a3; }
+body.dark .mk-paper .mk-bar { background: #e9e3d4; border-bottom-color: #ddd5c2; }
+body.dark .mk-paper .mk-bar span { color: #8a8068; }
+body.dark .mk-n { box-shadow: 0 0 0 2px #1f1f1f; }
+body.dark .mk-paper .mk-n { box-shadow: 0 0 0 2px #fbf8f0; }
+/* app de tarefas */
+body.dark .mk-tasks .mk-body { background: #1f1f1f; color: #e8e8e8; }
+body.dark .tk-side { background: #282828; border-right-color: #333; color: #ddd; }
+body.dark .tk-si.on { background: #3b2a24; color: #ff8e70; }
+body.dark .tk-sh, body.dark .tk-si em { color: #999; }
+body.dark .tk-view, body.dark .tk-tx > p:first-child { color: #eee; }
+body.dark .tk-sub, body.dark .tk-meta, body.dark .tk-lab, body.dark .tk-proj { color: #9a9a9a; }
+body.dark .tk-quick { border-color: #3a3a3a; box-shadow: none; background: #262626; }
+body.dark .tk-qt .mk-at, body.dark .tk-qt .mk-tg { background: #322c4d; color: #b9a8ff; }
+body.dark .tk-gh { border-bottom-color: #333; color: #eee; }
+body.dark .tk-it { border-bottom-color: #2c2c2c; }
+body.dark .tk-ck { border-color: #777; }
+body.dark .tk-it.done .tk-ck { background: #666; border-color: #666; }
+body.dark .tk-it.done .tk-tx > p:first-child { color: #7a7a7a; }
+body.dark .tk-due { color: #4cc26b; }
+/* Notion */
+body.dark .mk-notion .mk-body { background: #191919; color: #d4d4d4; }
+body.dark .nt-title, body.dark .nt-table td, body.dark .nt-card, body.dark .nt-views span.on, body.dark .nt-rel { color: #e6e6e6; }
+body.dark .nt-path, body.dark .nt-props p > span:first-child, body.dark .nt-table th, body.dark .nt-views, body.dark .nt-cm, body.dark .nt-colh em { color: #8f8f8f; }
+body.dark .nt-props, body.dark .nt-views, body.dark .nt-table th, body.dark .nt-table td { border-color: #2f2f2f; }
+body.dark .nt-views span.on { box-shadow: inset 0 -2px 0 #e6e6e6; }
+body.dark .nt-call { background: #252525; }
+body.dark .nt-quote { border-left-color: #e6e6e6; }
+body.dark .nt-card { background: #252525; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+body.dark .nt-cb { border-color: #8f8f8f; }
+body.dark .nt-c-grey { background: #373737; } body.dark .nt-c-red { background: #5c2e2a; } body.dark .nt-c-blue { background: #213b4f; } body.dark .nt-c-green { background: #233b2b; }
+body.dark .nt-c-yellow { background: #56461f; } body.dark .nt-c-purple { background: #3e2e4c; } body.dark .nt-c-brown { background: #4a3328; }
+body.dark .nt-tag { color: #e6e6e6; }
+/* calendário */
+body.dark .mk-calendar .mk-body { background: #1f1f1f; }
+body.dark .cl-dh { color: #ccc; border-bottom-color: #3a3a3a; }
+body.dark .cl-dh.on { color: #8ab4f8; }
+body.dark .cl-hl span { color: #9aa0a6; }
+body.dark .cl-day { border-left-color: #3a3a3a; }
+body.dark .cl-slots { background: repeating-linear-gradient(180deg, transparent 0 calc(var(--rh) - 1px), #2c2c2c calc(var(--rh) - 1px) var(--rh)); }
+body.dark .cl-ev.ghost { background: repeating-linear-gradient(135deg, #2a2a2a 0 6px, #232323 6px 12px); border-color: #5f5f5f; color: #bdbdbd; }
+body.dark .cl-ev .mk-n { box-shadow: 0 0 0 1.5px #1f1f1f; }
+@container (max-width: 540px) {
+  .pp-grid { font-size: 15px; }
+  .pp-grid td { width: 19px; height: 20px; }
+  .pp-grid thead th { min-width: 19px; font-size: 12.5px; }
+  .pp-grid th { padding-right: 5px; }
 }

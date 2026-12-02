@@ -475,10 +475,10 @@ const PrFlows = (function () {
       tools: {
         calendar: {
           mock: { kind: 'calendar', days: [B('Seg 7', 'Mon 7'), B('Ter 8', 'Tue 8'), B('Qua 9', 'Wed 9'), B('Qui 10', 'Thu 10'), B('Sex 11', 'Fri 11')], from: 8, to: 18,
-            ev: [{ d: 1, s: 9, e: 11, t: B('Profundo: capítulo 3', 'Deep: chapter 3'), c: 'a', n: 1 }, { d: 3, s: 9, e: 11, t: B('Profundo: capítulo 3', 'Deep: chapter 3'), c: 'a' },
+            ev: [{ d: 1, s: 9, e: 10.5, t: B('Profundo: capítulo 3', 'Deep: chapter 3'), c: 'a', n: 1 }, { d: 3, s: 9, e: 11, t: B('Profundo: capítulo 3', 'Deep: chapter 3'), c: 'a' },
                  { d: 1, s: 11, e: 11.5, t: B('E-mail', 'Email'), c: 'e' }, { d: 3, s: 11, e: 11.5, t: B('E-mail', 'Email'), c: 'e' },
                  { d: 0, s: 10, e: 12, t: B('Reuniões', 'Meetings'), c: 'c' }, { d: 2, s: 14, e: 16, t: B('Reuniões', 'Meetings'), c: 'c' }, { d: 4, s: 10, e: 11, t: B('Reunião', 'Meeting'), c: 'c' },
-                 { d: 1, s: 10.85, e: 11, t: B('nota de retoma', 'resume note'), c: 'd', n: 5 },
+                 { d: 1, s: 10.5, e: 11, t: B('nota de retoma', 'resume note'), c: 'd', n: 5 },
                  { d: 0, s: 14, e: 15.5, t: B('Profundo: rever dados', 'Deep: review data'), c: 'a' }, { d: 4, s: 14, e: 15, t: B('Revisão semanal', 'Weekly review'), c: 'd' }] },
           setup: [B('Marca 2 a 4 blocos de 60–120 min por semana, de preferência de manhã ou no teu pico.', 'Book 2 to 4 blocks of 60–120 min a week, ideally in the morning or at your peak.'),
                   B('Dá-lhes um nome concreto ("Profundo: capítulo 3"), não "trabalho".', 'Give them a concrete name ("Deep: chapter 3"), not "work".'),
