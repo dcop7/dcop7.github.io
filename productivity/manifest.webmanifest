@@ -2,7 +2,7 @@
   "id": "/productivity/",
   "name": "Diogo Productivity",
   "short_name": "Productivity",
-  "description": "Um sistema pessoal de produtividade que se aprende a fazer: capturar, triar e rever. Simulação local, sem contas. Funciona offline.",
+  "description": "Produtividade explicada de forma simples: conceitos (de onde vêm e o que diz a investigação) e workflows passo a passo. Funciona offline.",
   "lang": "pt-PT",
   "start_url": "/productivity/",
   "scope": "/productivity/",
@@ -18,8 +18,7 @@
     { "src": "/productivity/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Playground de bases de dados", "url": "/productivity/#experimentar/notion", "description": "Propriedades, vistas, relações e rollups" },
-    { "name": "Uma semana no sistema", "url": "/productivity/#aplicar/semana", "description": "Big 3, chegadas e revisão semanal" },
-    { "name": "Diretório de ferramentas", "url": "/productivity/#explorar/ferramentas", "description": "Planos grátis verificados, por papel" }
+    { "name": "Conceitos", "url": "/productivity/#conceitos", "description": "Produtividade, tempo, prioridades, hábitos, foco e decisões" },
+    { "name": "Workflows", "url": "/productivity/#workflows", "description": "Rotinas passo a passo com exemplos em várias ferramentas" }
   ]
 }
