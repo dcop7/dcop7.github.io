@@ -45,11 +45,36 @@ const PrApp = (function () {
 
   /* ── cartões ── */
   /* a etiqueta só aparece quando foge ao normal: sem etiqueta = ideia de autor */
-  const conceptCard = c => `<a class="cc ${THEMES[c.th[0]].c}" href="#conceitos/${c.id}">
-      <span class="cc-top">${c.th.slice(0, 1).map(themeTag).join('')}${c.ev !== 'auth' ? evTag(c.ev) : ''}</span>
+  const card = (c, showEv) => `<a class="cc ${THEMES[c.th[0]].c}" href="#conceitos/${c.id}">
+      <span class="cc-top">${c.th.slice(0, 1).map(themeTag).join('')}${showEv && c.ev !== 'auth' ? evTag(c.ev) : ''}</span>
       <b class="cc-name">${esc(L(c.name))}</b>
       <span class="cc-one">${md(L(c.one))}</span>
       <span class="cc-src">${esc(shortSrc(c))}</span></a>`;
+  const conceptCard = c => card(c, true);
+
+  /* ── evidência e facilidade ── */
+  const EV_ORDER = ['res', 'mixed', 'auth', 'myth'];
+  const EV_GROUP = {
+    res: { pt: 'Com estudos a favor', en: 'Backed by studies' },
+    mixed: { pt: 'Evidência mista', en: 'Mixed evidence' },
+    auth: { pt: 'Ideias de autor, não testadas', en: 'Author’s ideas, untested' },
+    myth: { pt: 'Mitos', en: 'Myths' },
+  };
+  const RANKED = PrData.RANKED();
+  const rankOf = c => RANKED.indexOf(c) + 1;
+  const byScore = (a, b) => PrData.score(b) - PrData.score(a) || (b.e || 0) - (a.e || 0) || L(a.name).localeCompare(L(b.name));
+  const meter = (n, label) => `<span class="mt" role="img" aria-label="${esc(label)}: ${n} ${esc(tx('de', 'of'))} 5">${[1, 2, 3, 4, 5].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+  const meters = c => c.ev === 'myth' ? '' : `<span class="mts"><span class="mt-k">${esc(tx('Evidência', 'Evidence'))}</span>${meter(c.e, tx('Evidência', 'Evidence'))}<span class="mt-k">${esc(tx('Facilidade', 'Ease'))}</span>${meter(c.f, tx('Facilidade', 'Ease'))}</span>`;
+  /* conceitos agrupados por etiqueta de evidência, os mais recomendados primeiro */
+  function grouped(cs, h) {
+    return EV_ORDER.map(k => {
+      const g = cs.filter(c => c.ev === k).sort(byScore);
+      if (!g.length) return '';
+      return `<div class="evg evg-${k}"><${h} class="evg-h"><span class="evg-t">${esc(L(EV_GROUP[k]))}</span><em>${g.length}</em><span class="evg-d">${esc(L(EV[k].d))}</span></${h}>
+        <div class="cc-grid">${g.map(c => card(c, false)).join('')}</div></div>`;
+    }).join('');
+  }
+  const themeList = th => EV_ORDER.flatMap(k => C.filter(c => c.th[0] === th && c.ev === k).sort(byScore));
   const toolChips = (w, on) => Object.keys(w.tools).map(k => `<span class="tool-chip tool-${k}${k === on ? ' on' : ''}">${esc(L(TOOLS[k].name))}</span>`).join('');
   const flowCard = (w, thumb, tool) => {
     const t = tool && w.tools[tool] ? tool : Object.keys(w.tools)[0];
@@ -107,7 +132,7 @@ const PrApp = (function () {
       <div class="pf-res" id="pf-res" role="region" aria-live="polite" aria-label="${esc(tx('Resultados', 'Results'))}"></div>
       <p class="pf-foot"><kbd>↑</kbd><kbd>↓</kbd> ${esc(tx('mover', 'move'))} · <kbd>Enter</kbd> ${esc(tx('abrir', 'open'))} · <kbd>Esc</kbd> ${esc(tx('fechar', 'close'))}</p>`;
     const q = $('input', _find), res = $('#pf-res', _find);
-    const suggest = () => `<p class="res-h">${esc(tx('Para começar', 'To start'))}</p>` + C.filter(c => c.start).slice(0, 4).map(c => `<a class="res-a" href="#conceitos/${c.id}"><b>${esc(L(c.name))}</b><span>${esc(L(c.one))}</span></a>`).join('') +
+    const suggest = () => `<p class="res-h">${esc(tx('Os que mais compensam', 'Best value'))}</p>` + RANKED.slice(0, 4).map(c => `<a class="res-a" href="#conceitos/${c.id}"><b>${esc(L(c.name))}</b><span>${esc(L(c.one))}</span></a>`).join('') +
       `<p class="res-h">Workflows</p>` + ['planear-semana', 'comecar-adiado', 'criar-habito'].map(PrFlows.byId).map(w => `<a class="res-a" href="#workflows/${w.id}"><b>${esc(L(w.name))}</b><span>${esc(L(w.one))}</span></a>`).join('');
     const draw = () => { res.innerHTML = q.value.trim() ? resultsHTML(q.value, 6, 4) : suggest(); };
     q.addEventListener('input', draw);
@@ -120,7 +145,7 @@ const PrApp = (function () {
   /* ════════════════ INÍCIO ════════════════ */
   function home(el) {
     PrShell.setArea(null);
-    const starts = C.filter(c => c.start);
+    const starts = RANKED.slice(0, 6);
     const myths = C.filter(c => c.ev === 'myth');
     const feat = ['esvaziar-cabeca', 'planear-semana', 'planear-dia', 'comecar-adiado', 'criar-habito', 'sessao-foco'].map(PrFlows.byId);
     const demo = PrFlows.byId('planear-dia').tools.paper.mock;
@@ -144,10 +169,11 @@ const PrApp = (function () {
 
       <div class="pr-wrap">
         <section class="hm-sec">
-          <div class="sec-head"><p class="pr-kicker">${esc(tx('Começa por aqui', 'Start here'))}</p><h2 class="pr-h2">${esc(tx('Seis ideias que mudam quase tudo', 'Six ideas that change almost everything'))}</h2>
-            <p class="pr-sub">${esc(tx('Se só leres seis fichas, lê estas. Cada uma demora 2 minutos.', 'If you only read six cards, read these. Each takes 2 minutes.'))}</p></div>
+          <div class="sec-head"><p class="pr-kicker">${esc(tx('Começa por aqui', 'Start here'))}</p><h2 class="pr-h2">${esc(tx('As seis que mais compensam', 'The six that pay off most'))}</h2>
+            <p class="pr-sub">${esc(tx('As que têm mais estudos a favor e são mais fáceis de começar. Cada ficha lê-se em 2 minutos.', 'The ones with the most research behind them that are easiest to start. Each card takes 2 minutes to read.'))}</p></div>
           <ol class="st-list">${starts.map((c, i) => `<li><a class="${THEMES[c.th[0]].c}" href="#conceitos/${c.id}"><span class="st-n" aria-hidden="true">${i + 1}</span>
-            <span class="st-b"><b>${esc(L(c.name))}</b><span class="st-one">${md(L(c.one))}</span><span class="st-src">${themeTag(c.th[0])}<span>${esc(shortSrc(c))}</span></span></span></a></li>`).join('')}</ol>
+            <span class="st-b"><b>${esc(L(c.name))}</b><span class="st-one">${md(L(c.one))}</span><span class="st-src">${themeTag(c.th[0])}${meters(c)}</span></span></a></li>`).join('')}</ol>
+          <p class="hm-more"><a href="#conceitos/ranking">${esc(tx(`Ver o ranking dos ${RANKED.length} conceitos`, `See the ranking of all ${RANKED.length} concepts`))} ${ICON.arrow}</a></p>
         </section>
 
         <section class="hm-sec">
@@ -167,7 +193,7 @@ const PrApp = (function () {
           <div class="sec-head"><p class="pr-kicker">${esc(tx('Como ler as etiquetas', 'How to read the labels'))}</p><h2 class="pr-h2">${esc(tx('Nem tudo o que se diz sobre produtividade é verdade', 'Not everything said about productivity is true'))}</h2>
             <p class="pr-sub">${esc(tx('Cada conceito diz de onde vem e quão sólido é. Uma ideia de autor pode ser muito útil — só não foi testada.', 'Every concept says where it comes from and how solid it is. An author’s idea can be very useful — it just has not been tested.'))}</p></div>
           <dl class="ev-list">${Object.keys(EV).map(k => `<div><dt>${evTag(k)}</dt><dd>${esc(L(EV[k].d))}</dd></div>`).join('')}</dl>
-          <p class="ev-note">${esc(tx('Nos cartões, só aparecem as etiquetas Estudado, Evidência mista e Mito — um cartão sem etiqueta é uma ideia de autor.', 'On cards, only the Studied, Mixed evidence and Myth labels appear — a card with no label is an author’s idea.'))}</p>
+          <p class="ev-note">${esc(tx('Em cada tema, os conceitos aparecem agrupados por estas etiquetas — primeiro os que têm estudos a favor. No ranking, cada um tem também uma nota de facilidade.', 'In each theme, concepts are grouped by these labels — those backed by studies first. In the ranking, each also gets an ease score.'))}</p>
           <p class="ev-myths"><b>${esc(tx('Mitos desfeitos:', 'Myths debunked:'))}</b> ${myths.map(c => `<a href="#conceitos/${c.id}">${esc(L(c.name))}</a>`).join(' · ')}</p>
         </section>
       </div>`;
@@ -189,18 +215,19 @@ const PrApp = (function () {
   let _q = '';
   function concepts(rest, el) {
     const parts = rest ? rest.split('/') : [];
-    if (parts[0] && parts[0] !== 'tema' && parts[0] !== 'livros') return concept(parts[0], el);
-    const mode = parts[0] === 'livros' ? 'books' : 'themes';
+    if (parts[0] && parts[0] !== 'tema' && parts[0] !== 'livros' && parts[0] !== 'ranking') return concept(parts[0], el);
+    const mode = parts[0] === 'livros' ? 'books' : parts[0] === 'ranking' ? 'rank' : 'themes';
     const th = parts[0] === 'tema' && THEMES[parts[1]] ? parts[1] : null;
-    PrShell.setArea('conceitos', th ? themeName(th) : tx('Conceitos', 'Concepts'));
+    PrShell.setArea('conceitos', th ? themeName(th) : mode === 'rank' ? 'Ranking' : tx('Conceitos', 'Concepts'));
     el.innerHTML = `<div class="pr-wrap pr-page">
       <header class="pr-head"><p class="pr-kicker">01 — ${esc(tx('Conceitos', 'Concepts'))}</p>
-        <h1>${esc(th ? themeName(th) : tx('Conceitos', 'Concepts'))}</h1>
-        <p class="lede">${esc(th ? L(THEMES[th].d) : tx('Ideias curtas e práticas, cada uma com a origem, como fazer, um exemplo, quando não resulta e o que diz a investigação.', 'Short, practical ideas, each with where it comes from, how to do it, an example, when it doesn’t work and what research says.'))}</p></header>
+        <h1>${esc(th ? themeName(th) : mode === 'rank' ? tx('O que mais compensa', 'What pays off most') : tx('Conceitos', 'Concepts'))}</h1>
+        <p class="lede">${esc(th ? L(THEMES[th].d) : mode === 'rank' ? tx('Todos os conceitos ordenados pela força da evidência e pela facilidade de começar. Os do topo são os que mais vale a pena experimentar primeiro.', 'Every concept ranked by strength of evidence and ease of getting started. The ones at the top are the best to try first.') : tx('Ideias curtas e práticas, cada uma com a origem, como fazer, um exemplo, quando não resulta e o que diz a investigação.', 'Short, practical ideas, each with where it comes from, how to do it, an example, when it doesn’t work and what research says.'))}</p></header>
       <div class="cx-bar">
         <div class="cx-search"><span>${ICON.search}</span><label class="pr-vh" for="cx-q">${esc(tx('Procurar', 'Search'))}</label><input id="cx-q" type="search" autocomplete="off" value="${esc(_q)}" placeholder="${esc(tx('Procurar nos conceitos…', 'Search concepts…'))}"/></div>
         <div class="seg" role="group" aria-label="${esc(tx('Organizar por', 'Organize by'))}">
           <a class="seg-btn${mode === 'themes' ? ' active' : ''}" href="#conceitos" ${mode === 'themes' ? 'aria-current="page"' : ''}>${esc(tx('Por tema', 'By theme'))}</a>
+          <a class="seg-btn${mode === 'rank' ? ' active' : ''}" href="#conceitos/ranking" ${mode === 'rank' ? 'aria-current="page"' : ''}>${ICON.rank}<span>Ranking</span></a>
           <a class="seg-btn${mode === 'books' ? ' active' : ''}" href="#conceitos/livros" ${mode === 'books' ? 'aria-current="page"' : ''}>${ICON.book}<span>${esc(tx('Por livro', 'By book'))}</span></a>
         </div>
       </div>
@@ -215,15 +242,49 @@ const PrApp = (function () {
         out.innerHTML = `<p class="cx-count" role="status">${esc(tx(`${r.length} resultado${r.length === 1 ? '' : 's'}`, `${r.length} result${r.length === 1 ? '' : 's'}`))}</p>` +
           (r.length ? `<div class="cc-grid">${r.map(conceptCard).join('')}</div>` : `<div class="empty-state"><p class="es-title">${esc(tx('Nada encontrado.', 'Nothing found.'))}</p><p class="es-hint">${esc(tx('Experimenta outra palavra, ou procura em todos os temas.', 'Try another word, or search all themes.'))}</p></div>`);
       } else if (mode === 'books') out.innerHTML = booksView();
-      else if (th) out.innerHTML = `<div class="cc-grid">${C.filter(c => c.th[0] === th).concat(C.filter(c => c.th[0] !== th && c.th.includes(th))).map(conceptCard).join('')}</div>`;
-      else out.innerHTML = THEME_IDS.map(id => { const cs = C.filter(c => c.th[0] === id); return `<section class="cx-sec ${THEMES[id].c}"><div class="cx-sec-h"><h2 class="pr-h2"><a href="#conceitos/tema/${id}">${esc(themeName(id))}</a></h2><p class="pr-sub">${esc(L(THEMES[id].d))}</p></div>
-          <div class="cc-grid">${cs.map(conceptCard).join('')}</div>
-          <a class="cx-more" href="#conceitos/tema/${id}">${esc(tx(`Ver os ${cs.length} conceitos de ${themeName(id)}`, `See all ${cs.length} ${themeName(id)} concepts`))} ${ICON.arrow}</a></section>`; }).join('');
+      else if (mode === 'rank') { out.innerHTML = rankView(); wireRank(out); }
+      else if (th) out.innerHTML = grouped(C.filter(c => c.th.includes(th)), 'h2');
+      else out.innerHTML = THEME_IDS.map(id => `<section class="cx-sec ${THEMES[id].c}"><div class="cx-sec-h"><h2 class="pr-h2"><a href="#conceitos/tema/${id}">${esc(themeName(id))}</a></h2><p class="pr-sub">${esc(L(THEMES[id].d))}</p></div>
+          ${grouped(C.filter(c => c.th[0] === id), 'h3')}</section>`).join('');
     };
     q.addEventListener('input', draw);
     draw();
     Pr.stagger($$('.cc', out));
   }
+  let _rkSort = 'best', _rkTh = '';
+  function rankView() {
+    const sorts = { best: tx('Melhor combinação', 'Best overall'), e: tx('Mais evidência', 'Most evidence'), f: tx('Mais fácil', 'Easiest') };
+    return `<div class="rk-intro">
+        <dl class="rk-key">
+          <div><dt>${meter(5, tx('Evidência', 'Evidence'))} ${esc(tx('Evidência', 'Evidence'))}</dt><dd>${esc(tx('5 — meta-análises ou muitos estudos a favor · 4 — vários estudos a favor · 3 — poucos estudos ou resultados que não concordam · 2 — a técnica não foi testada, mas a base dela sim · 1 — ideia de autor sem estudos.', '5 — meta-analyses or many supporting studies · 4 — several supporting studies · 3 — few studies or conflicting results · 2 — the technique is untested but its basis is · 1 — an author’s idea with no studies.'))}</dd></div>
+          <div><dt>${meter(5, tx('Facilidade', 'Ease'))} ${esc(tx('Facilidade', 'Ease'))}</dt><dd>${esc(tx('Quanto tempo leva a começar, quanto esforço pede todos os dias e se precisa de ferramentas ou de mudar outros hábitos. 5 = começas hoje em minutos.', 'How long it takes to start, how much daily effort it needs, and whether it needs tools or other habits to change. 5 = you can start today in minutes.'))}</dd></div>
+        </dl>
+        <p class="rk-note">${esc(tx('A ordem soma as duas notas (desempate: mais evidência primeiro). As notas são uma avaliação nossa a partir dos estudos citados em cada ficha — não uma medida exata. Os mitos ficam de fora. Em geral, uma meta-análise de 158 estudos (Aeon, Faber e Panaccio, 2021) concluiu que gerir o tempo ajuda moderadamente no desempenho e mais ainda no bem-estar.', 'The order adds the two scores (ties: more evidence first). The scores are our judgement based on the studies cited on each card — not an exact measure. Myths are left out. Overall, a meta-analysis of 158 studies (Aeon, Faber and Panaccio, 2021) found that time management helps performance moderately and well-being even more.'))}</p>
+      </div>
+      <div class="rk-bar">
+        <div class="seg" role="group" aria-label="${esc(tx('Ordenar por', 'Sort by'))}">${Object.entries(sorts).map(([k, v]) => `<button type="button" class="seg-btn${_rkSort === k ? ' active' : ''}" data-sort="${k}" aria-pressed="${_rkSort === k}">${esc(v)}</button>`).join('')}</div>
+        <div class="rk-th" role="group" aria-label="${esc(tx('Tema', 'Theme'))}"><button type="button" class="chip${!_rkTh ? ' active' : ''}" data-th="" aria-pressed="${!_rkTh}">${esc(tx('Todos os temas', 'All themes'))}</button>${THEME_IDS.map(id => `<button type="button" class="chip ${THEMES[id].c}${_rkTh === id ? ' active' : ''}" data-th="${id}" aria-pressed="${_rkTh === id}">${esc(themeName(id))}</button>`).join('')}</div>
+      </div>
+      <ol class="rk-list" id="rk-list"></ol>
+      <p class="rk-myths"><b>${esc(tx('Fora do ranking — mitos:', 'Not ranked — myths:'))}</b> ${C.filter(c => c.ev === 'myth').map(c => `<a href="#conceitos/${c.id}">${esc(L(c.name))}</a>`).join(' · ')}</p>`;
+  }
+  function wireRank(out) {
+    const list = $('#rk-list', out);
+    const draw = () => {
+      const cmp = _rkSort === 'e' ? (a, b) => b.e - a.e || b.f - a.f : _rkSort === 'f' ? (a, b) => b.f - a.f || b.e - a.e : () => 0;
+      const r = RANKED.slice().sort((a, b) => cmp(a, b) || RANKED.indexOf(a) - RANKED.indexOf(b)).filter(c => !_rkTh || c.th.includes(_rkTh));
+      list.innerHTML = r.map((c, i) => `<li><a class="${THEMES[c.th[0]].c}" href="#conceitos/${c.id}">
+          <span class="rk-n" aria-hidden="true">${i + 1}</span>
+          <span class="rk-b"><b>${esc(L(c.name))}</b><span class="rk-one">${esc(L(c.fd))}</span><span class="rk-tags">${themeTag(c.th[0])}${evTag(c.ev)}</span></span>
+          ${meters(c)}</a></li>`).join('');
+      $$('[data-sort]', out).forEach(b => { const on = b.dataset.sort === _rkSort; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+      $$('[data-th]', out).forEach(b => { const on = b.dataset.th === _rkTh; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    };
+    $$('[data-sort]', out).forEach(b => b.addEventListener('click', () => { _rkSort = b.dataset.sort; draw(); }));
+    $$('[data-th]', out).forEach(b => b.addEventListener('click', () => { _rkTh = b.dataset.th; draw(); }));
+    draw();
+  }
+
   function booksView() {
     const list = Object.entries(BOOKS).map(([id, b]) => ({ id, b, cs: C.filter(c => (c.books || []).includes(id)) })).filter(x => x.cs.length).sort((a, b) => b.cs.length - a.cs.length || a.b.y - b.b.y);
     return `<p class="pr-sub cx-note">${esc(tx('Os títulos são os originais. Muitos destes livros têm edição em português.', 'Titles are the originals. Many of these books are available in translation.'))}</p>
@@ -234,12 +295,24 @@ const PrApp = (function () {
         <ul class="bk-cs">${cs.map(c => `<li><a href="#conceitos/${c.id}">${esc(L(c.name))}</a></li>`).join('')}</ul></div></article>`).join('')}</div>`;
   }
 
+  /* a matriz de Eisenhower desenhada: dois eixos, quatro quadrantes */
+  function matrixFig() {
+    const q = (cls, n, t, d) => `<div class="mx-q ${cls}"><span class="mx-n">${n}</span><b>${esc(t)}</b><span>${esc(d)}</span></div>`;
+    return `<figure class="mx" aria-label="${esc(tx('Matriz de Eisenhower: urgência no eixo horizontal, importância no vertical', 'Eisenhower matrix: urgency on the horizontal axis, importance on the vertical'))}">
+      <span class="mx-ax mx-ax-u">${esc(tx('Urgente', 'Urgent'))}</span><span class="mx-ax mx-ax-nu">${esc(tx('Não urgente', 'Not urgent'))}</span>
+      <span class="mx-ax mx-ax-i">${esc(tx('Importante', 'Important'))}</span><span class="mx-ax mx-ax-ni">${esc(tx('Não importante', 'Not important'))}</span>
+      ${q('mx-do', 1, tx('Faz já', 'Do now'), tx('crises, prazos de hoje', 'crises, today’s deadlines'))}
+      ${q('mx-plan', 2, tx('Marca hora', 'Schedule it'), tx('saúde, aprender, planear', 'health, learning, planning'))}
+      ${q('mx-del', 3, tx('Delega ou agrupa', 'Delegate or batch'), tx('muitos e-mails e pedidos', 'many emails and requests'))}
+      ${q('mx-cut', 4, tx('Corta', 'Drop it'), tx('o resto', 'everything else'))}</figure>`;
+  }
+
   function concept(id, el) {
     const c = byId[id];
     if (!c) return notFound(el, 'conceitos/' + id);
     const th = c.th[0];
     PrShell.setArea('conceitos', L(c.name));
-    const order = THEME_IDS.flatMap(t => C.filter(x => x.th[0] === t));
+    const order = THEME_IDS.flatMap(themeList);
     const i = order.indexOf(c), prev = order[i - 1], next = order[i + 1];
     const flows = flowsOf[c.id] || [];
     const books = (c.books || []).map(b => BOOKS[b]).filter(Boolean);
@@ -252,6 +325,7 @@ const PrApp = (function () {
             ${books.map(b => `<p class="cp-book">${ICON.book}<span><b>${esc(b.t)}</b> · ${esc(b.who)}, ${b.y}</span></p>`).join('')}</div></header>
         <div class="cp-grid">
           <div class="cp-main">
+            ${c.id === 'eisenhower' ? matrixFig() : ''}
             <section class="cp-sec"><h2 class="cp-h">${esc(tx('Como fazer', 'How to do it'))}</h2><ol class="cp-how">${c.how.map(s => `<li>${md(L(s))}</li>`).join('')}</ol></section>
             <section class="cp-box cp-ex"><h2 class="cp-h">${esc(tx('Exemplo', 'Example'))}</h2><p>${md(L(c.ex))}</p></section>
             <section class="cp-box cp-warn"><h2 class="cp-h">${esc(tx('Atenção', 'Watch out'))}</h2><p>${md(L(c.warn))}</p></section>
@@ -259,7 +333,9 @@ const PrApp = (function () {
           <aside class="cp-side">
             <section class="cp-sec cp-origin-d"><h2 class="cp-h">${esc(tx('De onde vem', 'Where it comes from'))}</h2><p>${md(L(c.src))}</p>
               ${books.map(b => `<p class="cp-book">${ICON.book}<span><b>${esc(b.t)}</b> · ${esc(b.who)}, ${b.y}</span></p>`).join('')}</section>
-            <section class="cp-sec"><h2 class="cp-h">${esc(tx('O que se sabe', 'What we know'))}</h2><p class="cp-ev">${evTag(c.ev)} <span>${esc(L(EV[c.ev].d))}</span></p><p>${md(L(c.know))}</p></section>
+            <section class="cp-sec"><h2 class="cp-h">${esc(tx('O que se sabe', 'What we know'))}</h2><p class="cp-ev">${evTag(c.ev)} <span>${esc(L(EV[c.ev].d))}</span></p><p>${md(L(c.know))}</p>
+              ${c.ev === 'myth' ? `<p class="cp-score-x">${esc(tx('Fica fora do ranking: a investigação não confirma a ideia.', 'Not ranked: research does not confirm the idea.'))}</p>` : `<div class="cp-score">${meters(c)}<p>${esc(L(c.fd))}</p>
+                <a href="#conceitos/ranking">${esc(tx(`N.º ${rankOf(c)} de ${RANKED.length} no ranking`, `No. ${rankOf(c)} of ${RANKED.length} in the ranking`))} ${ICON.arrow}</a></div>`}</section>
             ${flows.length ? `<section class="cp-sec"><h2 class="cp-h">${esc(tx('Usa-se nestes workflows', 'Used in these workflows'))}</h2><ul class="cp-links">${flows.map(w => `<li><a href="#workflows/${w.id}">${esc(L(w.name))} ${ICON.arrow}</a></li>`).join('')}</ul></section>` : ''}
             ${c.rel && c.rel.length ? `<section class="cp-sec"><h2 class="cp-h">${esc(tx('Relacionados', 'Related'))}</h2><p class="cp-rel">${c.rel.filter(r => byId[r]).map(r => `<a class="chip" href="#conceitos/${r}">${esc(L(byId[r].name))}</a>`).join('')}</p></section>` : ''}
           </aside>
@@ -397,6 +473,8 @@ const PrApp = (function () {
   function show(route, opt) {
     const el = document.getElementById('pr-view'); if (!el) return;
     const r = route || '';
+    const RENAMED = { 'conceitos/quatro-mil-semanas': 'conceitos/nao-da-para-tudo' };
+    if (RENAMED[r]) { PrNav.go(RENAMED[r], { replace: true }); return; }
     const old = legacy(r);
     if (old !== null) { PrNav.go(old, { replace: true }); return; }
     const top = r.split('/')[0], rest = r.split('/').slice(1).join('/');

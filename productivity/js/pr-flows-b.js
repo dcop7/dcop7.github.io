@@ -407,7 +407,7 @@
       when: B('No início de um trimestre, de um ano, ou quando sentes que andas ocupado mas sem direção.', 'At the start of a quarter or a year, or when you feel busy but without direction.'),
       time: B('1 hora por trimestre; 20 min por mês', '1 hour per quarter; 20 min per month'),
       steps: [
-        { t: B('Aceita que não cabe tudo', 'Accept that not everything fits'), d: B('Lista tudo o que gostavas de fazer — e aceita que vais deixar a maior parte de fora.', 'List everything you would like to do — and accept that you will leave most of it out.'), c: ['quatro-mil-semanas'] },
+        { t: B('Aceita que não cabe tudo', 'Accept that not everything fits'), d: B('Lista tudo o que gostavas de fazer — e aceita que vais deixar a maior parte de fora.', 'List everything you would like to do — and accept that you will leave most of it out.'), c: ['nao-da-para-tudo'] },
         { t: B('Escolhe 1 a 3 objetivos', 'Choose 1 to 3 goals'), d: B('Qual destes, se acontecesse, tornava os outros mais fáceis ou desnecessários?', 'Which of these, if it happened, would make the others easier or unnecessary?'), c: ['one-thing', 'essencialismo'] },
         { t: B('Cada objetivo vira projeto', 'Each goal becomes a project'), d: B('Resultado concreto, data, e a próxima ação já escrita.', 'A concrete outcome, a date, and the next action already written.'), c: ['proxima-acao', 'smart'] },
         { t: B('Reserva o tempo primeiro', 'Book the time first'), d: B('Blocos semanais para os objetivos antes de o resto encher a agenda.', 'Weekly blocks for the goals before everything else fills the calendar.'), c: ['time-blocking'] },

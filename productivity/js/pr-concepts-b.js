@@ -67,7 +67,7 @@
             B('Regra: o prazer só existe durante a tarefa.', 'Rule: the pleasure only exists during the task.')],
       ex: B('O novo policial em audiolivro só se ouve na passadeira do ginásio.', 'The new crime audiobook can only be heard on the gym treadmill.'),
       warn: B('No estudo, o efeito foi forte no início e diminuiu com as semanas (sobretudo depois de uma pausa nas festas). Vai renovando a "tentação".', 'In the study, the effect was strong at first and faded over the weeks (especially after a holiday break). Keep refreshing the "temptation".'),
-      know: B('Num ensaio com frequentadores de ginásio, quem só tinha acesso aos audiolivros no ginásio foi mais vezes ao ginásio do que o grupo de controlo, pelo menos nas primeiras semanas.', 'In a trial with gym-goers, those who could only access audiobooks at the gym went more often than the control group, at least in the first weeks.'),
+      know: B('No ensaio original (2014), quem só podia ouvir os audiolivros no ginásio foi mais vezes ao ginásio no início, mas o efeito foi diminuindo. Num estudo maior, com cerca de 6800 pessoas, dar audiolivros e sugerir a ideia aumentou as idas semanais ao ginásio em cerca de 10 a 14% — um efeito real, mas mais pequeno.', 'In the original trial (2014), people who could only listen to their audiobooks at the gym went more often at first, but the effect faded. In a larger study of about 6,800 people, giving audiobooks and suggesting the idea raised weekly gym visits by about 10 to 14% — a real effect, but a smaller one.'),
       rel: ['adiar-emocoes', 'empilhar-habitos', 'equacao-procrastinacao'] },
 
     { id: 'auto-perdao', th: ['proc'], ev: 'res', books: [],
@@ -79,7 +79,7 @@
             B('Escolhe o próximo passo pequeno e fá-lo hoje.', 'Choose the next small step and do it today.')],
       ex: B('Falhaste a semana de estudo. Em vez de "sou um desastre", escreves "semana má; amanhã às 9h faço 25 minutos do capítulo 2".', 'You missed the study week. Instead of "I’m a disaster", you write "bad week; tomorrow at 9 I do 25 minutes of chapter 2".'),
       warn: B('Perdoar não é desistir da tarefa nem fingir que não importa.', 'Forgiving is not giving up on the task or pretending it does not matter.'),
-      know: B('No estudo, estudantes que se perdoaram por ter adiado o estudo para o primeiro exame adiaram menos para o exame seguinte.', 'In the study, students who forgave themselves for procrastinating on their first exam procrastinated less for the next one.'),
+      know: B('No estudo (119 estudantes), quem se perdoou por ter adiado o estudo para o primeiro exame adiou menos para o seguinte — sobretudo entre os que mais tinham adiado — porque ficou com menos emoções negativas. Está em linha com a investigação sobre autocompaixão e procrastinação (Sirois, 2014).', 'In the study (119 students), those who forgave themselves for putting off studying for the first exam procrastinated less for the next one — especially among the heaviest procrastinators — because they were left with fewer negative emotions. This fits research on self-compassion and procrastination (Sirois, 2014).'),
       rel: ['adiar-emocoes', 'nunca-falhar-duas'] },
 
     { id: 'prazos', th: ['proc', 'time'], ev: 'res', books: [],
@@ -156,7 +156,7 @@
       know: B('Regra de autor. A investigação apoia a base: os hábitos formam-se pela repetição no mesmo contexto (Lally et al., 2010; Wood), e versões fáceis repetem-se mais.', 'An author’s rule. Research supports the basis: habits form through repetition in the same context (Lally et al., 2010; Wood), and easy versions get repeated more.'),
       rel: ['tiny-habits', 'empilhar-habitos', 'mito-21-dias', 'dois-min-gtd', 'cinco-minutos'] },
 
-    { id: 'empilhar-habitos', th: ['hab'], ev: 'auth', books: ['atomic', 'tiny'],
+    { id: 'empilhar-habitos', th: ['hab'], ev: 'mixed', books: ['atomic', 'tiny'],
       name: B('Empilhar hábitos', 'Habit stacking'),
       one: B('Prendes o hábito novo a um que já fazes todos os dias: "Depois de [hábito atual], vou [hábito novo]".', 'You attach the new habit to one you already do every day: "After [current habit], I will [new habit]".'),
       src: B('Fórmula popularizada por James Clear em *Atomic Habits* (2018); a mesma ideia de "âncora" vem de BJ Fogg, *Tiny Habits*', 'Formula popularized by James Clear in *Atomic Habits* (2018); the same "anchor" idea comes from BJ Fogg, *Tiny Habits*'),
@@ -165,7 +165,7 @@
             B('Escreve a frase e cola-a onde a vês: "Depois de pôr o café, escrevo as 3 coisas do dia".', 'Write the sentence and stick it where you will see it: "After I make coffee, I write my 3 things for the day".')],
       ex: B('"Depois de lavar os dentes à noite, ponho a roupa do ginásio ao pé da porta."', '"After I brush my teeth at night, I put my gym clothes by the door."'),
       warn: B('A âncora tem de ser fiável e específica. "Depois do almoço" é vago se almoças a horas diferentes.', 'The anchor must be reliable and specific. "After lunch" is vague if you eat at different times.'),
-      know: B('É uma forma de plano "se… então…" — que tem boa evidência. A fórmula exata não foi testada em separado.', 'It is a form of "if… then…" plan — which has good evidence. The exact formula has not been tested separately.'),
+      know: B('É uma forma de plano "se… então…", que tem boa evidência. Sobre a fórmula em si há pouco: num estudo exploratório (Judah, Gardner e Aunger, 2013), quem passava o fio dentário depois de lavar os dentes — e não antes — tinha um hábito mais forte 8 meses depois; um estudo posterior da mesma autora não encontrou esse efeito.', 'It is a kind of "if… then…" plan, which is well supported. On the formula itself there is little: in an exploratory study (Judah, Gardner and Aunger, 2013), people who flossed after brushing — rather than before — had a stronger habit 8 months later; a later study by the same author did not find this effect.'),
       rel: ['intencoes-implementacao', 'tiny-habits', 'ciclo-habito', 'dois-min-habitos'] },
 
     { id: 'tiny-habits', th: ['hab'], ev: 'auth', books: ['tiny'],
@@ -204,7 +204,7 @@
       know: B('A equipa de Wendy Wood estima que cerca de 43% das nossas ações diárias são feitas por hábito, enquanto pensamos noutra coisa (Wood, Quinn e Kashy, 2002). Pequenas mudanças de fricção alteram bastante o que fazemos.', 'Wendy Wood’s team estimates that about 43% of our daily actions are done by habit, while we think of something else (Wood, Quinn and Kashy, 2002). Small changes in friction shift what we do a lot.'),
       rel: ['mito-forca-vontade', 'notificacoes', 'tiny-habits', 'compromisso-previo'] },
 
-    { id: 'nunca-falhar-duas', th: ['hab'], ev: 'auth', books: ['atomic'],
+    { id: 'nunca-falhar-duas', th: ['hab'], ev: 'mixed', books: ['atomic'],
       name: B('Nunca falhar duas vezes', 'Never miss twice'),
       one: B('Falhar um dia não estraga um hábito. Falhar dois dias seguidos é o início de um hábito novo — o de não fazer.', 'Missing one day does not ruin a habit. Missing two in a row is the start of a new habit — not doing it.'),
       src: B('James Clear, *Atomic Habits* (2018)', 'James Clear, *Atomic Habits* (2018)'),
@@ -213,7 +213,7 @@
             B('Não compenses a dobrar; volta só ao normal.', 'Do not make up double; just get back to normal.')],
       ex: B('Ontem não meditaste porque o jantar se arrastou. Hoje fazes 2 minutos antes de dormir, só para não falhar duas vezes.', 'Yesterday you did not meditate because dinner ran late. Today you do 2 minutes before bed, just so you don’t miss twice.'),
       warn: B('"Duas vezes" é uma regra simples, não um número mágico.', '"Twice" is a simple rule, not a magic number.'),
-      know: B('No estudo de Lally et al. (2010) sobre a formação de hábitos, falhar uma oportunidade isolada não afetou de forma importante o processo.', 'In Lally et al.’s (2010) study on habit formation, missing a single opportunity did not meaningfully affect the process.'),
+      know: B('A regra é de Clear, mas a base tem um estudo: em Lally et al. (2010), falhar uma oportunidade isolada não afetou de forma importante a formação do hábito. Não há estudos sobre a regra das "duas vezes" em si.', 'The rule is Clear’s, but its premise has one study behind it: in Lally et al. (2010), missing a single opportunity did not materially affect habit formation. There are no studies of the "twice" rule itself.'),
       rel: ['mito-21-dias', 'registar-habitos', 'auto-perdao', 'dois-min-habitos'] },
 
     { id: 'registar-habitos', th: ['hab'], ev: 'res', books: ['atomic'],
@@ -237,7 +237,7 @@
             B('Ao fim de 21 dias, não desistas por "ainda não ser automático" — é normal.', 'After 21 days, do not quit because "it’s still not automatic" — that is normal.')],
       ex: B('Ao fim de 3 semanas, ir ao ginásio ainda custa. Não falhaste — estás a meio do caminho normal.', 'After 3 weeks, going to the gym still feels hard. You have not failed — you are halfway along the normal path.'),
       warn: B('O valor de 66 dias é de um estudo com 96 pessoas e hábitos simples; também não é uma regra.', 'The 66-day figure is from a study of 96 people with simple habits; it is not a rule either.'),
-      know: B('Maltz falava de adaptação a mudanças (como a uma cirurgia plástica), não de criar hábitos, e dizia "um mínimo". O número foi simplificado pela cultura popular.', 'Maltz was talking about adjusting to changes (such as plastic surgery), not about building habits, and said "a minimum". Popular culture simplified the number.'),
+      know: B('Maltz falava de adaptação a mudanças (como a uma cirurgia plástica), não de criar hábitos, e dizia "um mínimo". O número foi simplificado pela cultura popular. Uma revisão sistemática de 2024 (Singh et al., 20 estudos) encontrou medianas de 59 a 66 dias, com uma enorme variação entre pessoas: de 4 a 335 dias.', 'Maltz was talking about adjusting to changes (such as plastic surgery), not building habits, and he said "a minimum". Popular culture simplified the number. A 2024 systematic review (Singh et al., 20 studies) found medians of 59 to 66 days, with huge variation between people: from 4 to 335 days.'),
       rel: ['nunca-falhar-duas', 'dois-min-habitos', 'registar-habitos'] },
 
     /* ═════════════ FOCO E ENERGIA ═════════════ */
@@ -310,7 +310,7 @@
             B('Põe o trabalho que exige mais concentração no pico, e tarefas leves (e-mail, recados) na quebra.', 'Put your most demanding work at the peak, and light tasks (email, errands) in the dip.')],
       ex: B('Notas que das 9h às 11h rendes muito e depois do almoço tudo custa. Estudo às 9h; responder a mensagens às 14h30.', 'You notice you are sharp from 9 to 11 am and everything is hard after lunch. Study at 9; replying to messages at 2:30.'),
       warn: B('Nem sempre controlas o horário. E dormir mal estraga qualquer pico.', 'You do not always control your schedule. And poor sleep ruins any peak.'),
-      know: B('Há estudos em laboratório que mostram melhor desempenho na hora preferida de cada pessoa (o "efeito de sincronia"), mas os efeitos variam com a tarefa e fora do laboratório são menos claros.', 'Lab studies show better performance at each person’s preferred time (the "synchrony effect"), but effects vary by task and are less clear outside the lab.'),
+      know: B('O "efeito de sincronia" (May e Hasher, 1998) — render mais à tua hora preferida — aparece em cerca de metade dos estudos com adultos jovens e na maioria dos estudos com pessoas mais velhas, segundo uma revisão sistemática de 2025. Mas a maior parte dos estudos não encontrou diferenças gerais entre madrugadores e noctívagos.', 'The "synchrony effect" (May and Hasher, 1998) — performing better at your preferred time of day — shows up in about half the studies with young adults and in most studies with older adults, according to a 2025 systematic review. But most studies found no overall difference between morning and evening types.'),
       rel: ['eat-the-frog', 'pausas', 'mito-90-min', 'deep-work'] },
 
     { id: 'flow', th: ['foc'], ev: 'res', books: ['flow'],
@@ -374,7 +374,7 @@
       know: B('Ferramenta de autor, sem estudos. Ajuda a contrariar o peso excessivo que damos ao presente.', 'An author’s tool, with no studies. It helps counter the excess weight we give the present.'),
       rel: ['reversivel', 'franklin', 'pre-mortem'] },
 
-    { id: 'pre-mortem', th: ['dec', 'time'], ev: 'auth', books: [],
+    { id: 'pre-mortem', th: ['dec', 'time'], ev: 'mixed', books: [],
       name: B('Pré-mortem', 'Pre-mortem'),
       one: B('Antes de começar um projeto, imagina que já falhou e pergunta: "o que correu mal?" Depois prevines essas causas.', 'Before starting a project, imagine it has already failed and ask: "what went wrong?" Then prevent those causes.'),
       src: B('Gary Klein, *Harvard Business Review* (2007), a partir de investigação sobre "retrospetiva prospetiva" (Mitchell, Russo e Pennington, 1989)', 'Gary Klein, *Harvard Business Review* (2007), based on research on "prospective hindsight" (Mitchell, Russo and Pennington, 1989)'),
@@ -383,7 +383,7 @@
             B('Escolhe as 2 ou 3 mais prováveis e cria uma tarefa para prevenir cada uma.', 'Pick the 2 or 3 most likely and create a task to prevent each one.')],
       ex: B('Pré-mortem da mudança de casa: "a transportadora não apareceu", "a internet só foi ligada 3 semanas depois". Tarefas: confirmar a transportadora 2 dias antes; pedir a internet já.', 'House-move pre-mortem: "the movers didn’t show up", "the internet was only connected 3 weeks later". Tasks: confirm movers 2 days before; order internet now.'),
       warn: B('Não é para desistir — é para chegar mais preparado. Faz em 10–15 minutos, não numa tarde.', 'It is not for giving up — it is to arrive better prepared. Do it in 10–15 minutes, not an afternoon.'),
-      know: B('Técnica de autor. A investigação de base mostrou que imaginar que algo já aconteceu ajuda a encontrar mais explicações do que perguntar "o que pode acontecer?".', 'An author’s technique. The underlying research showed that imagining something has already happened helps people find more explanations than asking "what might happen?".'),
+      know: B('A base vem de Mitchell, Russo e Pennington (1989): imaginar que um acontecimento já aconteceu ajudou a encontrar mais explicações para ele. Sobre o pré-mortem em si, um estudo (Veinott, Klein e Wiggins, 2010) mostrou que reduziu o excesso de confiança num plano mais do que uma crítica normal — mas ainda há poucos estudos.', 'The basis comes from Mitchell, Russo and Pennington (1989): imagining that an event has already happened helped people find more explanations for it. On the pre-mortem itself, one study (Veinott, Klein and Wiggins, 2010) found it reduced overconfidence in a plan more than a normal critique — but there are still few studies.'),
       rel: ['falacia-planeamento', 'woop', 'reversivel'] },
 
     { id: 'satisficing', th: ['dec'], ev: 'res', books: [],
@@ -396,7 +396,7 @@
       ex: B('Aspirador: até 150 €, sem saco, boa avaliação, entrega esta semana. O terceiro que vês cumpre. Compras.', 'Vacuum cleaner: under €150, bagless, good reviews, delivery this week. The third one you see fits. You buy it.'),
       warn: B('Para decisões grandes e irreversíveis, pode valer a pena procurar mais. Usa-o sobretudo em decisões do dia a dia.', 'For big, irreversible decisions, it may be worth searching more. Use it mostly for everyday decisions.'),
       know: B('Nos estudos de Schwartz, os "maximizadores" relataram menos felicidade e mais arrependimento; num estudo com recém-licenciados, conseguiram salários mais altos mas sentiram-se pior com a escolha (Iyengar, Wells e Schwartz, 2006).', 'In Schwartz’s studies, "maximizers" reported less happiness and more regret; in a study of new graduates, they got higher salaries but felt worse about their choice (Iyengar, Wells and Schwartz, 2006).'),
-      rel: ['excesso-escolha', 'reversivel', 'timeboxing', 'quatro-mil-semanas'] },
+      rel: ['excesso-escolha', 'reversivel', 'timeboxing', 'nao-da-para-tudo'] },
 
     { id: 'custo-afundado', th: ['dec'], ev: 'res', books: ['kahneman'],
       name: B('Falácia do custo afundado', 'Sunk cost fallacy'),
