@@ -37,7 +37,7 @@ const Pr = (function () {
   const EV = {
     res:   { name: B('Estudado', 'Studied'), d: B('Há investigação publicada que apoia a ideia.', 'Published research supports the idea.') },
     mixed: { name: B('Evidência mista', 'Mixed evidence'), d: B('Há estudos, mas os resultados não são claros ou dependem do contexto.', 'There are studies, but results are unclear or depend on context.') },
-    auth:  { name: B('Ideia de autor', "Author's idea"), d: B('Um método ou regra prática de um autor. Útil, mas não testado como tal — experimenta e vê se resulta contigo.', "A method or rule of thumb from an author. Useful, but not tested as such — try it and see if it works for you.") },
+    auth:  { name: B('Da prática', 'From practice'), d: B('Vem da experiência de um autor ou de quem o usa. Ainda não foi testado em estudos — experimenta e vê se resulta contigo.', 'Comes from the experience of an author or of people who use it. Not yet tested in studies — try it and see if it works for you.') },
     myth:  { name: B('Mito', 'Myth'), d: B('Uma ideia popular que a investigação não confirma.', 'A popular idea that research does not confirm.') },
   };
   const evTag = k => EV[k] ? `<span class="ev-tag ev-${k}" title="${esc(L(EV[k].d))}">${esc(L(EV[k].name))}</span>` : '';
