@@ -44,7 +44,7 @@ const PrApp = (function () {
   const themeOrder = w => THEME_IDS.indexOf(w.th[0]);
 
   /* ── cartões ── */
-  /* a etiqueta só aparece quando foge ao normal: sem etiqueta = ideia de autor */
+  /* a etiqueta só aparece quando foge ao normal: sem etiqueta = da prática */
   const card = (c, showEv) => `<a class="cc ${THEMES[c.th[0]].c}" href="#conceitos/${c.id}">
       <span class="cc-top">${c.th.slice(0, 1).map(themeTag).join('')}${showEv && c.ev !== 'auth' ? evTag(c.ev) : ''}</span>
       <b class="cc-name">${esc(L(c.name))}</b>
@@ -57,7 +57,7 @@ const PrApp = (function () {
   const EV_GROUP = {
     res: { pt: 'Com estudos a favor', en: 'Backed by studies' },
     mixed: { pt: 'Evidência mista', en: 'Mixed evidence' },
-    auth: { pt: 'Ideias de autor, não testadas', en: 'Author’s ideas, untested' },
+    auth: { pt: 'Da prática, ainda sem estudos', en: 'From practice, not yet studied' },
     myth: { pt: 'Mitos', en: 'Myths' },
   };
   const RANKED = PrData.RANKED();
@@ -75,6 +75,7 @@ const PrApp = (function () {
     }).join('');
   }
   const themeList = th => EV_ORDER.flatMap(k => C.filter(c => c.th[0] === th && c.ev === k).sort(byScore));
+  const TOOL_ORDER = ['paper', 'tasks', 'notion', 'obsidian', 'calendar'];
   const toolChips = (w, on) => Object.keys(w.tools).map(k => `<span class="tool-chip tool-${k}${k === on ? ' on' : ''}">${esc(L(TOOLS[k].name))}</span>`).join('');
   const flowCard = (w, thumb, tool) => {
     const t = tool && w.tools[tool] ? tool : Object.keys(w.tools)[0];
@@ -222,7 +223,7 @@ const PrApp = (function () {
     el.innerHTML = `<div class="pr-wrap pr-page">
       <header class="pr-head"><p class="pr-kicker">02 — ${esc(tx('Conceitos', 'Concepts'))}</p>
         <h1>${esc(th ? themeName(th) : mode === 'rank' ? tx('O que mais compensa', 'What pays off most') : tx('Conceitos', 'Concepts'))}</h1>
-        <p class="lede">${esc(th ? L(THEMES[th].d) : mode === 'rank' ? tx('Todos os conceitos ordenados pela força da evidência e pela facilidade de começar. Os do topo são os que mais vale a pena experimentar primeiro.', 'Every concept ranked by strength of evidence and ease of getting started. The ones at the top are the best to try first.') : tx('Ideias curtas e práticas, cada uma com a origem, como fazer, um exemplo, quando não resulta e o que diz a investigação.', 'Short, practical ideas, each with where it comes from, how to do it, an example, when it doesn’t work and what research says.'))}</p></header>
+        <p class="lede">${esc(th ? L(THEMES[th].d) : mode === 'rank' ? tx('Todos os conceitos ordenados pela força da evidência e pela facilidade de começar. Os do topo são os que mais vale a pena experimentar primeiro.', 'Every concept ranked by strength of evidence and ease of getting started. The ones at the top are the best to try first.') : tx('Respondem a "o que devo saber?": o que é cada ideia, porque funciona, de onde vem, o que diz a investigação, como a aplicar nas tuas ferramentas e quando não funciona.', 'They answer "what should I know?": what each idea is, why it works, where it comes from, what research says, how to apply it in your tools and when it does not work.'))}</p></header>
       <div class="cx-bar">
         <div class="cx-search"><span>${ICON.search}</span><label class="pr-vh" for="cx-q">${esc(tx('Procurar', 'Search'))}</label><input id="cx-q" type="search" autocomplete="off" value="${esc(_q)}" placeholder="${esc(tx('Procurar nos conceitos…', 'Search concepts…'))}"/></div>
         <div class="seg" role="group" aria-label="${esc(tx('Organizar por', 'Organize by'))}">
@@ -244,8 +245,7 @@ const PrApp = (function () {
       } else if (mode === 'books') out.innerHTML = booksView();
       else if (mode === 'rank') { out.innerHTML = rankView(); wireRank(out); }
       else if (th) out.innerHTML = grouped(C.filter(c => c.th.includes(th)), 'h2');
-      else out.innerHTML = THEME_IDS.map(id => `<section class="cx-sec ${THEMES[id].c}"><div class="cx-sec-h"><h2 class="pr-h2"><a href="#conceitos/tema/${id}">${esc(themeName(id))}</a></h2><p class="pr-sub">${esc(L(THEMES[id].d))}</p></div>
-          ${grouped(C.filter(c => c.th[0] === id), 'h3')}</section>`).join('');
+      else out.innerHTML = `<div class="cx-all">${grouped(C, 'h2')}</div>`;
     };
     q.addEventListener('input', draw);
     draw();
@@ -316,26 +316,34 @@ const PrApp = (function () {
     const i = order.indexOf(c), prev = order[i - 1], next = order[i + 1];
     const flows = flowsOf[c.id] || [];
     const books = (c.books || []).map(b => BOOKS[b]).filter(Boolean);
+    const myth = c.ev === 'myth';
+    const apply = TOOL_ORDER.filter(k => c.apply && c.apply[k]);
+    const secs = [
+      ['o-que-e', tx('O que é', 'What it is'), `<p class="cp-one">${md(L(c.one))}</p>
+        ${c.id === 'eisenhower' ? matrixFig() : ''}
+        <div class="cp-box cp-ex"><p class="cp-h">${esc(tx('Exemplo', 'Example'))}</p><p>${md(L(c.ex))}</p></div>`],
+      c.why ? ['porque', myth ? tx('Porque parece verdade', 'Why it sounds true') : tx('Porque funciona', 'Why it works'), `<p>${md(L(c.why))}</p>`] : null,
+      ['origem', tx('De onde vem', 'Where it comes from'), `<p>${md(L(c.src))}</p>
+        ${books.map(b => `<p class="cp-book">${ICON.book}<span><b>${esc(b.t)}</b> · ${esc(b.who)}, ${b.y}</span></p>`).join('')}`],
+      ['investigacao', tx('O que diz a investigação', 'What the research says'), `<p class="cp-ev">${evTag(c.ev)} <span>${esc(L(EV[c.ev].d))}</span></p><p>${md(L(c.know))}</p>
+        ${myth ? `<p class="cp-score-x">${esc(tx('Fica fora do ranking: a investigação não confirma a ideia.', 'Not ranked: research does not confirm the idea.'))}</p>` : `<div class="cp-score">${meters(c)}<p>${esc(L(c.fd))}</p>
+          <a href="#conceitos/ranking">${esc(tx(`N.º ${rankOf(c)} de ${RANKED.length} no ranking`, `No. ${rankOf(c)} of ${RANKED.length} in the ranking`))} ${ICON.arrow}</a></div>`}`],
+      ['aplicar', myth ? tx('O que fazer em vez disso', 'What to do instead') : tx('Como aplicar', 'How to apply it'), `<ol class="cp-how">${c.how.map(s => `<li>${md(L(s))}</li>`).join('')}</ol>
+        ${apply.length ? `<p class="cp-h cp-tools-h">${esc(tx('Nas tuas ferramentas', 'In your tools'))}</p>
+        <div class="cp-tools">${apply.map(k => `<div class="cpt cpt-${k}"><b>${esc(L(TOOLS[k].name))}</b><p>${md(L(c.apply[k]))}</p></div>`).join('')}</div>` : ''}`],
+      ['quando-nao', myth ? tx('Cuidado', 'Watch out') : tx('Quando não funciona', 'When it does not work'), `<div class="cp-box cp-warn"><p>${md(L(c.warn))}</p></div>`],
+    ].filter(Boolean);
     el.innerHTML = `<div class="pr-wrap pr-page">
       ${crumbs([{ label: tx('Conceitos', 'Concepts'), href: '#conceitos' }, { label: themeName(th), href: '#conceitos/tema/' + th }, { label: L(c.name) }])}
       <article class="cp ${THEMES[th].c}">
-        <header class="cp-head"><p class="cp-tags">${c.th.map(themeTag).join('')}${evTag(c.ev)}</p>
-          <h1>${esc(L(c.name))}</h1><p class="cp-one">${md(L(c.one))}</p>
-          <div class="cp-origin-m"><p class="cp-h">${esc(tx('De onde vem', 'Where it comes from'))}</p><p>${md(L(c.src))}</p>
-            ${books.map(b => `<p class="cp-book">${ICON.book}<span><b>${esc(b.t)}</b> · ${esc(b.who)}, ${b.y}</span></p>`).join('')}</div></header>
+        <header class="cp-head"><p class="cp-tags">${c.th.map(themeTag).join('')}${evTag(c.ev)}</p><h1>${esc(L(c.name))}</h1></header>
         <div class="cp-grid">
           <div class="cp-main">
-            ${c.id === 'eisenhower' ? matrixFig() : ''}
-            <section class="cp-sec"><h2 class="cp-h">${esc(tx('Como fazer', 'How to do it'))}</h2><ol class="cp-how">${c.how.map(s => `<li>${md(L(s))}</li>`).join('')}</ol></section>
-            <section class="cp-box cp-ex"><h2 class="cp-h">${esc(tx('Exemplo', 'Example'))}</h2><p>${md(L(c.ex))}</p></section>
-            <section class="cp-box cp-warn"><h2 class="cp-h">${esc(tx('Atenção', 'Watch out'))}</h2><p>${md(L(c.warn))}</p></section>
+            ${secs.map(([id, h, body], i) => `<section class="cp-part" id="cp-${id}" aria-labelledby="cp-${id}-h"><h2 class="cp-h2" id="cp-${id}-h"><span class="cp-n" aria-hidden="true">${i + 1}</span>${esc(h)}</h2>${body}</section>`).join('')}
           </div>
           <aside class="cp-side">
-            <section class="cp-sec cp-origin-d"><h2 class="cp-h">${esc(tx('De onde vem', 'Where it comes from'))}</h2><p>${md(L(c.src))}</p>
-              ${books.map(b => `<p class="cp-book">${ICON.book}<span><b>${esc(b.t)}</b> · ${esc(b.who)}, ${b.y}</span></p>`).join('')}</section>
-            <section class="cp-sec"><h2 class="cp-h">${esc(tx('O que se sabe', 'What we know'))}</h2><p class="cp-ev">${evTag(c.ev)} <span>${esc(L(EV[c.ev].d))}</span></p><p>${md(L(c.know))}</p>
-              ${c.ev === 'myth' ? `<p class="cp-score-x">${esc(tx('Fica fora do ranking: a investigação não confirma a ideia.', 'Not ranked: research does not confirm the idea.'))}</p>` : `<div class="cp-score">${meters(c)}<p>${esc(L(c.fd))}</p>
-                <a href="#conceitos/ranking">${esc(tx(`N.º ${rankOf(c)} de ${RANKED.length} no ranking`, `No. ${rankOf(c)} of ${RANKED.length} in the ranking`))} ${ICON.arrow}</a></div>`}</section>
+            <nav class="cp-toc" aria-label="${esc(tx('Nesta página', 'On this page'))}"><p class="cp-h">${esc(tx('Nesta página', 'On this page'))}</p>
+              <ol>${secs.map(([id, h]) => `<li><a href="#conceitos/${c.id}" data-to="cp-${id}">${esc(h)}</a></li>`).join('')}</ol></nav>
             ${flows.length ? `<section class="cp-sec"><h2 class="cp-h">${esc(tx('Usa-se nestes workflows', 'Used in these workflows'))}</h2><ul class="cp-links">${flows.map(w => `<li><a href="#workflows/${w.id}">${esc(L(w.name))} ${ICON.arrow}</a></li>`).join('')}</ul></section>` : ''}
             ${c.rel && c.rel.length ? `<section class="cp-sec"><h2 class="cp-h">${esc(tx('Relacionados', 'Related'))}</h2><p class="cp-rel">${c.rel.filter(r => byId[r]).map(r => `<a class="chip" href="#conceitos/${r}">${esc(L(byId[r].name))}</a>`).join('')}</p></section>` : ''}
           </aside>
@@ -345,7 +353,18 @@ const PrApp = (function () {
         ${prev ? `<a href="#conceitos/${prev.id}"><small>← ${esc(tx('Anterior', 'Previous'))}</small><b>${esc(L(prev.name))}</b></a>` : '<span></span>'}
         ${next ? `<a class="next" href="#conceitos/${next.id}"><small>${esc(tx('Seguinte', 'Next'))} →</small><b>${esc(L(next.name))}</b></a>` : ''}
       </nav></div>`;
+    wireToc(el);
   }
+  /* índice da página: salta para a secção sem mexer na rota */
+  function wireToc(el) {
+    $$('[data-to]', el).forEach(a => a.addEventListener('click', e => {
+      const t = document.getElementById(a.dataset.to); if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView({ block: 'start', behavior: Pr.motionOk() ? 'smooth' : 'auto' });
+      const h = t.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    }));
+  }
+
 
   /* ════════════════ WORKFLOWS ════════════════ */
   function workflows(rest, el, opt) {
@@ -354,7 +373,7 @@ const PrApp = (function () {
     PrShell.setArea('workflows', 'Workflows');
     el.innerHTML = `<div class="pr-wrap pr-page">
       <header class="pr-head"><p class="pr-kicker">03 — Workflows</p><h1>Workflows</h1>
-        <p class="lede">${esc(tx('Rotinas passo a passo que juntam vários conceitos. Cada uma mostra como fica em várias ferramentas — papel, Todoist, Notion, Obsidian ou calendário. Escolhe a que já usas: o método é o mesmo.', 'Step-by-step routines that combine several concepts. Each shows how it looks in several tools — paper, Todoist, Notion, Obsidian or calendar. Pick the one you already use: the method is the same.'))}</p></header>
+        <p class="lede">${esc(tx('Respondem a "como é que faço isto?": o problema e o resultado, os conceitos envolvidos, o passo a passo, como montar em papel, Todoist, Notion, Obsidian ou calendário (ou numa combinação), um exemplo do resultado final e como manter e evoluir.', 'They answer "how do I do this?": the problem and the result, the concepts involved, the steps, how to set it up on paper, in Todoist, Notion, Obsidian or a calendar (or a combination), an example of the end result, and how to keep it going and take it further.'))}</p></header>
       <div class="wf-filter"><p class="wf-filter-k" id="wf-filter-k">${esc(tx('Que ferramenta usas?', 'Which tool do you use?'))}</p>
         <div class="wf-filter-b" role="group" aria-labelledby="wf-filter-k">
           <button type="button" class="chip${!_tool ? ' active' : ''}" data-tool="" aria-pressed="${!_tool}">${esc(tx('Todas', 'All'))} <em>${F.length}</em></button>
@@ -378,16 +397,22 @@ const PrApp = (function () {
   }
   let _tool = '';
 
+  const tabName = k => k === 'combo' ? tx('Combinar', 'Combine') : L(TOOLS[k].name);
   function toolPanel(w, tool) {
+    if (tool === 'combo') return `<div class="wf-combo"><p class="wf-combo-i">${esc(tx('Muita gente usa mais do que uma ferramenta. Estas combinações dividem o trabalho sem duplicar nada:', 'Many people use more than one tool. These combinations split the work without duplicating anything:'))}</p>
+      ${w.combo.map(x => `<div class="wf-combo-c"><p class="wf-combo-t">${x.tools.map(k => `<span class="tool-chip tool-${k}">${esc(L(TOOLS[k].name))}</span>`).join('<span aria-hidden="true">+</span>')}</p><p>${md(L(x.d))}</p></div>`).join('')}</div>`;
     const t = w.tools[tool];
-    return `<div class="wf-mock">${PrMock.render(t.mock)}</div>
-      <div class="wf-setup"><h3 class="cp-h">${esc(tx('Como montar em ', 'How to set it up in '))}${esc(L(TOOLS[tool].name))}</h3><ul>${t.setup.map(s => `<li>${md(L(s))}</li>`).join('')}</ul></div>`;
+    return `<div class="wf-impl">
+      <div class="wf-setup"><h3 class="cp-h">${esc(tx('Como montar em ', 'How to set it up in '))}${esc(L(TOOLS[tool].name))}</h3><ul>${t.setup.map(s => `<li>${md(L(s))}</li>`).join('')}</ul></div>
+      <figure class="wf-mock"><figcaption class="cp-h">${esc(tx('Exemplo do resultado final', 'Example of the end result'))}</figcaption>${PrMock.render(t.mock)}
+        <p class="wf-disc">${esc(tx('Ilustração recriada; os números correspondem aos passos. As apps mudam de aspeto — o método é o que conta.', 'Recreated illustration; numbers match the steps. Apps change over time — the method is what matters.'))}</p></figure></div>`;
   }
   function workflow(id, tool, el, opt) {
     const w = PrFlows.byId(id);
     if (!w) return notFound(el, 'workflows/' + id);
     const tools = Object.keys(w.tools);
-    if (!w.tools[tool]) tool = tools[0];
+    const tabs = w.combo ? tools.concat('combo') : tools;
+    if (!tabs.includes(tool)) tool = tools[0];
     PrShell.setArea('workflows', L(w.name));
     /* troca de ferramenta no mesmo workflow: só o painel muda */
     if (opt && opt.how === 'keep' && el.dataset.flow === id) {
@@ -400,32 +425,37 @@ const PrApp = (function () {
     el.dataset.flow = id;
     const used = conceptsOfFlow(w);
     const others = F.filter(x => x !== w && x.th.some(t => w.th.includes(t))).slice(0, 3);
+    const sec = (n, sid, h, body, cls = '') => `<section class="wf-part ${cls}" id="wf-${sid}" aria-labelledby="wf-${sid}-h"><h2 class="cp-h2" id="wf-${sid}-h"><span class="cp-n" aria-hidden="true">${n}</span>${esc(h)}</h2>${body}</section>`;
+    let n = 0;
     el.innerHTML = `<div class="pr-wrap pr-page">
       ${crumbs([{ label: 'Workflows', href: '#workflows' }, { label: L(w.name) }])}
       <header class="wf-head"><p class="cp-tags">${w.th.map(themeTag).join('')}</p><h1>${esc(L(w.name))}</h1><p class="cp-one">${esc(L(w.one))}</p>
         <dl class="wf-meta"><div><dt>${esc(tx('Quando', 'When'))}</dt><dd>${esc(L(w.when))}</dd></div><div><dt>${esc(tx('Tempo', 'Time'))}</dt><dd>${esc(L(w.time))}</dd></div></dl></header>
-      <div class="wf-grid">
-        <div class="wf-stepcol"><h2 class="cp-h wf-steps-h">${esc(tx(`Os ${w.steps.length} passos`, `The ${w.steps.length} steps`))}</h2>
-        <ol class="wf-steps">${w.steps.map((s, i) => `<li class="wf-step" data-n="${i + 1}"><span class="wf-num" aria-hidden="true">${i + 1}</span><div><h3>${esc(L(s.t))}</h3><p>${md(L(s.d))}</p>
+      ${w.prob ? sec(++n, 'problema', tx('O problema e o resultado', 'The problem and the result'), `<div class="wf-pr">
+        <div class="wf-pr-b wf-pr-p"><p class="cp-h">${esc(tx('Antes', 'Before'))}</p><p>${md(L(w.prob))}</p></div>
+        <span class="wf-pr-arrow" aria-hidden="true">${ICON.arrow}</span>
+        <div class="wf-pr-b wf-pr-r"><p class="cp-h">${esc(tx('Depois', 'After'))}</p><p>${md(L(w.res))}</p></div></div>`) : ''}
+      ${sec(++n, 'conceitos', tx('Conceitos envolvidos', 'Concepts involved'), `<ul class="wf-cl">${used.map(c => `<li><a class="${THEMES[c.th[0]].c}" href="#conceitos/${c.id}"><b>${esc(L(c.name))}</b>${evTag(c.ev)}<span>${md(L(c.one))}</span></a></li>`).join('')}</ul>`)}
+      ${sec(++n, 'passos', tx('Passo a passo', 'Step by step'), `<ol class="wf-steps">${w.steps.map((s, i) => `<li class="wf-step" data-n="${i + 1}"><span class="wf-num" aria-hidden="true">${i + 1}</span><div><h3>${esc(L(s.t))}</h3><p>${md(L(s.d))}</p>
           ${(s.c || []).filter(x => byId[x]).length ? `<p class="wf-cs">${s.c.filter(x => byId[x]).map(x => `<a href="#conceitos/${x}">${esc(L(byId[x].name))}</a>`).join('')}</p>` : ''}
-          <button type="button" class="wf-see" data-n="${i + 1}"><span class="mk-n" aria-hidden="true">${i + 1}</span>${esc(tx('Ver no exemplo', 'Show in the example'))}</button></div></li>`).join('')}</ol></div>
-        <div class="wf-tools">
-          <div class="wf-tabbar"><p class="wf-tools-k">${esc(tx('Ver como fica em:', 'See how it looks in:'))}</p>
-          <div class="wf-tabs" role="tablist" aria-label="${esc(tx('Ferramenta', 'Tool'))}">${tools.map(k => `<button type="button" role="tab" id="wf-tab-${k}" class="wf-tab${k === tool ? ' active' : ''}" data-tool="${k}" aria-selected="${k === tool}" aria-controls="wf-panel" tabindex="${k === tool ? 0 : -1}">${esc(L(TOOLS[k].name))}</button>`).join('')}</div></div>
+          <button type="button" class="wf-see" data-n="${i + 1}"><span class="mk-n" aria-hidden="true">${i + 1}</span>${esc(tx('Ver no exemplo', 'Show in the example'))}</button></div></li>`).join('')}</ol>`)}
+      ${sec(++n, 'ferramentas', tx('Nas ferramentas', 'In your tools'), `<div class="wf-tools">
+          <div class="wf-tabbar"><p class="wf-tools-k">${esc(tx('Como montar e como fica em:', 'How to set it up and how it looks in:'))}</p>
+          <div class="wf-tabs" role="tablist" aria-label="${esc(tx('Ferramenta', 'Tool'))}">${tabs.map(k => `<button type="button" role="tab" id="wf-tab-${k}" class="wf-tab${k === tool ? ' active' : ''}" data-tool="${k}" aria-selected="${k === tool}" aria-controls="wf-panel" tabindex="${k === tool ? 0 : -1}">${esc(tabName(k))}</button>`).join('')}</div></div>
           <div class="wf-panel" id="wf-panel" role="tabpanel" aria-labelledby="wf-tab-${tool}">${toolPanel(w, tool)}</div>
-          <p class="wf-disc">${esc(tx('Ilustração recriada; os números correspondem aos passos. As apps mudam de aspeto — o método é o que conta.', 'Recreated illustration; numbers match the steps. Apps change over time — the method is what matters.'))}</p>
-        </div>
-      </div>
-      <section class="hm-sec"><div class="sec-head"><h2 class="pr-h2">${esc(tx('Conceitos usados neste workflow', 'Concepts used in this workflow'))}</h2></div><div class="cc-grid">${used.map(conceptCard).join('')}</div></section>
+        </div>`, 'wf-part-tools')}
+      ${w.keep ? sec(++n, 'manter', tx('Manutenção e evolução', 'Upkeep and next steps'), `<div class="wf-ke">
+        <div><h3 class="cp-h">${esc(tx('Para manter', 'To keep it going'))}</h3><ul>${w.keep.map(s => `<li>${md(L(s))}</li>`).join('')}</ul></div>
+        <div><h3 class="cp-h">${esc(tx('Para evoluir', 'To take it further'))}</h3><ul>${w.grow.map(s => `<li>${md(L(s))}</li>`).join('')}</ul></div></div>`) : ''}
       ${others.length ? `<section class="hm-sec"><div class="sec-head"><h2 class="pr-h2">${esc(tx('Outros workflows', 'Other workflows'))}</h2></div><div class="fc-grid">${others.map(x => flowCard(x, false)).join('')}</div></section>` : ''}
     </div>`;
-    const tabs = $$('.wf-tab', el);
+    const tabEls = $$('.wf-tab', el);
     const pick = b => PrNav.go('workflows/' + id + '/' + b.dataset.tool, { replace: true, keep: true });
-    tabs.forEach((b, i) => {
+    tabEls.forEach((b, i) => {
       b.addEventListener('click', () => pick(b));
       b.addEventListener('keydown', e => {
         const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
-        e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); pick(n);
+        e.preventDefault(); const n = tabEls[(i + d + tabEls.length) % tabEls.length]; n.focus(); pick(n);
       });
     });
     /* passo ↔ marcadores no print */

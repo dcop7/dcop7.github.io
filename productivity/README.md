@@ -34,3 +34,26 @@ Type: Itim for large titles (`--pr-title`: hand-printed marker style, wider than
 `sw.js`: scope `/productivity/`, caches `prod-*` only. **Bump `CACHE` whenever code changes.**
 
 The local source `personal-productivity-system.md` is gitignored. Never commit it.
+
+## Page structure (v2.4, Dec 2026)
+
+- **Concepts answer "what should I know?"** Each concept page has six numbered sections:
+  1. What it is (with an example)
+  2. Why it works (for myths: why it sounds true)
+  3. Where it comes from
+  4. What the research says (with the scores)
+  5. How to apply it: the steps, plus "In your tools" for Paper, Todoist, Notion, Obsidian and Calendar, only where they fit (for myths: what to do instead)
+  6. When it does not work
+
+  A sticky "On this page" index sits in the sidebar. The data is `why` and `apply` in `js/pr-apply-a.js` and `js/pr-apply-b.js`.
+- **The "All" concepts view** is grouped only by evidence: backed by studies, mixed, from practice, myths.
+  - The `auth` label is now "Da prática, ainda sem estudos" / "From practice, not yet studied". It replaced "ideia de autor".
+  - Theme filters keep the same evidence grouping.
+- **Workflows answer "how do I do this?"** Each workflow page has:
+  1. The problem and the result
+  2. The concepts involved
+  3. Step by step
+  4. In your tools: setup and an example of the end result per tool, plus a "Combine" tab
+  5. Upkeep and next steps
+
+  The data is `prob`, `res`, `combo`, `keep` and `grow` in `js/pr-flows-x.js`.
