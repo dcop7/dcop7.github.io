@@ -144,7 +144,7 @@ const PrApp = (function () {
 
   /* ════════════════ INÍCIO ════════════════ */
   function home(el) {
-    PrShell.setArea(null);
+    PrShell.setArea('inicio');
     const starts = RANKED.slice(0, 6);
     const myths = C.filter(c => c.ev === 'myth');
     const feat = ['esvaziar-cabeca', 'planear-semana', 'planear-dia', 'comecar-adiado', 'criar-habito', 'sessao-foco'].map(PrFlows.byId);
@@ -220,7 +220,7 @@ const PrApp = (function () {
     const th = parts[0] === 'tema' && THEMES[parts[1]] ? parts[1] : null;
     PrShell.setArea('conceitos', th ? themeName(th) : mode === 'rank' ? 'Ranking' : tx('Conceitos', 'Concepts'));
     el.innerHTML = `<div class="pr-wrap pr-page">
-      <header class="pr-head"><p class="pr-kicker">01 — ${esc(tx('Conceitos', 'Concepts'))}</p>
+      <header class="pr-head"><p class="pr-kicker">02 — ${esc(tx('Conceitos', 'Concepts'))}</p>
         <h1>${esc(th ? themeName(th) : mode === 'rank' ? tx('O que mais compensa', 'What pays off most') : tx('Conceitos', 'Concepts'))}</h1>
         <p class="lede">${esc(th ? L(THEMES[th].d) : mode === 'rank' ? tx('Todos os conceitos ordenados pela força da evidência e pela facilidade de começar. Os do topo são os que mais vale a pena experimentar primeiro.', 'Every concept ranked by strength of evidence and ease of getting started. The ones at the top are the best to try first.') : tx('Ideias curtas e práticas, cada uma com a origem, como fazer, um exemplo, quando não resulta e o que diz a investigação.', 'Short, practical ideas, each with where it comes from, how to do it, an example, when it doesn’t work and what research says.'))}</p></header>
       <div class="cx-bar">
@@ -353,7 +353,7 @@ const PrApp = (function () {
     if (id) return workflow(id, tool, el, opt);
     PrShell.setArea('workflows', 'Workflows');
     el.innerHTML = `<div class="pr-wrap pr-page">
-      <header class="pr-head"><p class="pr-kicker">02 — Workflows</p><h1>Workflows</h1>
+      <header class="pr-head"><p class="pr-kicker">03 — Workflows</p><h1>Workflows</h1>
         <p class="lede">${esc(tx('Rotinas passo a passo que juntam vários conceitos. Cada uma mostra como fica em várias ferramentas — papel, Todoist, Notion, Obsidian ou calendário. Escolhe a que já usas: o método é o mesmo.', 'Step-by-step routines that combine several concepts. Each shows how it looks in several tools — paper, Todoist, Notion, Obsidian or calendar. Pick the one you already use: the method is the same.'))}</p></header>
       <div class="wf-filter"><p class="wf-filter-k" id="wf-filter-k">${esc(tx('Que ferramenta usas?', 'Which tool do you use?'))}</p>
         <div class="wf-filter-b" role="group" aria-labelledby="wf-filter-k">

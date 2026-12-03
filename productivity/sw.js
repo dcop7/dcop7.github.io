@@ -17,7 +17,7 @@
    Não há dados remotos: conceitos e workflows vivem no código.
    Mudar CACHE quando muda código.
    ══════════════════════════════════════════════════════════════════ */
-const CACHE = 'prod-v11';
+const CACHE = 'prod-v14';
 const FONTS = 'prod-fonts-v1';
 
 const STATIC = [

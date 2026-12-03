@@ -376,3 +376,22 @@
 .mx-n { color: var(--tx); }
 .cp-score a { padding: .25rem 0; }
 .st-src .mts { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
+
+/* ══════════ v2.3 — tipo: grotesca nos títulos, notas à mão ══════════ */
+h1, .pr-h2, .cc-name, .st-b > b, .rk-b > b, .fc-name, .th-tile b, .bk-t, .mx-q b, .cp-head h1, .wf-head h1 { letter-spacing: -.02em; }
+.cp-head h1, .wf-head h1, .hm-hero h1 { font-weight: 700; }
+.cp-one { font-family: var(--pr-sans); font-weight: 500; letter-spacing: -.005em; }
+/* números escritos à mão, como num caderno */
+.st-n, .rk-n, .cp-how li::before, .mx-n { font-family: var(--pr-hand); font-weight: 700; }
+.st-n { font-size: 2.6rem; line-height: .8; }
+.rk-n { font-size: 1.85rem; }
+.cp-how li::before { font-size: 1.7rem; line-height: .9; top: .7rem; }
+.mx-n { font-size: 1.4rem; line-height: 1; }
+@media (max-width: 600px) { .rk-n { font-size: 1.55rem; } }
+
+/* títulos grandes à mão: a Itim só tem um peso — um traço leve dá-lhe corpo de marcador */
+.hm-hero h1, .pr-head h1, .cp-head h1, .wf-head h1, .pr-h2 {
+  font-family: var(--pr-title); font-weight: 400; font-synthesis: none; letter-spacing: 0;
+  -webkit-text-stroke: .015em currentColor; paint-order: stroke fill; }
+.hm-hero h1 { line-height: .98; }
+.pr-head h1, .cp-head h1, .wf-head h1 { line-height: 1.04; }

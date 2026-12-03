@@ -7,9 +7,12 @@
    cor (--th-*), a mesma em etiquetas, filtros e mosaicos. As --k-* antigas
    ficam como paleta de base (estados, seleção).
 
-   Tipo: Fraunces (títulos, serifa suave de caderno), Inter (interface — a
-   mesma do portal) e JetBrains Mono (consultas, filtros, quick-add — a
-   mesma do portal).
+   Tipo (dez/2026): Itim com um traço leve (títulos grandes — letra de
+   imprensa à mão, de marcador, mais larga do que a Patrick Hand), Schibsted Grotesk (nomes de cartões,
+   listas, marca — moderna, com carácter),
+   Inter (texto e interface — a mesma do portal), Caveat (notas à mão:
+   chamadas das secções e números, como num caderno) e JetBrains Mono
+   (dados pequenos: contagens, notas, quick-add).
 
    Tema: segue o sistema; a escolha manual fica em localStorage['pr-theme']
    e aplica-se com body.light / body.dark (body.light é o hook que o
@@ -26,6 +29,7 @@
   --pr-sheet:   #fffdf9;
   --pr-ink:     #1c2230;
   --pr-ink-2:   #3d4658;
+  --pr-pen:     #2b4a9a;  /* tinta de caneta azul para as notas à mão */
   --pr-dim:     #5d6676;
   --pr-line:    rgba(28,34,48,.12);
   --pr-line-2:  rgba(28,34,48,.22);
@@ -53,7 +57,9 @@
   --pr-warn:   #855a00;
   --pr-bad:    #b0371b;
 
-  --pr-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --pr-display: 'Schibsted Grotesk', 'Inter', system-ui, sans-serif;
+  --pr-title:   'Itim', 'Patrick Hand', 'Segoe Print', cursive;
+  --pr-hand:    'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   --pr-sans:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --pr-mono:    'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
   --pr-fs-hero: clamp(2.5rem, 6.4vw, 5.2rem);
@@ -107,6 +113,7 @@ body.dark {
   --pr-sheet:   #1d2129;
   --pr-ink:     #ebe7df;
   --pr-ink-2:   #c9c5bc;
+  --pr-pen:     #9fb6f0;
   --pr-dim:     #9ba3b1;
   --pr-line:    rgba(235,231,223,.11);
   --pr-line-2:  rgba(235,231,223,.22);
