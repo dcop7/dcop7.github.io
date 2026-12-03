@@ -8,9 +8,9 @@ v2 (Dec 2026) replaced the old 4-area site (Aprender/Explorar/Experimentar/Aplic
 
 | Section | Routes |
 |---|---|
-| Início | `#` — search, the 6 top-ranked concepts, themes, featured workflows, how to read the labels |
-| 01 Conceitos | `#conceitos` (by theme, with search and theme chips), `#conceitos/tema/<th>`, `#conceitos/ranking` (evidence × ease, sortable, filter by theme), `#conceitos/livros` (by book), `#conceitos/<id>` (old `quatro-mil-semanas` redirects to `nao-da-para-tudo`) |
-| 02 Workflows | `#workflows` (filter by tool), `#workflows/<id>[/<tool>]` (tool tabs: `paper`, `tasks`, `notion`, `obsidian`, `calendar`) |
+| 01 Início | `#` — search, the 6 top-ranked concepts, themes, featured workflows, how to read the labels |
+| 02 Conceitos | `#conceitos` (by theme, with search and theme chips), `#conceitos/tema/<th>`, `#conceitos/ranking` (evidence × ease, sortable, filter by theme), `#conceitos/livros` (by book), `#conceitos/<id>` (old `quatro-mil-semanas` redirects to `nao-da-para-tudo`) |
+| 03 Workflows | `#workflows` (filter by tool), `#workflows/<id>[/<tool>]` (tool tabs: `paper`, `tasks`, `notion`, `obsidian`, `calendar`) |
 | Search | magnifier in the header, `/` or Ctrl/⌘+K opens a dialog that searches concepts and workflows (`PrApp.openFind`) |
 
 Old routes redirect (`LEGACY` in `pr-app.js`): `aprender/*` and `explorar/*` go to `conceitos`, `experimentar/*` and `aplicar/*` go to `workflows` (or the matching workflow), and `mundo` goes to the home page. On load, `pr-app.js` removes the old `localStorage` keys (`pr-world-v1:*`, `pr-mind-v1`). The portal redirects `#produtividade[/…]` to `/productivity/#…` (`js/core/nav.js`).
@@ -28,6 +28,8 @@ Old routes redirect (`LEGACY` in `pr-app.js`): `aprender/*` and `explorar/*` go 
 In grouped views cards carry no evidence label (the group heading says it); in search results the label shows when it is not `auth`. Short card sources come from `src`, or from `BY` in `pr-app.js` where the sentence does not cut well.
 
 `pr-core.js` (`Pr`: helpers, `THEMES`, `EV`, `TOOLS`, icons, toast) · `pr-app.js` (`PrApp`: views, routes, search) · `pr-shell.js` (header, menu, hash nav; `how:'keep'` swaps only the tool panel without scrolling) · `pr-i18n.js` (shell strings) · `css/pr-tokens.css` (colours, including `--th-*`) · `pr-ui.css` (shell) · `pr-site.css` (pages) · `pr-mock.css` (prints).
+
+Type: Itim for large titles (`--pr-title`: hand-printed marker style, wider than Patrick Hand; one weight, so a light `-webkit-text-stroke` adds body), Schibsted Grotesk for card names, lists and the brand (`--pr-display`), Inter for text, Caveat for handwritten accents (`--pr-hand`, pen ink `--pr-pen`: section kickers and list numbers, as in a notebook), and JetBrains Mono for small data labels. Fraunces was dropped in Dec 2026 because it looked too academic.
 
 `sw.js`: scope `/productivity/`, caches `prod-*` only. **Bump `CACHE` whenever code changes.**
 

@@ -7,6 +7,7 @@
   I18n.add({
     pt: {
       'pr.skip': 'Saltar para o conteúdo', 'pr.nav.areas': 'Secções',
+      'pr.area.home': 'Início', 'pr.area.home.d': 'Por onde começar: os conceitos que mais compensam e os temas',
       'pr.area.concepts': 'Conceitos', 'pr.area.flows': 'Workflows',
       'pr.area.concepts.d': 'Ideias curtas sobre produtividade, tempo, hábitos, foco e decisões', 'pr.area.flows.d': 'Rotinas passo a passo, com exemplos em várias ferramentas',
       'pr.lang.title': 'Switch to English', 'pr.lang.switch': 'English', 'pr.lang.btn': 'EN',
@@ -21,6 +22,7 @@
     },
     en: {
       'pr.skip': 'Skip to content', 'pr.nav.areas': 'Sections',
+      'pr.area.home': 'Home', 'pr.area.home.d': 'Where to start: the concepts that pay off most, and the themes',
       'pr.area.concepts': 'Concepts', 'pr.area.flows': 'Workflows',
       'pr.area.concepts.d': 'Short ideas on productivity, time, habits, focus and decisions', 'pr.area.flows.d': 'Step-by-step routines, with examples in several tools',
       'pr.lang.title': 'Mudar para português', 'pr.lang.switch': 'Português', 'pr.lang.btn': 'PT',

@@ -30,7 +30,7 @@ img, svg { display: block; max-width: 100%; }
   padding: .5rem .9rem; font-weight: 600; border-radius: var(--pr-r); transition: top .15s; }
 .pr-skip:focus { top: 10px; }
 .pr-mono { font-family: var(--pr-mono); font-size: .74rem; letter-spacing: .02em; }
-.pr-kicker { font-family: var(--pr-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--pr-dim); }
+.pr-kicker { font-family: var(--pr-hand); font-size: 1.32rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; color: var(--pr-pen); }
 
 /* ── componentes do portal, afinados para papel/tinta ── */
 .btn { font-weight: 600; background: var(--pr-sheet); }
