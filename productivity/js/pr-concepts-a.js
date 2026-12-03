@@ -43,7 +43,7 @@ const PrData = (function () {
 
   const CONCEPTS = [
     /* ═════════════ ORGANIZAR ═════════════ */
-    { id: 'capturar', th: ['org'], ev: 'auth', start: true, books: ['gtd'],
+    { id: 'capturar', th: ['org'], ev: 'mixed', start: true, books: ['gtd'],
       name: B('Capturar tudo', 'Capture everything'),
       one: B('A cabeça serve para ter ideias, não para as guardar: tudo o que te pede atenção vai logo para um sítio de confiança.', 'Your mind is for having ideas, not holding them: anything that needs your attention goes straight into a trusted place.'),
       src: B('David Allen, *Getting Things Done* (2001)', 'David Allen, *Getting Things Done* (2001)'),
@@ -52,8 +52,8 @@ const PrData = (function () {
             B('Uma vez por dia (ou semana) esvazia as caixas: decide o que cada coisa é e para onde vai.', 'Once a day (or week), empty the inboxes: decide what each thing is and where it goes.')],
       ex: B('No autocarro lembras-te de que tens de marcar o dentista. Escreves "dentista" na app e esqueces o assunto até à hora de esvaziar a caixa.', 'On the bus you remember you need to book the dentist. You type "dentist" in the app and forget about it until you empty the inbox.'),
       warn: B('Só funciona se esvaziares as caixas com regularidade. Uma caixa que nunca se esvazia passa a ser mais uma fonte de ansiedade.', 'It only works if you empty the inboxes regularly. An inbox that never gets emptied becomes one more source of anxiety.'),
-      know: B('Um estudo de Masicampo e Baumeister (2011) mostrou que objetivos por cumprir distraem menos depois de se fazer um plano concreto para eles — escrever e decidir o passo seguinte acalma a cabeça.', 'A study by Masicampo and Baumeister (2011) showed that unfinished goals distract less once you make a concrete plan for them — writing it down and deciding the next step calms the mind.'),
-      rel: ['proxima-acao', 'gtd', 'inbox-zero', 'revisao-semanal'] },
+      know: B('Há apoio parcial. Num estudo (Masicampo e Baumeister, 2011), fazer um plano concreto para objetivos por cumprir reduziu os pensamentos intrusivos; noutro (Scullin et al., 2018), escrever a lista de tarefas de amanhã antes de deitar ajudou a adormecer cerca de 9 minutos mais depressa. A justificação clássica — que as tarefas por acabar ficam a martelar na memória (efeito Zeigarnik) — não se confirmou numa meta-análise de 2025.', 'Partly supported. In one study (Masicampo and Baumeister, 2011), making a concrete plan for unfinished goals reduced intrusive thoughts; in another (Scullin et al., 2018), writing tomorrow’s to-do list before bed helped people fall asleep about 9 minutes faster. The classic rationale — that unfinished tasks nag at your memory (the Zeigarnik effect) — was not confirmed by a 2025 meta-analysis.'),
+      rel: ['proxima-acao', 'gtd', 'zeigarnik', 'revisao-semanal'] },
 
     { id: 'dois-min-gtd', th: ['org', 'proc'], ev: 'auth', books: ['gtd'],
       name: B('Regra dos 2 minutos (GTD)', 'Two-minute rule (GTD)'),
@@ -128,7 +128,7 @@ const PrData = (function () {
       ex: B('"Fazer o Caminho de Santiago" sai da lista de hoje (onde te fazia sentir culpa) e vai para Algum dia.', '"Walk the Camino de Santiago" leaves today’s list (where it made you feel guilty) and goes to Someday.'),
       warn: B('Se nunca a revês, transforma-se num cemitério. Apagar também é decidir.', 'If you never review it, it turns into a graveyard. Deleting is also a decision.'),
       know: B('Regra prática do GTD. Liga-se a uma ideia de Burkeman: aceitar que não vais fazer tudo.', 'A GTD rule of thumb. It connects to Burkeman’s idea: accept that you will not do everything.'),
-      rel: ['gtd', 'quatro-mil-semanas', 'essencialismo'] },
+      rel: ['gtd', 'nao-da-para-tudo', 'essencialismo'] },
 
     { id: 'para', th: ['org'], ev: 'auth', books: ['basb'],
       name: B('PARA: Projetos, Áreas, Recursos, Arquivo', 'PARA: Projects, Areas, Resources, Archives'),
@@ -188,7 +188,7 @@ const PrData = (function () {
             B('Guarda-a como modelo e usa-a sempre, mesmo quando achas que não precisas.', 'Save it as a template and always use it, even when you think you do not need it.')],
       ex: B('Lista "Antes de viajar": cartão de cidadão, carregador, medicamentos, desligar o esquentador, regar as plantas.', '"Before travelling" list: ID card, charger, medicines, turn off the boiler, water the plants.'),
       warn: B('Uma lista longa demais deixa de ser lida. Se nunca falhas um passo, ele não precisa de estar lá.', 'A list that is too long stops being read. If you never miss a step, it does not need to be there.'),
-      know: B('Na cirurgia, a lista de verificação da OMS testada em 8 hospitais reduziu as mortes de 1,5% para 0,8% e as complicações de 11% para 7% (Haynes et al., 2009).', 'In surgery, the WHO checklist tested in 8 hospitals cut deaths from 1.5% to 0.8% and complications from 11% to 7% (Haynes et al., 2009).'),
+      know: B('Na cirurgia, a lista de verificação da OMS testada em 8 hospitais reduziu as mortes de 1,5% para 0,8% e as complicações de 11% para 7% (Haynes et al., 2009). Mas quando a lista se tornou obrigatória em todos os hospitais do Ontário, não houve redução significativa (Urbach et al., 2014): as listas funcionam quando são usadas a sério, não só por existirem.', 'In surgery, the WHO checklist tested in 8 hospitals cut deaths from 1.5% to 0.8% and complications from 11% to 7% (Haynes et al., 2009). But when the checklist was made mandatory in every hospital in Ontario, there was no significant reduction (Urbach et al., 2014): checklists work when they are taken seriously, not just because they exist.'),
       rel: ['capturar', 'fecho-do-dia'] },
 
     { id: 'kanban', th: ['org', 'foc'], ev: 'auth', books: ['kanban'],
@@ -201,7 +201,7 @@ const PrData = (function () {
       ex: B('Tens 3 projetos em "A fazer". Aparece um quarto: fica em "Por fazer" até terminares um.', 'You have 3 projects in "Doing". A fourth comes along: it waits in "To do" until you finish one.'),
       warn: B('O quadro sozinho é só decoração. O que funciona é o limite.', 'The board alone is just decoration. What works is the limit.'),
       know: B('Método de autor. Limitar o trabalho em curso é uma ideia central da gestão de operações (lei de Little: mais coisas em paralelo = cada uma demora mais).', 'An author’s method. Limiting work in progress is a core idea in operations management (Little’s law: more things in parallel = each one takes longer).'),
-      rel: ['multitarefa', 'quatro-mil-semanas', 'essencialismo'] },
+      rel: ['multitarefa', 'nao-da-para-tudo', 'essencialismo'] },
 
     /* ═════════════ GESTÃO DO TEMPO ═════════════ */
     { id: 'time-blocking', th: ['time', 'foc'], ev: 'auth', books: ['deepwork'],
@@ -228,7 +228,7 @@ const PrData = (function () {
       know: B('Prática popular sem estudos próprios. Usa a lei de Parkinson a teu favor: o trabalho ocupa o tempo que lhe dás.', 'A popular practice with no studies of its own. It uses Parkinson’s law in your favour: work fills the time you give it.'),
       rel: ['parkinson', 'time-blocking', 'pomodoro', 'satisficing'] },
 
-    { id: 'pomodoro', th: ['time', 'foc', 'proc'], ev: 'auth', books: [],
+    { id: 'pomodoro', th: ['time', 'foc', 'proc'], ev: 'mixed', books: [],
       name: B('Técnica Pomodoro', 'Pomodoro Technique'),
       one: B('Trabalhas 25 minutos numa só coisa, fazes 5 minutos de pausa, e repetes; ao fim de quatro, uma pausa maior.', 'Work 25 minutes on one thing, take a 5-minute break, and repeat; after four rounds, take a longer break.'),
       src: B('Francesco Cirillo, no fim dos anos 80 — o nome vem de um temporizador de cozinha em forma de tomate', 'Francesco Cirillo, late 1980s — the name comes from a tomato-shaped kitchen timer'),
@@ -237,10 +237,10 @@ const PrData = (function () {
             B('Pausa de 5 minutos (levanta-te, bebe água). Depois de 4 pomodoros, 15 a 30 minutos.', '5-minute break (stand up, drink water). After 4 pomodoros, 15 to 30 minutes.')],
       ex: B('Estudar para um exame: 4 pomodoros = cerca de 2 horas com pausas, e sabes exatamente quanto trabalhaste.', 'Studying for an exam: 4 pomodoros = about 2 hours with breaks, and you know exactly how much you worked.'),
       warn: B('25 minutos pode ser pouco para trabalho que exige aquecer (programar, escrever). Ajusta para 50/10 se precisares — o essencial é o compromisso e a pausa.', '25 minutes can be too short for work that needs warming up (coding, writing). Switch to 50/10 if needed — what matters is the commitment and the break.'),
-      know: B('Há poucos estudos sobre o método em si. As peças têm algum apoio: pausas curtas reduzem o cansaço (meta-análise de Albulescu et al., 2022) e um compromisso curto ajuda a começar.', 'There are few studies of the method itself. Its pieces have some support: short breaks reduce fatigue (Albulescu et al. meta-analysis, 2022) and a short commitment helps you start.'),
+      know: B('Há poucos estudos sobre o método em si. Num estudo com estudantes (Biwer et al., 2023), pausas fixas ao estilo Pomodoro deram menos cansaço e mais concentração do que pausas escolhidas na hora, com o mesmo trabalho feito em menos tempo. Uma repetição de 2025 não encontrou diferenças na produtividade. As pausas curtas em si têm bom apoio (meta-análise de Albulescu et al., 2022).', 'There are few studies of the method itself. In a study with students (Biwer et al., 2023), fixed Pomodoro-style breaks led to less fatigue and better concentration than breaks taken at will, with the same work done in less time. A 2025 follow-up found no differences in productivity. Short breaks themselves are well supported (meta-analysis by Albulescu et al., 2022).'),
       rel: ['pausas', 'cinco-minutos', 'timeboxing', 'deep-work'] },
 
-    { id: 'parkinson', th: ['time'], ev: 'auth', books: [],
+    { id: 'parkinson', th: ['time'], ev: 'mixed', books: [],
       name: B('Lei de Parkinson', 'Parkinson’s law'),
       one: B('"O trabalho expande-se de modo a ocupar o tempo disponível para o terminar."', '"Work expands so as to fill the time available for its completion."'),
       src: B('C. Northcote Parkinson, ensaio satírico na revista *The Economist* (1955)', 'C. Northcote Parkinson, satirical essay in *The Economist* (1955)'),
@@ -249,7 +249,7 @@ const PrData = (function () {
             B('Combina com a lei de Hofstadter: prazo curto, mas realista.', 'Pair it with Hofstadter’s law: a short deadline, but a realistic one.')],
       ex: B('Uma apresentação para daqui a 3 semanas ocupa 3 semanas de preocupação. Com o prazo "quinta às 17h", faz-se em duas tardes.', 'A presentation due in 3 weeks fills 3 weeks of worry. With the deadline "Thursday 5 pm", it gets done in two afternoons.'),
       warn: B('Era uma piada sobre a burocracia britânica, não uma lei científica. Prazos curtos demais só geram pressa e erros.', 'It was a joke about British bureaucracy, not a scientific law. Deadlines that are too tight just breed rushing and mistakes.'),
-      know: B('Observação, não lei. Os estudos sobre prazos (ex.: Ariely e Wertenbroch, 2002) mostram que prazos ajudam a terminar — mas são os bem espaçados que funcionam melhor.', 'An observation, not a law. Studies on deadlines (e.g. Ariely and Wertenbroch, 2002) show deadlines help people finish — but well-spaced ones work best.'),
+      know: B('Parkinson escreveu uma sátira, mas a ideia foi testada: em experiências de Bryan e Locke (1967) e num estudo de campo com equipas de corte de madeira (Latham e Locke, 1975), quem tinha menos tempo trabalhava mais depressa — o tempo disponível funciona como um objetivo. Prazos espaçados funcionam melhor do que um só prazo final (Ariely e Wertenbroch, 2002).', 'Parkinson wrote a satire, but the idea has been tested: in experiments by Bryan and Locke (1967) and a field study with logging crews (Latham and Locke, 1975), people with less time worked faster — the time available acts as a goal. Spaced deadlines work better than a single final one (Ariely and Wertenbroch, 2002).'),
       rel: ['timeboxing', 'hofstadter', 'prazos'] },
 
     { id: 'hofstadter', th: ['time'], ev: 'auth', books: [],
@@ -276,16 +276,16 @@ const PrData = (function () {
       know: B('Um dos enviesamentos mais replicados. O remédio com melhor evidência é a "vista de fora": usar casos semelhantes como referência.', 'One of the most replicated biases. The remedy with the best evidence is the "outside view": using similar cases as a reference.'),
       rel: ['vista-de-fora', 'hofstadter', 'time-blocking', 'pre-mortem'] },
 
-    { id: 'batching', th: ['time', 'foc'], ev: 'auth', books: [],
+    { id: 'batching', th: ['time', 'foc'], ev: 'res', books: [],
       name: B('Agrupar tarefas parecidas', 'Batching similar tasks'),
       one: B('Juntas tarefas do mesmo tipo — chamadas, e-mails, recados — e fazes todas de seguida, em vez de as espalhares pelo dia.', 'Group tasks of the same kind — calls, emails, errands — and do them all in one go, instead of spreading them through the day.'),
-      src: B('Prática comum de gestão do tempo', 'Common time-management practice'),
+      src: B('Prática comum de gestão do tempo; estudos de Kushlev e Dunn (2015) sobre o e-mail e de Fitz e colegas (2019) sobre as notificações', 'Common time-management practice; studies by Kushlev and Dunn (2015) on email and by Fitz and colleagues (2019) on notifications'),
       how: [B('Olha para a lista e marca tarefas parecidas (mesmo sítio, mesma ferramenta, mesma pessoa).', 'Look at your list and mark similar tasks (same place, same tool, same person).'),
             B('Cria um bloco para cada grupo: "chamadas 15 min", "recados sábado de manhã".', 'Create a block for each group: "calls 15 min", "errands Saturday morning".'),
             B('Fora desse bloco, não lhes tocas.', 'Outside that block, leave them alone.')],
       ex: B('Em vez de 6 idas ao e-mail espalhadas pela manhã, 2 sessões de 20 minutos — às 11h e às 16h.', 'Instead of 6 trips to email scattered through the morning, 2 sessions of 20 minutes — at 11 am and 4 pm.'),
       warn: B('Não serve para tudo: há mensagens que precisam de resposta rápida. Diz às pessoas quando respondes.', 'It does not suit everything: some messages need a quick reply. Tell people when you respond.'),
-      know: B('A base tem apoio: trocar de tarefa custa tempo e precisão (Rubinstein, Meyer e Evans, 2001) e deixa "resíduo de atenção" (Leroy, 2009).', 'The basis is supported: switching tasks costs time and accuracy (Rubinstein, Meyer and Evans, 2001) and leaves "attention residue" (Leroy, 2009).'),
+      know: B('Trocar de tarefa custa tempo e precisão (Rubinstein, Meyer e Evans, 2001). Em dois estudos de campo, ver o e-mail só cerca de 3 vezes por dia baixou o stress (Kushlev e Dunn, 2015), e receber as notificações em 3 lotes por dia deu mais concentração e menos stress (Fitz et al., 2019) — embora com algum medo de perder alguma coisa.', 'Switching tasks costs time and accuracy (Rubinstein, Meyer and Evans, 2001). In two field studies, checking email only about 3 times a day lowered stress (Kushlev and Dunn, 2015), and getting notifications in 3 batches a day brought better concentration and less stress (Fitz et al., 2019) — though with some fear of missing out.'),
       rel: ['multitarefa', 'residuo-atencao', 'inbox-zero', 'contextos'] },
 
     { id: 'registo-tempo', th: ['time'], ev: 'auth', books: ['drucker'],
@@ -300,16 +300,16 @@ const PrData = (function () {
       know: B('Conselho clássico. Estudos de uso do tempo mostram que as pessoas erram bastante quando estimam de memória quanto tempo gastam nas coisas.', 'Classic advice. Time-use studies show people are quite wrong when estimating from memory how much time things take.'),
       rel: ['falacia-planeamento', 'time-blocking', 'pareto'] },
 
-    { id: 'quatro-mil-semanas', th: ['time', 'pri'], ev: 'auth', books: ['burkeman'],
-      name: B('4000 semanas: aceitar que não fazes tudo', '4,000 weeks: accept you won’t do it all'),
-      one: B('Uma vida de 80 anos tem cerca de 4000 semanas. Nunca vais fazer tudo; a pergunta útil é o que escolhes deixar de fora.', 'An 80-year life is about 4,000 weeks. You will never do it all; the useful question is what you choose to leave out.'),
-      src: B('Oliver Burkeman, *Four Thousand Weeks* (2021)', 'Oliver Burkeman, *Four Thousand Weeks* (2021)'),
+    { id: 'nao-da-para-tudo', th: ['time', 'pri'], ev: 'auth', books: ['burkeman'],
+      name: B('Aceitar que não dá para fazer tudo', 'Accept you can’t do it all'),
+      one: B('O tempo é finito e as listas não. Nunca vais fazer tudo; a pergunta útil é o que escolhes deixar de fora.', 'Time is finite and lists are not. You will never do it all; the useful question is what you choose to leave out.'),
+      src: B('Ideia antiga — Séneca escreveu *Sobre a brevidade da vida* no séc. I. A versão moderna mais conhecida é de Oliver Burkeman, *Four Thousand Weeks* (2021): uma vida de 80 anos tem cerca de 4000 semanas.', 'An old idea — Seneca wrote *On the Shortness of Life* in the 1st century. The best-known modern version is Oliver Burkeman’s *Four Thousand Weeks* (2021): an 80-year life is about 4,000 weeks.'),
       how: [B('Paga-te primeiro: dá ao que importa a primeira hora do dia, antes das urgências dos outros.', 'Pay yourself first: give what matters the first hour of the day, before other people’s urgencies.'),
             B('Limita o trabalho em curso: no máximo 3 projetos grandes ao mesmo tempo.', 'Limit work in progress: at most 3 big projects at the same time.'),
             B('Escolhe onde vais ser "mau" de propósito (ex.: a casa não fica perfeita este mês).', 'Choose where you will be "bad" on purpose (e.g. the house will not be perfect this month).')],
       ex: B('Em vez de 8 projetos meio parados, escolhes 3. Os outros 5 vão para "Algum dia" — e deixas de te sentir em falta.', 'Instead of 8 half-stalled projects, you choose 3. The other 5 go to "Someday" — and you stop feeling behind.'),
       warn: B('Não é um convite à preguiça: é escolher conscientemente, em vez de deixar o acaso escolher por ti.', 'It is not an invitation to laziness: it is choosing consciously, instead of letting chance choose for you.'),
-      know: B('Uma visão filosófica, não um método testado. Liga-se a ideias com apoio, como limitar o trabalho em curso.', 'A philosophical view, not a tested method. It connects to supported ideas such as limiting work in progress.'),
+      know: B('Uma ideia filosófica, não um método testado. Liga-se a ideias com apoio: limitar o trabalho em curso e aceitar o "suficientemente bom" (satisficing).', 'A philosophical idea, not a tested method. It connects to supported ideas: limiting work in progress and accepting "good enough" (satisficing).'),
       rel: ['essencialismo', 'kanban', 'algum-dia', 'satisficing'] },
 
     { id: 'fecho-do-dia', th: ['time', 'foc'], ev: 'auth', books: ['deepwork'],
@@ -322,7 +322,7 @@ const PrData = (function () {
             B('Fecha com uma frase ou gesto fixo (Newport diz "shutdown complete").', 'Close with a fixed phrase or gesture (Newport says "shutdown complete").')],
       ex: B('17h50: 3 linhas no caderno, portátil fechado. À noite, quando te lembras do trabalho, sabes que está tudo anotado.', '5:50 pm: 3 lines in the notebook, laptop closed. In the evening, when work comes to mind, you know it is all written down.'),
       warn: B('Se o trabalho não acaba a horas fixas, faz o ritual na mesma — é ele que marca o fim.', 'If your work does not end at fixed hours, do the ritual anyway — it is what marks the end.'),
-      know: B('Método de autor. Anotar um plano de retoma reduz o resíduo de atenção de tarefas interrompidas (Leroy e Glomb, 2018).', 'An author’s method. Writing a ready-to-resume plan reduces attention residue from interrupted tasks (Leroy and Glomb, 2018).'),
+      know: B('O ritual em si não foi testado. Duas peças têm apoio: anotar onde ficaste e o próximo passo reduz o resíduo de atenção (Leroy e Glomb, 2018), e escrever a lista de amanhã antes de deitar ajudou a adormecer mais depressa (Scullin et al., 2018).', 'The ritual itself has not been tested. Two parts are supported: noting where you stopped and the next step reduces attention residue (Leroy and Glomb, 2018), and writing tomorrow’s list before bed helped people fall asleep faster (Scullin et al., 2018).'),
       rel: ['residuo-atencao', 'capturar', 'tres-coisas'] },
 
     /* ═════════════ PRIORIDADES ═════════════ */
@@ -397,7 +397,7 @@ const PrData = (function () {
       ex: B('Convidam-te para mais uma comissão. É "interessante", não é "sim claro". Dizes que não e guardas essas 2 horas por semana para o teu projeto.', 'You are invited to one more committee. It is "interesting", not a "clear yes". You say no and keep those 2 hours a week for your project.'),
       warn: B('Nem toda a gente pode dizer não ao chefe. Aí, a pergunta útil é "o que deixo de fazer para fazer isto?" — e pedir que escolham.', 'Not everyone can say no to their boss. Then the useful question is "what do I stop doing to do this?" — and ask them to choose.'),
       know: B('Ideia de autor. Liga-se a um enviesamento conhecido: aceitamos compromissos futuros porque achamos que vamos ter mais tempo no futuro do que agora (Zauberman e Lynch, 2005).', 'An author’s idea. It connects to a known bias: we accept future commitments because we think we will have more time in the future than now (Zauberman and Lynch, 2005).'),
-      rel: ['quatro-mil-semanas', 'one-thing', 'pareto', 'algum-dia'] },
+      rel: ['nao-da-para-tudo', 'one-thing', 'pareto', 'algum-dia'] },
 
     { id: 'one-thing', th: ['pri'], ev: 'auth', books: ['onething'],
       name: B('A pergunta de foco', 'The focusing question'),
@@ -444,7 +444,7 @@ const PrData = (function () {
             B('Marca hora para o importante; o urgente aparece sozinho.', 'Schedule the important; the urgent shows up on its own.')],
       ex: B('Nos estudos, as pessoas escolheram tarefas com prazo curto mesmo quando a alternativa, sem prazo, dava mais pontos — e o efeito diminuía quando a recompensa estava bem à vista.', 'In the studies, people chose tasks with short deadlines even when the alternative, with no deadline, gave more points — and the effect shrank when the payoff was made very visible.'),
       warn: B('Algumas urgências são mesmo importantes. O objetivo é reparar na escolha, não ignorar prazos.', 'Some urgencies really are important. The goal is to notice the choice, not to ignore deadlines.'),
-      know: B('Encontrado em várias experiências no mesmo artigo. É o argumento científico a favor da matriz de Eisenhower.', 'Found in several experiments in the same paper. It is the scientific case for the Eisenhower matrix.'),
+      know: B('Cinco experiências no mesmo artigo: as pessoas escolheram tarefas com prazo curto e recompensa menor em vez de tarefas sem urgência e recompensa maior. Ainda não encontrámos repetições independentes. É o argumento científico a favor da matriz de Eisenhower.', 'Five experiments in the same paper: people chose tasks with a short deadline and a smaller reward over non-urgent tasks with a bigger reward. We have not yet found independent replications. It is the scientific case for the Eisenhower matrix.'),
       rel: ['eisenhower', 'eat-the-frog', 'tres-coisas'] },
 
     { id: 'smart', th: ['pri'], ev: 'auth', books: [],
