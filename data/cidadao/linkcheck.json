@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-06T21:45:30.651Z",
+ "generated": "2026-12-07T03:15:36.379Z",
  "total": 84,
  "broken": 0,
- "unknown": 10,
+ "unknown": 9,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -127,8 +127,8 @@
   {
    "id": "apoios:cartao-jovem",
    "url": "https://cartaojovem.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:bolsa-merito-secundario",
