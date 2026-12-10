@@ -350,7 +350,7 @@
               { l: B('> Se chegar cansado → visto a roupa e corro só 10 min.', '> If I get home tired → kit on, run just 10 min.'), n: 4 }],
             back: [B('[[2026-12-03]] corri 10 min, depois 25', '[[2026-12-03]] ran 10 min, then 25'), B('[[2026-12-05]] plano funcionou', '[[2026-12-05]] the plan worked')] },
           setup: [B('Uma nota por objetivo, com propriedades meta e revisao no topo.', 'One note per goal, with target and review properties at the top.'),
-                  B('Nas notas diárias, liga ao objetivo quando o plano funciona — as ligações de entrada mostram o progresso.', 'In daily notes, link to the goal when the plan works — the backlinks show your progress.'),
+                  B('Nas notas diárias, liga ao objetivo quando o plano funciona — os links inversos mostram o progresso.', 'In daily notes, link to the goal when the plan works — the backlinks show your progress.'),
                   B('O plano em citação (>), para se destacar do resto.', 'The plan as a quote (>), so it stands out.')] },
       } },
 

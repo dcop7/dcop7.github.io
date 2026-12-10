@@ -46,10 +46,51 @@ const Pr = (function () {
   const TOOLS = {
     paper:    { name: B('Papel', 'Paper'), d: B('Caderno ou folha', 'Notebook or sheet') },
     tasks:    { name: B('Todoist', 'Todoist'), d: B('ou outra app de tarefas', 'or another task app') },
-    notion:   { name: B('Notion', 'Notion'), d: B('páginas e bases de dados', 'pages and databases') },
-    obsidian: { name: B('Obsidian', 'Obsidian'), d: B('notas em Markdown', 'Markdown notes') },
     calendar: { name: B('Calendário', 'Calendar'), d: B('Google, Outlook, Apple…', 'Google, Outlook, Apple…') },
+    notion:   { name: B('Notion', 'Notion'), d: B('páginas e bases de dados', 'pages and databases'), notes: 1 },
+    obsidian: { name: B('Obsidian', 'Obsidian'), d: B('notas em Markdown, no teu disco', 'Markdown notes, on your own disk'), notes: 1 },
+    capacities: { name: B('Capacities', 'Capacities'), d: B('objetos ligados entre si', 'objects linked to each other'), notes: 1 },
+    joplin:   { name: B('Joplin', 'Joplin'), d: B('código aberto, sincroniza com o Dropbox', 'open source, syncs with Dropbox'), notes: 1 },
   };
+  /* a ordem dos separadores: papel, tarefas, calendário e, agrupadas, as apps de notas */
+  const TOOL_ORDER = Object.keys(TOOLS);
+  const NOTES = TOOL_ORDER.filter(k => TOOLS[k].notes);
+  /* separadores em grupos: [k…] soltos e as apps de notas juntas, com rótulo */
+  function toolGroups(keys, item) {
+    const ks = TOOL_ORDER.filter(k => keys.includes(k)), n = ks.filter(k => TOOLS[k].notes);
+    return ks.filter(k => !TOOLS[k].notes).map(item).join('') +
+      (n.length > 1 ? `<span class="tg" role="presentation"><span class="tg-k" aria-hidden="true">${esc(tx('Notas', 'Notes'))}</span>${n.map(item).join('')}</span>` : n.map(item).join(''));
+  }
+
+  /* ── índice "Nesta página" (conceito, workflow e sistema) ──
+     na lateral acompanha a leitura; em ecrãs estreitos é um bloco que abre e fecha */
+  const tocList = (route, secs) => `<ol>${secs.map(([id, h]) => `<li><a href="#${route}" data-to="${id}">${esc(h)}</a></li>`).join('')}</ol>`;
+  const toc = (route, secs) => `<nav class="cp-toc" aria-label="${esc(tx('Nesta página', 'On this page'))}"><p class="cp-h">${esc(tx('Nesta página', 'On this page'))}</p>${tocList(route, secs)}</nav>`;
+  const tocMobile = (route, secs) => `<details class="toc-m"><summary>${esc(tx('Nesta página', 'On this page'))}</summary>${tocList(route, secs)}</details>`;
+  let _spy = null;
+  function wireToc(el) {
+    const links = $$('[data-to]', el);
+    links.forEach(a => a.addEventListener('click', e => {
+      const t = document.getElementById(a.dataset.to); if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+      const d = a.closest('details'); if (d) d.open = false;
+      t.scrollIntoView({ block: 'start', behavior: motionOk() ? 'smooth' : 'auto' });
+      const h = t.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    }));
+    if (_spy) removeEventListener('scroll', _spy);
+    const side = $$('.cp-toc [data-to]', el), secs = side.map(a => document.getElementById(a.dataset.to));
+    if (!side.length) { _spy = null; return; }
+    let tick = 0;
+    const mark = () => {
+      tick = 0;
+      let on = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .34) on = i; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = secs.length - 1;
+      side.forEach((a, i) => { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    _spy = () => { if (!tick) tick = requestAnimationFrame(mark); };
+    addEventListener('scroll', _spy, { passive: true });
+    mark();
+  }
 
   const ICON = {
     arrow: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -58,6 +99,8 @@ const Pr = (function () {
     book: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>',
     rank: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>',
     clock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+    print: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="6"/></svg>',
     check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     x: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   };
@@ -82,5 +125,5 @@ const Pr = (function () {
   const crumbs = (items) => `<nav class="pr-crumbs" aria-label="${esc(tx('Caminho', 'Breadcrumb'))}">${items.map((it, i) =>
     (i ? '<span aria-hidden="true">›</span>' : '') + (it.href ? `<a href="${esc(it.href)}">${esc(it.label)}</a>` : `<span>${esc(it.label)}</span>`)).join('')}</nav>`;
 
-  return { esc, L, t, tx, B, lang, $, $$, md, fold, THEMES, themeTag, EV, evTag, TOOLS, ICON, motionOk, stagger, toast, crumbs };
+  return { esc, L, t, tx, B, lang, $, $$, md, fold, THEMES, themeTag, EV, evTag, TOOLS, TOOL_ORDER, NOTES, toolGroups, toc, tocMobile, wireToc, ICON, motionOk, stagger, toast, crumbs };
 })();

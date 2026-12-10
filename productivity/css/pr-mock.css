@@ -32,6 +32,10 @@ body.dark .mk { border-color: rgba(0,0,0,.5); box-shadow: 0 10px 30px rgba(0,0,0
 .pp-h { font-size: 21px; font-weight: 600; color: #2a4fae; margin-top: 10px !important; }
 .pp-li { display: grid; grid-template-columns: 16px auto 1fr; align-items: baseline; justify-items: start; }
 .pp-b { font-weight: 600; }
+.pp-box, .pp-check, .pp-arrow, .pp-cross { grid-template-columns: 22px auto 1fr; }
+.pp-box .pp-b, .pp-check .pp-b, .pp-arrow .pp-b, .pp-cross .pp-b { font: 600 14px/1 'Segoe UI Symbol', 'Inter', sans-serif; color: #2a4fae; }
+.pp-check .pp-x, .pp-cross .pp-x { color: #6f7586; }
+.pp-cross .pp-x { text-decoration: line-through; }
 .pp-done .pp-b, .pp-done .pp-x { color: #6f7586; }
 .pp-moved .pp-b { color: #b0371b; }
 .pp-moved .pp-x { color: #6f7586; }
@@ -160,6 +164,61 @@ body.dark .mk { border-color: rgba(0,0,0,.5); box-shadow: 0 10px 30px rgba(0,0,0
 .ob-graph circle.on { fill: #a88bfa; }
 .ob-graph text { fill: #aaa; font: 8.5px 'Inter', sans-serif; }
 
+/* base (tabela) dentro do Obsidian */
+.ob-tw { overflow-x: auto; scrollbar-width: thin; }
+.ob-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ob-table th, .ob-table td { text-align: left; padding: 6px 9px; border: 1px solid #3a3a3a; white-space: nowrap; }
+.ob-table th { font-weight: 500; color: #999; background: #262626; }
+
+/* ── Capacities: barra com tipos de objeto, página com etiqueta do tipo ── */
+.mk-capacities .mk-body { background: #fff; color: #23262f; }
+.ca-side { width: 158px; flex-shrink: 0; background: #f7f7f9; border-right: 1px solid #ebebef; padding: 10px 8px; font-size: 12.5px; }
+.ca-sh { font-size: 11px; font-weight: 600; color: #8b8f98; padding: 8px 8px 4px; }
+.ca-sh:first-child { padding-top: 2px; }
+.ca-i { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; }
+.ca-i i { width: 13px; height: 13px; border-radius: 4px; background: var(--c); flex-shrink: 0; }
+.ca-i.on { background: #e9e9f0; font-weight: 600; }
+.ca-main { flex: 1; min-width: 0; padding: 18px 28px 22px; }
+.ca-type { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; color: #23262f; background: color-mix(in srgb, var(--c) 20%, #fff); }
+.ca-title { font-size: 23px; font-weight: 700; line-height: 1.2; margin: 6px 0 10px !important; }
+.ca-props { margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; background: #f7f7f9; }
+.ca-props p { display: grid; grid-template-columns: 130px 1fr auto; padding: 3px 0; font-size: 12.5px; }
+.ca-props p > span:first-child { color: #777c87; }
+.ca-back { margin-top: 16px; padding-top: 10px; border-top: 1px solid #ebebef; }
+.ca-bh { font-size: 12px; font-weight: 600; color: #777c87; margin-bottom: 6px !important; }
+.ca-bl { font-size: 12.5px; padding: 7px 10px; border: 1px solid #ebebef; border-radius: 8px; margin-bottom: 5px !important; }
+.mk-capacities .mk-at, .mk-capacities .mk-wl { color: #3d5fc4; text-decoration: none; background: #eef1fb; border-radius: 4px; padding: 0 4px; }
+.mk-capacities .mk-tg { color: #5c6270; background: #eeeef2; border-radius: 4px; padding: 0 4px; }
+
+/* ── Joplin: cadernos (barra escura) · lista de notas · nota ── */
+.mk-joplin .mk-body { background: #fff; color: #32373f; }
+.jp-books { width: 138px; flex-shrink: 0; background: #313640; color: #d7dae0; padding: 10px 0; font-size: 12.5px; }
+.jp-sh { font-size: 11px; font-weight: 600; color: #a5abb6; padding: 6px 12px 4px; }
+.jp-b { padding: 4px 12px 4px 20px; }
+.jp-b.on { background: #131820; color: #fff; }
+.jp-t { font-size: 11.5px; color: #b9bec8; }
+.jp-list { width: 190px; flex-shrink: 0; border-right: 1px solid #dddddd; font-size: 12.5px; }
+.jp-focus .jp-list { width: auto; flex: 1; min-width: 0; border-right: 0; }
+.jp-find { margin: 8px 10px !important; padding: 5px 9px; border: 1px solid #d5d8dd; border-radius: 4px; font: 11.5px/1.5 'JetBrains Mono', monospace; overflow-wrap: anywhere; }
+.jp-i { display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #eeeeee; }
+.jp-i.on { background: #e5e5e5; }
+.jp-i small { display: block; font-size: 11px; color: #6d7480; }
+.jp-i small.over { color: #c0392b; font-weight: 600; }
+.jp-i.done p { color: #8a8f99; text-decoration: line-through; }
+.jp-cb { width: 14px; height: 14px; margin-top: 2px; border: 1.5px solid #7c8390; border-radius: 3px; display: grid; place-items: center; font-size: 9px; flex-shrink: 0; }
+.jp-ed { flex: 1; min-width: 0; padding: 14px 20px 20px; }
+.jp-title { font-size: 19px; font-weight: 700; line-height: 1.25; padding-bottom: 8px; border-bottom: 1px solid #e6e6e6; }
+.jp-meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px !important; }
+.jp-meta span:not(.mk-n) { font-size: 11px; padding: 2px 8px; border-radius: 3px; background: #eef0f3; color: #4a505b; }
+.mk-joplin .ob-h1, .mk-joplin .ob-h2, .mk-joplin .ob-h3 { color: #22262d; }
+.mk-joplin .ob-p, .mk-joplin .ob-li { color: #32373f; }
+.mk-joplin .ob-hr { border-top-color: #e0e0e0; }
+.mk-joplin .ob-cb { border-color: #7c8390; }
+.mk-joplin .ob-task.done .ob-cb { background: #3f76c9; border-color: #3f76c9; }
+.mk-joplin .ob-q { border-left-color: #c9cdd4; color: #5a606b; }
+.mk-joplin .mk-wl { color: #155bda; text-decoration-color: rgba(21,91,218,.4); }
+.mk-joplin .mk-tg { color: #5a606b; }
+
 /* ── calendário ── */
 .mk-calendar .mk-body { background: #fff; }
 .cl-grid { flex: 1; display: grid; grid-template-columns: 40px repeat(var(--cols), minmax(0, 1fr)); min-width: 0; }
@@ -178,7 +237,11 @@ body.dark .mk { border-color: rgba(0,0,0,.5); box-shadow: 0 10px 30px rgba(0,0,0
 
 /* ── ecrãs estreitos: escondem-se as barras laterais, como numa app em modo compacto ── */
 @container (max-width: 540px) {
-  .tk-side, .ob-files, .ob-right { display: none; }
+  .tk-side, .ob-files, .ob-right, .ca-side, .jp-books { display: none; }
+  .jp-ed ~ *, .jp-list:not(:last-child) { display: none; } /* com nota aberta, a lista sai */
+  .ca-main { padding-left: 16px; padding-right: 16px; }
+  .ca-props p { grid-template-columns: 134px 1fr auto; }
+  .ob-doc { padding-left: 16px; padding-right: 16px; }
   .tk-main, .nt-page { padding-left: 16px; padding-right: 16px; }
   .pp-page { padding: 14px 14px 16px; font-size: 18px; }
   .pp-cols { grid-template-columns: 1fr; }
@@ -255,4 +318,50 @@ body.dark .cl-ev .mk-n { box-shadow: 0 0 0 1.5px #1f1f1f; }
   .pp-grid td { width: 19px; height: 20px; }
   .pp-grid thead th { min-width: 19px; font-size: 12.5px; }
   .pp-grid th { padding-right: 5px; }
+}
+/* Capacities e Joplin, à noite */
+body.dark .mk-capacities .mk-body { background: #17181c; color: #e3e4e8; }
+body.dark .ca-side { background: #1e2025; border-right-color: #2c2e35; }
+body.dark .ca-i.on { background: #2d3038; }
+body.dark .ca-type { color: #eceef2; background: color-mix(in srgb, var(--c) 38%, #17181c); }
+body.dark .ca-props { background: #1e2025; }
+body.dark .ca-props p > span:first-child, body.dark .ca-bh, body.dark .ca-sh { color: #969ba6; }
+body.dark .ca-back, body.dark .ca-bl { border-color: #2c2e35; }
+body.dark .mk-capacities .mk-at, body.dark .mk-capacities .mk-wl { color: #a9bdf5; background: #252b3d; }
+body.dark .mk-capacities .mk-tg { color: #c2c6cf; background: #2a2c33; }
+body.dark .mk-joplin .mk-body { background: #1d2024; color: #dddddd; }
+body.dark .jp-books { background: #181a1d; }
+body.dark .jp-b.on { background: #2f3540; }
+body.dark .jp-list { border-right-color: #34383f; }
+body.dark .jp-find { border-color: #454a52; }
+body.dark .jp-i { border-bottom-color: #2b2f35; }
+body.dark .jp-i.on { background: #2f343c; }
+body.dark .jp-i small { color: #9aa1ac; }
+body.dark .jp-i small.over { color: #ff8d7d; }
+body.dark .jp-title { border-bottom-color: #34383f; }
+body.dark .jp-meta span:not(.mk-n) { background: #2c3037; color: #c9cdd4; }
+body.dark .mk-joplin .ob-h1, body.dark .mk-joplin .ob-h2, body.dark .mk-joplin .ob-h3 { color: #f0f0f0; }
+body.dark .mk-joplin .ob-p, body.dark .mk-joplin .ob-li { color: #dddddd; }
+body.dark .mk-joplin .ob-hr { border-top-color: #34383f; }
+body.dark .mk-joplin .ob-q { color: #b4b9c2; border-left-color: #4d535d; }
+body.dark .mk-joplin .mk-wl { color: #7db0ff; }
+body.dark .mk-joplin .mk-tg { color: #a9afba; }
+
+/* compacto: uma barra lateral com marcadores passa a uma linha em cima, para os passos continuarem a ter onde apontar */
+@container (max-width: 540px) {
+  .mk-body:has(> :is(.ob-files, .ca-side, .jp-books) .mk-n) { flex-wrap: wrap; }
+  /* base > 0: com 0 cabiam na linha da barra e ficavam sem largura */
+  .mk-body:has(> :is(.ob-files, .ca-side, .jp-books) .mk-n) > :is(.ob-ed, .ca-main, .jp-ed, .jp-list) { flex: 1 1 50%; }
+  :is(.ob-files, .ca-side, .jp-books):has(.mk-n) { display: flex; flex-wrap: wrap; align-items: center; width: 100%; padding: 6px 8px; border-right: 0; border-bottom: 1px solid rgba(128,128,128,.25); }
+  :is(.ob-files, .ca-side, .jp-books):has(.mk-n) > :is(.ca-sh, .jp-sh, .jp-t) { display: none; }
+  .jp-books .jp-b { padding: 4px 8px; }
+  .ob-files .ob-f { padding-left: 6px; }
+}
+/* entre os dois: com painel à direita, a nota do Obsidian precisa do espaço da lista de ficheiros */
+@container (max-width: 680px) { .has-right .ob-files:not(:has(.mk-n)) { display: none; } }
+@container (max-width: 680px) {
+  .has-right .mk-body:has(> .ob-files .mk-n) { flex-wrap: wrap; }
+  .has-right .mk-body:has(> .ob-files .mk-n) > .ob-ed { flex: 1 1 50%; }
+  .has-right .ob-files:has(.mk-n) { display: flex; flex-wrap: wrap; align-items: center; width: 100%; padding: 6px 8px; border-right: 0; border-bottom: 1px solid #333; }
+  .has-right .ob-files .ob-f { padding-left: 6px; }
 }

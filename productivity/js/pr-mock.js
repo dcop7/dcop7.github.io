@@ -3,16 +3,19 @@
    ──────────────────────────────────────────────────────────────────
    Ilustrações em HTML/CSS de como um workflow fica em cada ferramenta.
    NÃO são capturas reais nem usam logótipos: imitam o aspeto geral
-   (papel, app de tarefas tipo Todoist, Notion, Obsidian, calendário).
+   (papel, app de tarefas tipo Todoist, Notion, Obsidian, Capacities,
+   Joplin, calendário).
    Qualquer item pode ter `n` → um marcador numerado que liga ao passo
    do workflow com o mesmo número.
 
    PrMock.render(spec) → HTML. Tipos:
    • paper    { title, date, blocks:[ {h}|{li,b,n}|{txt}|{grid:{rows,days,marks}}|{cols:[[…],[…]]} ] }
-              b: task|done|moved|event|note|star|sched
+              b: task|done|moved|event|note|star|sched · sistema: box|check|arrow|cross
    • tasks    { side:[{t,i,on,c,count}], view, sub, quick, groups:[{h, items:[{t,p,due,proj,lab,rec,done,sub,n}]}] }
    • notion   { path, icon, title, props:[{k,v}], blocks:[{h}|{p}|{todo,done}|{call}|{li}|{quote}], db:{views,on,type,cols,rows,board} }
-   • obsidian { files:[{t,dir,on,d}], tab, md:[linha…], back:[…], graph:{nodes,links} }
+   • obsidian { files:[{t,dir,on,d}], tab, md:[linha…], table:{cols,rows}, back:[…], graph:{nodes,links} }
+   • capacities { pins:[…], types:[{t,c,on,n}], type:{t,c}, title, props, blocks, db, back } (blocks/db como no Notion)
+   • joplin   { books:[{t,on,n}], tags:[…], list:[{t,d,todo,done,over,on,n}], title, meta, md:[linha…], focus:'list' }
    • calendar { days, from, to, ev:[{d,s,e,t,c,n}] }
    ══════════════════════════════════════════════════════════════════ */
 const PrMock = (function () {
@@ -34,7 +37,7 @@ const PrMock = (function () {
   }
 
   /* ── papel ── */
-  const BUL = { task: '•', done: '×', moved: '›', event: '○', note: '–', star: '★', sched: '‹' };
+  const BUL = { task: '•', done: '×', moved: '›', event: '○', note: '–', star: '★', sched: '‹', box: '□', check: '✓', arrow: '→', cross: '✕' };
   function paperBlocks(blocks) {
     return (blocks || []).map(b => {
       if (b.h) return `<p class="pp-h">${inl(b.h)}${num(b.n)}</p>`;
@@ -135,10 +138,32 @@ const PrMock = (function () {
   }
   function obsidian(m) {
     const files = `<div class="ob-files">${(m.files || []).map(f => `<p class="ob-f${f.dir ? ' dir' : ''}${f.on ? ' on' : ''}" style="--d:${f.d || 0}">${f.dir ? '▾ ' : ''}${esc(L(f.t))}${num(f.n)}</p>`).join('')}</div>`;
-    const ed = `<div class="ob-ed"><p class="ob-tab">${esc(L(m.tab))}${num(m.n)}</p><div class="ob-doc">${(m.md || []).map(l => typeof l === 'object' && l.n ? mdLine(l.l).replace(/<\/p>$/, num(l.n) + '</p>') : mdLine(l)).join('')}</div></div>`;
+    const ed = `<div class="ob-ed"><p class="ob-tab">${esc(L(m.tab))}${num(m.n)}</p><div class="ob-doc">${(m.md || []).map(l => typeof l === 'object' && l.n ? mdLine(l.l).replace(/<\/p>$/, num(l.n) + '</p>') : mdLine(l)).join('')}${m.table ? `<div class="ob-tw"><table class="ob-table"><thead><tr>${m.table.cols.map(c => `<th>${esc(L(c))}</th>`).join('')}</tr></thead><tbody>${m.table.rows.map(r => `<tr>${r.map(v => `<td>${inl(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div></div>`;
     const right = m.graph ? `<div class="ob-right"><p class="ob-rh">${esc(tx('Vista de grafo', 'Graph view'))}${num(m.graph.n)}</p>${graph(m.graph)}</div>`
-      : m.back ? `<div class="ob-right"><p class="ob-rh">${esc(tx('Ligações de entrada', 'Backlinks'))}${num(m.backN)}</p>${m.back.map(b => `<p class="ob-bl">${inl(b)}</p>`).join('')}</div>` : '';
+      : m.back ? `<div class="ob-right"><p class="ob-rh">${esc(tx('Links inversos', 'Backlinks'))}${num(m.backN)}</p>${m.back.map(b => `<p class="ob-bl">${inl(b)}</p>`).join('')}</div>` : '';
     return frame('obsidian', L(m.label) || 'Obsidian', files + ed + right, right ? 'has-right' : '');
+  }
+
+  /* ── Capacities: tudo é um objeto com um tipo ── */
+  function capacities(m) {
+    const item = (t, c, on, n) => `<p class="ca-i${on ? ' on' : ''}"><i style="--c:${c || '#9aa0a6'}"></i><span>${esc(L(t))}</span>${num(n)}</p>`;
+    const side = `<div class="ca-side">${m.pins ? `<p class="ca-sh">${esc(tx('Fixados', 'Pinned'))}</p>${m.pins.map(p => item(p.t || p, p.c, p.on, p.n)).join('')}` : ''}
+      <p class="ca-sh">${esc(tx('Tipos de objeto', 'Object types'))}</p>${(m.types || []).map(x => item(x.t, x.c, x.on, x.n)).join('')}</div>`;
+    const main = `<div class="ca-main">${m.type ? `<p class="ca-type" style="--c:${m.type.c}">${esc(L(m.type.t))}</p>` : ''}<p class="ca-title">${inl(m.title)}${num(m.n)}</p>
+      ${m.props ? `<div class="ca-props">${m.props.map(p => `<p><span>${esc(L(p.k))}</span><span>${cell(p.v)}</span>${num(p.n)}</p>`).join('')}</div>` : ''}
+      ${notionBlocks(m.blocks)}${notionDb(m.db)}
+      ${m.back ? `<div class="ca-back"><p class="ca-bh">${esc(tx('Ligações de entrada', 'Backlinks'))}${num(m.backN)}</p>${m.back.map(b => `<p class="ca-bl">${inl(b)}</p>`).join('')}</div>` : ''}</div>`;
+    return frame('capacities', L(m.label) || 'Capacities', side + main);
+  }
+
+  /* ── Joplin: cadernos · lista de notas · nota em Markdown ── */
+  function joplin(m) {
+    const books = `<div class="jp-books"><p class="jp-sh">${esc(tx('Cadernos', 'Notebooks'))}</p>${(m.books || []).map(b => `<p class="jp-b${b.on ? ' on' : ''}"><span>${esc(L(b.t))}</span>${num(b.n)}</p>`).join('')}
+      ${m.tags ? `<p class="jp-sh">${esc(tx('Etiquetas', 'Tags'))}</p>${m.tags.map(t => `<p class="jp-b jp-t">${esc(L(t))}</p>`).join('')}` : ''}</div>`;
+    const list = m.list ? `<div class="jp-list">${m.find ? `<p class="jp-find">${esc(L(m.find))}${num(m.findN)}</p>` : ''}${m.list.map(x => `<div class="jp-i${x.on ? ' on' : ''}${x.done ? ' done' : ''}">${x.todo ? `<span class="jp-cb">${x.done ? '✓' : ''}</span>` : ''}<div><p>${inl(x.t)}${num(x.n)}</p>${x.d ? `<small class="${x.over ? 'over' : ''}">${esc(L(x.d))}</small>` : ''}</div></div>`).join('')}</div>` : '';
+    const ed = m.title ? `<div class="jp-ed"><p class="jp-title">${inl(m.title)}${num(m.n)}</p>${m.meta ? `<p class="jp-meta">${m.meta.map(t => `<span>${esc(L(t))}</span>`).join('')}${num(m.metaN)}</p>` : ''}
+      ${(m.md || []).map(l => typeof l === 'object' && l.n ? mdLine(l.l).replace(/<\/p>$/, num(l.n) + '</p>') : mdLine(l)).join('')}</div>` : '';
+    return frame('joplin', L(m.label) || 'Joplin', books + list + ed, m.focus === 'list' ? 'jp-focus' : '');
   }
 
   /* ── calendário ── */
@@ -153,7 +178,7 @@ const PrMock = (function () {
   }
   const fmtH = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return H + (M ? ':' + String(M).padStart(2, '0') : 'h'); };
 
-  const R = { paper, tasks, notion, obsidian, calendar };
+  const R = { paper, tasks, notion, obsidian, capacities, joplin, calendar };
   function render(spec) { return spec && R[spec.kind] ? R[spec.kind](spec) : ''; }
   return { render };
 })();
