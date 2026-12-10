@@ -19,6 +19,7 @@
   ],
   "shortcuts": [
     { "name": "Conceitos", "url": "/productivity/#conceitos", "description": "Produtividade, tempo, prioridades, hábitos, foco e decisões" },
-    { "name": "Workflows", "url": "/productivity/#workflows", "description": "Rotinas passo a passo com exemplos em várias ferramentas" }
+    { "name": "Workflows", "url": "/productivity/#workflows", "description": "Rotinas passo a passo com exemplos em várias ferramentas" },
+    { "name": "Cheatsheets", "url": "/productivity/#cheatsheets", "description": "O sistema numa folha: filtros, pesquisas e revisão" }
   ]
 }

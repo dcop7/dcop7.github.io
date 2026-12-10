@@ -359,7 +359,7 @@ const PrFlows = (function () {
               { l: B('## Tarefas', '## Tasks'), n: 3 }, { l: B('- [ ] Pedir 3 orçamentos #próxima', '- [ ] Ask for 3 quotes #next'), n: 5 }, B('- [ ] Pedir internet', '- [ ] Order internet'), B('- [x] Avisar o senhorio', '- [x] Notify the landlord')],
             back: [B('[[2026-12-08]] — "liguei a 2 transportadoras, falta 1"', '[[2026-12-08]] — "called 2 movers, 1 to go"')] },
           setup: [B('Uma nota por projeto, com propriedades no topo (prazo, área).', 'One note per project, with properties at the top (due date, area).'),
-                  B('Nas notas diárias, liga ao projeto com [[ ]] — o histórico aparece nas ligações de entrada.', 'In daily notes, link to the project with [[ ]] — the history shows up in backlinks.'),
+                  B('Nas notas diárias, liga ao projeto com [[ ]] — o histórico aparece nos links inversos.', 'In daily notes, link to the project with [[ ]] — the history shows up in backlinks.'),
                   B('Marca a próxima ação com uma etiqueta (#próxima) e pesquisa por ela.', 'Tag the next action (#next) and search for it.')] },
       } },
 
@@ -387,7 +387,7 @@ const PrFlows = (function () {
               links: [[0, 1], [0, 2], [0, 3], [0, 4], [2, 3]] } },
           setup: [B('Cria as pastas 0 Inbox, 1 Projetos, 2 Áreas, 3 Recursos, 4 Arquivo.', 'Create folders 0 Inbox, 1 Projects, 2 Areas, 3 Resources, 4 Archive.'),
                   B('Uma nota = uma ideia, com um título que é uma frase ("Subestimamos o tempo").', 'One note = one idea, with a sentence as its title ("We underestimate time").'),
-                  B('Liga com [[ ]] ao escrever; a vista de grafo e as ligações de entrada mostram o que se junta.', 'Link with [[ ]] as you write; the graph view and backlinks show what connects.')] },
+                  B('Liga com [[ ]] ao escrever; a vista de grafo e os links inversos mostram o que se junta.', 'Link with [[ ]] as you write; the graph view and backlinks show what connects.')] },
         notion: {
           mock: { kind: 'notion', path: [B('Segundo cérebro', 'Second brain')], icon: '🗂️', title: B('Notas', 'Notes'),
             db: { views: [B('Caixa', 'Inbox'), B('Por PARA', 'By PARA'), B('Arquivo', 'Archive')], on: 1,

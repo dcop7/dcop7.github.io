@@ -9,12 +9,14 @@
      conceitos/<id>             um conceito
      workflows                  todos os workflows
      workflows/<id>[/<tool>]    um workflow, mostrado numa ferramenta
+     sistema[/<app>]            caderno + Todoist + notas em conjunto (PrSystem)
+     cheatsheets[/<app>]        o mesmo numa folha, para consultar e imprimir
    As rotas da versão anterior (aprender/explorar/experimentar/aplicar/
    mundo) redirecionam para o sítio mais próximo.
    ══════════════════════════════════════════════════════════════════ */
 const PrApp = (function () {
   'use strict';
-  const { esc, L, tx, md, fold, $, $$, ICON, THEMES, themeTag, EV, evTag, TOOLS, crumbs } = Pr;
+  const { esc, L, tx, md, fold, $, $$, ICON, THEMES, themeTag, EV, evTag, TOOLS, TOOL_ORDER, toolGroups, toc, tocMobile, crumbs } = Pr;
   const C = PrData.CONCEPTS, BOOKS = PrData.BOOKS, F = PrFlows.ALL;
   const byId = Object.fromEntries(C.map(c => [c.id, c]));
   const THEME_IDS = Object.keys(THEMES);
@@ -75,15 +77,22 @@ const PrApp = (function () {
     }).join('');
   }
   const themeList = th => EV_ORDER.flatMap(k => C.filter(c => c.th[0] === th && c.ev === k).sort(byScore));
-  const TOOL_ORDER = ['paper', 'tasks', 'notion', 'obsidian', 'calendar'];
-  const toolChips = (w, on) => Object.keys(w.tools).map(k => `<span class="tool-chip tool-${k}${k === on ? ' on' : ''}">${esc(L(TOOLS[k].name))}</span>`).join('');
+  /* chips do cartão: com 3 ou mais apps de notas, uma só etiqueta com o número */
+  const chip = (t, on) => `<span class="tool-chip${on ? ' on' : ''}">${esc(t)}</span>`;
+  const toolChips = (w, on) => {
+    const ks = TOOL_ORDER.filter(k => w.tools[k]), notes = ks.filter(k => TOOLS[k].notes), pack = notes.length > 2;
+    const left = notes.filter(k => k !== on).length;
+    return ks.filter(k => !pack || !TOOLS[k].notes || k === on).map(k => chip(L(TOOLS[k].name), k === on)).join('') +
+      (pack ? chip(left === notes.length ? tx(`${left} apps de notas`, `${left} notes apps`) : tx(`+${left} apps de notas`, `+${left} notes apps`)) : '');
+  };
   const flowCard = (w, thumb, tool) => {
     const t = tool && w.tools[tool] ? tool : Object.keys(w.tools)[0];
     return `<a class="fc" href="#workflows/${w.id}${tool && w.tools[tool] ? '/' + tool : ''}">
       ${thumb ? `<span class="fc-thumb" aria-hidden="true"><span class="fc-scale">${PrMock.render(w.tools[t].mock)}</span></span>` : ''}
-      <span class="fc-in"><span class="fc-meta">${themeTag(w.th[0])}<span class="fc-time">${ICON.clock}<span>${esc(L(w.time))}</span></span></span>
+      <span class="fc-in"><span class="fc-meta">${themeTag(w.th[0])}</span>
       <b class="fc-name">${esc(L(w.name))}</b><span class="fc-one">${esc(L(w.one))}</span>
-      <span class="fc-tools">${toolChips(w, tool)}</span></span></a>`;
+      <span class="fc-foot"><span class="fc-time">${ICON.clock}<span>${esc(L(w.time))}</span></span>
+      <span class="fc-tools">${toolChips(w, tool)}</span></span></span></a>`;
   };
 
   /* ── pesquisa (conceitos e workflows) ── */
@@ -104,10 +113,11 @@ const PrApp = (function () {
 
   /* lista de resultados partilhada (pesquisa do início e pesquisa global) */
   function resultsHTML(q, nc, nf) {
-    const cs = search(q).slice(0, nc), fs = searchFlows(q).slice(0, nf);
-    if (!cs.length && !fs.length) return `<p class="res-none">${esc(tx('Nada encontrado. Experimenta outra palavra — por exemplo "adiar", "hábito" ou "Notion".', 'Nothing found. Try another word — for example "procrastinate", "habit" or "Notion".'))}</p>`;
+    const cs = search(q).slice(0, nc), fs = searchFlows(q).slice(0, nf), ss = rank(PrSystem.entries(), e => e.name.pt + ' ' + e.name.en, e => e.words, q).slice(0, 3);
+    if (!cs.length && !fs.length && !ss.length) return `<p class="res-none">${esc(tx('Nada encontrado. Experimenta outra palavra — por exemplo "adiar", "hábito" ou "Notion".', 'Nothing found. Try another word — for example "procrastinate", "habit" or "Notion".'))}</p>`;
     return (cs.length ? `<p class="res-h">${esc(tx('Conceitos', 'Concepts'))}</p>` + cs.map(c => `<a class="res-a" href="#conceitos/${c.id}"><b>${esc(L(c.name))}</b><span>${esc(L(c.one))}</span></a>`).join('') : '') +
-      (fs.length ? `<p class="res-h">Workflows</p>` + fs.map(w => `<a class="res-a" href="#workflows/${w.id}"><b>${esc(L(w.name))}</b><span>${esc(L(w.one))}</span></a>`).join('') : '');
+      (fs.length ? `<p class="res-h">Workflows</p>` + fs.map(w => `<a class="res-a" href="#workflows/${w.id}"><b>${esc(L(w.name))}</b><span>${esc(L(w.one))}</span></a>`).join('') : '') +
+      (ss.length ? `<p class="res-h">${esc(tx('Sistema', 'System'))}</p>` + ss.map(e => `<a class="res-a" href="#${e.route}"><b>${esc(L(e.name))}</b><span>${esc(L(e.one))}</span></a>`).join('') : '');
   }
 
   /* ── pesquisa global (botão da lupa, tecla "/" ou Ctrl+K) ── */
@@ -127,8 +137,8 @@ const PrApp = (function () {
     }
     _find.setAttribute('aria-label', tx('Procurar', 'Search'));
     _find.innerHTML = `<div class="pf-box"><span class="pf-ic" aria-hidden="true">${ICON.search}</span>
-        <label class="pr-vh" for="pf-q">${esc(tx('Procurar conceitos e workflows', 'Search concepts and workflows'))}</label>
-        <input id="pf-q" type="search" autocomplete="off" placeholder="${esc(tx('Procurar conceitos e workflows…', 'Search concepts and workflows…'))}"/>
+        <label class="pr-vh" for="pf-q">${esc(tx('Procurar no site', 'Search the site'))}</label>
+        <input id="pf-q" type="search" autocomplete="off" placeholder="${esc(tx('Procurar conceitos, workflows, ferramentas…', 'Search concepts, workflows, tools…'))}"/>
         <button type="button" class="pf-x" data-close>${esc(tx('Fechar', 'Close'))}</button></div>
       <div class="pf-res" id="pf-res" role="region" aria-live="polite" aria-label="${esc(tx('Resultados', 'Results'))}"></div>
       <p class="pf-foot"><kbd>↑</kbd><kbd>↓</kbd> ${esc(tx('mover', 'move'))} · <kbd>Enter</kbd> ${esc(tx('abrir', 'open'))} · <kbd>Esc</kbd> ${esc(tx('fechar', 'close'))}</p>`;
@@ -155,15 +165,15 @@ const PrApp = (function () {
         <div>
           <p class="pr-kicker">${esc(tx('Produtividade, explicada de forma simples', 'Productivity, explained simply'))}</p>
           <h1>${esc(tx('Ideias simples para fazer o que importa.', 'Simple ideas for getting what matters done.'))}</h1>
-          <p class="lede">${esc(tx(`${C.length} conceitos — produtividade, procrastinação, gestão do tempo, prioridades, hábitos, foco e decisões — cada um explicado em 2 minutos, com a origem e o que diz a investigação. E workflows passo a passo, com exemplos em papel, Todoist, Notion, Obsidian e calendário.`,
-            `${C.length} concepts — productivity, procrastination, time, priorities, habits, focus and decisions — each explained in 2 minutes, with where it comes from and what research says. Plus step-by-step workflows, with examples on paper, Todoist, Notion, Obsidian and calendar.`))}</p>
+          <p class="lede">${esc(tx(`${C.length} conceitos explicados em 2 minutos, com a origem e o que diz a investigação. ${F.length} workflows passo a passo, com exemplos nas ferramentas que já usas. E um sistema completo que junta tudo.`,
+            `${C.length} concepts explained in 2 minutes, with where they come from and what research says. ${F.length} step-by-step workflows, with examples in the tools you already use. And a complete system that ties it all together.`))}</p>
           <div class="hm-search" role="search">
-            <label class="pr-vh" for="hm-q">${esc(tx('Procurar um conceito', 'Search for a concept'))}</label>
+            <label class="pr-vh" for="hm-q">${esc(tx('Procurar no site', 'Search the site'))}</label>
             <span class="hm-search-ic">${ICON.search}</span>
             <input id="hm-q" type="search" autocomplete="off" placeholder="${esc(tx('Procurar: pomodoro, adiar, hábitos…', 'Search: pomodoro, procrastination, habits…'))}"/>
             <div class="hm-results" id="hm-results" hidden></div>
           </div>
-          <div class="hm-cta"><a class="btn btn-primary" href="#conceitos">${esc(tx('Ver os conceitos', 'Browse concepts'))}</a><a class="btn" href="#workflows">${esc(tx('Ver os workflows', 'Browse workflows'))}</a></div>
+          <div class="hm-cta"><a class="btn btn-primary" href="#conceitos">${esc(tx('Ver os conceitos', 'Browse concepts'))}</a><a class="btn" href="#workflows">${esc(tx('Ver os workflows', 'Browse workflows'))}</a><a class="btn" href="#sistema">${esc(tx('Ver o sistema', 'See the system'))}</a></div>
         </div>
         <div class="hm-art" aria-hidden="true">${PrMock.render(demo)}<p class="hm-art-cap">${esc(tx('Um exemplo do workflow "Planear o dia", em papel', 'An example from the "Plan your day" workflow, on paper'))}</p></div>
       </div></section>
@@ -189,6 +199,8 @@ const PrApp = (function () {
           <div class="fc-grid">${feat.map(w => flowCard(w, true)).join('')}</div>
           <p class="hm-more"><a href="#workflows">${esc(tx(`Ver os ${F.length} workflows`, `See all ${F.length} workflows`))} ${ICON.arrow}</a></p>
         </section>
+
+        ${PrSystem.teaser()}
 
         <section class="hm-sec hm-ev">
           <div class="sec-head"><p class="pr-kicker">${esc(tx('Como ler as etiquetas', 'How to read the labels'))}</p><h2 class="pr-h2">${esc(tx('Nem tudo o que se diz sobre produtividade é verdade', 'Not everything said about productivity is true'))}</h2>
@@ -223,16 +235,16 @@ const PrApp = (function () {
     el.innerHTML = `<div class="pr-wrap pr-page">
       <header class="pr-head"><p class="pr-kicker">02 — ${esc(tx('Conceitos', 'Concepts'))}</p>
         <h1>${esc(th ? themeName(th) : mode === 'rank' ? tx('O que mais compensa', 'What pays off most') : tx('Conceitos', 'Concepts'))}</h1>
-        <p class="lede">${esc(th ? L(THEMES[th].d) : mode === 'rank' ? tx('Todos os conceitos ordenados pela força da evidência e pela facilidade de começar. Os do topo são os que mais vale a pena experimentar primeiro.', 'Every concept ranked by strength of evidence and ease of getting started. The ones at the top are the best to try first.') : tx('Respondem a "o que devo saber?": o que é cada ideia, porque funciona, de onde vem, o que diz a investigação, como a aplicar nas tuas ferramentas e quando não funciona.', 'They answer "what should I know?": what each idea is, why it works, where it comes from, what research says, how to apply it in your tools and when it does not work.'))}</p></header>
+        <p class="lede">${esc(th ? L(THEMES[th].d) : mode === 'rank' ? tx('Ordenados pela força da evidência e pela facilidade de começar. Experimenta primeiro os do topo.', 'Ranked by strength of evidence and ease of getting started. Try the ones at the top first.') : tx('O que deves saber sobre cada ideia: porque funciona, o que diz a investigação e como a aplicar.', 'What you should know about each idea: why it works, what research says and how to apply it.'))}</p></header>
       <div class="cx-bar">
         <div class="cx-search"><span>${ICON.search}</span><label class="pr-vh" for="cx-q">${esc(tx('Procurar', 'Search'))}</label><input id="cx-q" type="search" autocomplete="off" value="${esc(_q)}" placeholder="${esc(tx('Procurar nos conceitos…', 'Search concepts…'))}"/></div>
         <div class="seg" role="group" aria-label="${esc(tx('Organizar por', 'Organize by'))}">
-          <a class="seg-btn${mode === 'themes' ? ' active' : ''}" href="#conceitos" ${mode === 'themes' ? 'aria-current="page"' : ''}>${esc(tx('Por tema', 'By theme'))}</a>
+          <a class="seg-btn${mode === 'themes' ? ' active' : ''}" href="#conceitos" ${mode === 'themes' ? 'aria-current="page"' : ''}>${esc(tx('Todos', 'All'))}</a>
           <a class="seg-btn${mode === 'rank' ? ' active' : ''}" href="#conceitos/ranking" ${mode === 'rank' ? 'aria-current="page"' : ''}>${ICON.rank}<span>Ranking</span></a>
           <a class="seg-btn${mode === 'books' ? ' active' : ''}" href="#conceitos/livros" ${mode === 'books' ? 'aria-current="page"' : ''}>${ICON.book}<span>${esc(tx('Por livro', 'By book'))}</span></a>
         </div>
       </div>
-      ${mode === 'themes' ? `<nav class="cx-chips" aria-label="${esc(tx('Temas', 'Themes'))}"><a class="chip${!th ? ' active' : ''}" href="#conceitos">${esc(tx('Todos', 'All'))} <em>${C.length}</em></a>${THEME_IDS.map(id =>
+      ${mode === 'themes' ? `<nav class="cx-chips" aria-label="${esc(tx('Temas', 'Themes'))}"><a class="chip${!th ? ' active' : ''}" href="#conceitos">${esc(tx('Todos os temas', 'All themes'))} <em>${C.length}</em></a>${THEME_IDS.map(id =>
         `<a class="chip ${THEMES[id].c}${th === id ? ' active' : ''}" href="#conceitos/tema/${id}">${esc(themeName(id))} <em>${C.filter(c => c.th.includes(id)).length}</em></a>`).join('')}</nav>` : ''}
       <div id="cx-out"></div></div>`;
     const out = $('#cx-out', el), q = $('#cx-q', el);
@@ -254,13 +266,14 @@ const PrApp = (function () {
   let _rkSort = 'best', _rkTh = '';
   function rankView() {
     const sorts = { best: tx('Melhor combinação', 'Best overall'), e: tx('Mais evidência', 'Most evidence'), f: tx('Mais fácil', 'Easiest') };
-    return `<div class="rk-intro">
-        <dl class="rk-key">
-          <div><dt>${meter(5, tx('Evidência', 'Evidence'))} ${esc(tx('Evidência', 'Evidence'))}</dt><dd>${esc(tx('5 — meta-análises ou muitos estudos a favor · 4 — vários estudos a favor · 3 — poucos estudos ou resultados que não concordam · 2 — a técnica não foi testada, mas a base dela sim · 1 — ideia de autor sem estudos.', '5 — meta-analyses or many supporting studies · 4 — several supporting studies · 3 — few studies or conflicting results · 2 — the technique is untested but its basis is · 1 — an author’s idea with no studies.'))}</dd></div>
-          <div><dt>${meter(5, tx('Facilidade', 'Ease'))} ${esc(tx('Facilidade', 'Ease'))}</dt><dd>${esc(tx('Quanto tempo leva a começar, quanto esforço pede todos os dias e se precisa de ferramentas ou de mudar outros hábitos. 5 = começas hoje em minutos.', 'How long it takes to start, how much daily effort it needs, and whether it needs tools or other habits to change. 5 = you can start today in minutes.'))}</dd></div>
-        </dl>
-        <p class="rk-note">${esc(tx('A ordem soma as duas notas (desempate: mais evidência primeiro). As notas são uma avaliação nossa a partir dos estudos citados em cada ficha — não uma medida exata. Os mitos ficam de fora. Em geral, uma meta-análise de 158 estudos (Aeon, Faber e Panaccio, 2021) concluiu que gerir o tempo ajuda moderadamente no desempenho e mais ainda no bem-estar.', 'The order adds the two scores (ties: more evidence first). The scores are our judgement based on the studies cited on each card — not an exact measure. Myths are left out. Overall, a meta-analysis of 158 studies (Aeon, Faber and Panaccio, 2021) found that time management helps performance moderately and well-being even more.'))}</p>
-      </div>
+    const lv = (n, pt, en) => `<li>${meter(n, tx('Evidência', 'Evidence'))}<span>${esc(tx(pt, en))}</span></li>`;
+    return `<details class="rk-how"><summary>${esc(tx('Como são dadas as notas', 'How the scores work'))}</summary>
+        <div class="rk-key">
+          <div><h2 class="cp-h">${esc(tx('Evidência', 'Evidence'))}</h2><ul>${lv(5, 'meta-análises ou muitos estudos a favor', 'meta-analyses or many supporting studies')}${lv(4, 'vários estudos a favor', 'several supporting studies')}${lv(3, 'poucos estudos, ou resultados que não concordam', 'few studies, or conflicting results')}${lv(2, 'a técnica não foi testada, mas a base dela sim', 'the technique is untested, but its basis is')}${lv(1, 'ideia de autor, sem estudos', 'an author’s idea, with no studies')}</ul></div>
+          <div><h2 class="cp-h">${esc(tx('Facilidade', 'Ease'))}</h2><p>${esc(tx('Quanto tempo leva a começar, quanto esforço pede por dia e se precisa de ferramentas. Com 5, começas hoje em minutos.', 'How long it takes to start, how much daily effort it needs and whether it needs tools. With a 5, you can start today in minutes.'))}</p></div>
+        </div>
+        <p class="rk-note">${esc(tx('A ordem soma as duas notas; em caso de empate, ganha a evidência. As notas são uma avaliação nossa a partir dos estudos citados em cada ficha, não uma medida exata. Em geral, uma meta-análise de 158 estudos (Aeon, Faber e Panaccio, 2021) concluiu que gerir o tempo ajuda moderadamente no desempenho e mais ainda no bem-estar.', 'The order adds the two scores; ties go to evidence. The scores are our judgement based on the studies cited on each card, not an exact measure. Overall, a meta-analysis of 158 studies (Aeon, Faber and Panaccio, 2021) found that time management helps performance moderately and well-being even more.'))}</p>
+      </details>
       <div class="rk-bar">
         <div class="seg" role="group" aria-label="${esc(tx('Ordenar por', 'Sort by'))}">${Object.entries(sorts).map(([k, v]) => `<button type="button" class="seg-btn${_rkSort === k ? ' active' : ''}" data-sort="${k}" aria-pressed="${_rkSort === k}">${esc(v)}</button>`).join('')}</div>
         <div class="rk-th" role="group" aria-label="${esc(tx('Tema', 'Theme'))}"><button type="button" class="chip${!_rkTh ? ' active' : ''}" data-th="" aria-pressed="${!_rkTh}">${esc(tx('Todos os temas', 'All themes'))}</button>${THEME_IDS.map(id => `<button type="button" class="chip ${THEMES[id].c}${_rkTh === id ? ' active' : ''}" data-th="${id}" aria-pressed="${_rkTh === id}">${esc(themeName(id))}</button>`).join('')}</div>
@@ -333,38 +346,28 @@ const PrApp = (function () {
         <div class="cp-tools">${apply.map(k => `<div class="cpt cpt-${k}"><b>${esc(L(TOOLS[k].name))}</b><p>${md(L(c.apply[k]))}</p></div>`).join('')}</div>` : ''}`],
       ['quando-nao', myth ? tx('Cuidado', 'Watch out') : tx('Quando não funciona', 'When it does not work'), `<div class="cp-box cp-warn"><p>${md(L(c.warn))}</p></div>`],
     ].filter(Boolean);
+    const idx = secs.map(([id, h]) => ['cp-' + id, h]);
     el.innerHTML = `<div class="pr-wrap pr-page">
       ${crumbs([{ label: tx('Conceitos', 'Concepts'), href: '#conceitos' }, { label: themeName(th), href: '#conceitos/tema/' + th }, { label: L(c.name) }])}
       <article class="cp ${THEMES[th].c}">
         <header class="cp-head"><p class="cp-tags">${c.th.map(themeTag).join('')}${evTag(c.ev)}</p><h1>${esc(L(c.name))}</h1></header>
+        ${tocMobile('conceitos/' + c.id, idx)}
         <div class="cp-grid">
           <div class="cp-main">
             ${secs.map(([id, h, body], i) => `<section class="cp-part" id="cp-${id}" aria-labelledby="cp-${id}-h"><h2 class="cp-h2" id="cp-${id}-h"><span class="cp-n" aria-hidden="true">${i + 1}</span>${esc(h)}</h2>${body}</section>`).join('')}
           </div>
-          <aside class="cp-side">
-            <nav class="cp-toc" aria-label="${esc(tx('Nesta página', 'On this page'))}"><p class="cp-h">${esc(tx('Nesta página', 'On this page'))}</p>
-              <ol>${secs.map(([id, h]) => `<li><a href="#conceitos/${c.id}" data-to="cp-${id}">${esc(h)}</a></li>`).join('')}</ol></nav>
+          <aside class="cp-side"><div class="cp-stick">
+            ${toc('conceitos/' + c.id, idx)}
             ${flows.length ? `<section class="cp-sec"><h2 class="cp-h">${esc(tx('Usa-se nestes workflows', 'Used in these workflows'))}</h2><ul class="cp-links">${flows.map(w => `<li><a href="#workflows/${w.id}">${esc(L(w.name))} ${ICON.arrow}</a></li>`).join('')}</ul></section>` : ''}
             ${c.rel && c.rel.length ? `<section class="cp-sec"><h2 class="cp-h">${esc(tx('Relacionados', 'Related'))}</h2><p class="cp-rel">${c.rel.filter(r => byId[r]).map(r => `<a class="chip" href="#conceitos/${r}">${esc(L(byId[r].name))}</a>`).join('')}</p></section>` : ''}
-          </aside>
+          </div></aside>
         </div>
       </article>
       <nav class="pr-pager" aria-label="${esc(tx('Outros conceitos', 'Other concepts'))}">
         ${prev ? `<a href="#conceitos/${prev.id}"><small>← ${esc(tx('Anterior', 'Previous'))}</small><b>${esc(L(prev.name))}</b></a>` : '<span></span>'}
         ${next ? `<a class="next" href="#conceitos/${next.id}"><small>${esc(tx('Seguinte', 'Next'))} →</small><b>${esc(L(next.name))}</b></a>` : ''}
       </nav></div>`;
-    wireToc(el);
   }
-  /* índice da página: salta para a secção sem mexer na rota */
-  function wireToc(el) {
-    $$('[data-to]', el).forEach(a => a.addEventListener('click', e => {
-      const t = document.getElementById(a.dataset.to); if (!t) return;
-      e.preventDefault();
-      t.scrollIntoView({ block: 'start', behavior: Pr.motionOk() ? 'smooth' : 'auto' });
-      const h = t.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-    }));
-  }
-
 
   /* ════════════════ WORKFLOWS ════════════════ */
   function workflows(rest, el, opt) {
@@ -373,15 +376,16 @@ const PrApp = (function () {
     PrShell.setArea('workflows', 'Workflows');
     el.innerHTML = `<div class="pr-wrap pr-page">
       <header class="pr-head"><p class="pr-kicker">03 — Workflows</p><h1>Workflows</h1>
-        <p class="lede">${esc(tx('Respondem a "como é que faço isto?": o problema e o resultado, os conceitos envolvidos, o passo a passo, como montar em papel, Todoist, Notion, Obsidian ou calendário (ou numa combinação), um exemplo do resultado final e como manter e evoluir.', 'They answer "how do I do this?": the problem and the result, the concepts involved, the steps, how to set it up on paper, in Todoist, Notion, Obsidian or a calendar (or a combination), an example of the end result, and how to keep it going and take it further.'))}</p></header>
+        <p class="lede">${esc(tx('Como é que se faz, passo a passo: o que muda, como montar na ferramenta que já usas e um exemplo do resultado.', 'How it is done, step by step: what changes, how to set it up in the tool you already use, and an example of the result.'))}</p></header>
       <div class="wf-filter"><p class="wf-filter-k" id="wf-filter-k">${esc(tx('Que ferramenta usas?', 'Which tool do you use?'))}</p>
         <div class="wf-filter-b" role="group" aria-labelledby="wf-filter-k">
           <button type="button" class="chip${!_tool ? ' active' : ''}" data-tool="" aria-pressed="${!_tool}">${esc(tx('Todas', 'All'))} <em>${F.length}</em></button>
-          ${Object.keys(TOOLS).map(k => `<button type="button" class="chip${_tool === k ? ' active' : ''}" data-tool="${k}" aria-pressed="${_tool === k}">${esc(L(TOOLS[k].name))} <em>${F.filter(w => w.tools[k]).length}</em></button>`).join('')}
+          ${toolGroups(TOOL_ORDER, k => `<button type="button" class="chip${_tool === k ? ' active' : ''}" data-tool="${k}" aria-pressed="${_tool === k}">${esc(L(TOOLS[k].name))} <em>${F.filter(w => w.tools[k]).length}</em></button>`)}
         </div></div>
+      <p class="wf-sysline">${esc(tx('Queres ver as ferramentas a trabalhar juntas?', 'Want to see the tools working together?'))} <a href="#sistema">${esc(tx('Abre o Sistema', 'Open the System'))} ${ICON.arrow}</a></p>
       <p class="cx-count" id="wf-count" role="status"></p>
       <div class="fc-grid" id="wf-out"></div>
-      <p class="pr-sub wf-disc">${esc(tx('As imagens são ilustrações recriadas, não capturas das apps. Todoist, Notion e Obsidian são marcas dos respetivos donos; as apps mudam de aspeto com o tempo — o método é o que conta.', 'Images are recreated illustrations, not app screenshots. Todoist, Notion and Obsidian are trademarks of their owners; the apps change over time — the method is what matters.'))}</p></div>`;
+      <p class="pr-sub wf-disc">${esc(tx('As imagens são ilustrações recriadas, não capturas das apps. Os nomes das apps são marcas dos respetivos donos. As apps mudam de aspeto com o tempo — o método é o que conta.', 'Images are recreated illustrations, not app screenshots. App names are trademarks of their owners. The apps change over time — the method is what matters.'))}</p></div>`;
     const list = F.slice().sort((a, b) => themeOrder(a) - themeOrder(b));
     const out = $('#wf-out', el), count = $('#wf-count', el);
     const draw = () => {
@@ -410,16 +414,16 @@ const PrApp = (function () {
   function workflow(id, tool, el, opt) {
     const w = PrFlows.byId(id);
     if (!w) return notFound(el, 'workflows/' + id);
-    const tools = Object.keys(w.tools);
+    const tools = TOOL_ORDER.filter(k => w.tools[k]);
     const tabs = w.combo ? tools.concat('combo') : tools;
-    if (!tabs.includes(tool)) tool = tools[0];
+    if (!tabs.includes(tool)) tool = Object.keys(w.tools)[0];
     PrShell.setArea('workflows', L(w.name));
     /* troca de ferramenta no mesmo workflow: só o painel muda */
     if (opt && opt.how === 'keep' && el.dataset.flow === id) {
       $$('.wf-tab', el).forEach(b => { const on = b.dataset.tool === tool; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
       $('#wf-panel', el).innerHTML = toolPanel(w, tool);
       $('#wf-panel', el).setAttribute('aria-labelledby', 'wf-tab-' + tool);
-      syncSee(el);
+      syncSee(el); showTab(el);
       return;
     }
     el.dataset.flow = id;
@@ -427,26 +431,31 @@ const PrApp = (function () {
     const others = F.filter(x => x !== w && x.th.some(t => w.th.includes(t))).slice(0, 3);
     const sec = (n, sid, h, body, cls = '') => `<section class="wf-part ${cls}" id="wf-${sid}" aria-labelledby="wf-${sid}-h"><h2 class="cp-h2" id="wf-${sid}-h"><span class="cp-n" aria-hidden="true">${n}</span>${esc(h)}</h2>${body}</section>`;
     let n = 0;
+    const idx = [w.prob && ['wf-problema', tx('O problema e o resultado', 'The problem and the result')], ['wf-conceitos', tx('Conceitos envolvidos', 'Concepts involved')], ['wf-passos', tx('Passo a passo', 'Step by step')],
+      ['wf-ferramentas', tx('Nas ferramentas', 'In your tools')], w.keep && ['wf-manter', tx('Manutenção e evolução', 'Upkeep and next steps')]].filter(Boolean);
     el.innerHTML = `<div class="pr-wrap pr-page">
       ${crumbs([{ label: 'Workflows', href: '#workflows' }, { label: L(w.name) }])}
       <header class="wf-head"><p class="cp-tags">${w.th.map(themeTag).join('')}</p><h1>${esc(L(w.name))}</h1><p class="cp-one">${esc(L(w.one))}</p>
         <dl class="wf-meta"><div><dt>${esc(tx('Quando', 'When'))}</dt><dd>${esc(L(w.when))}</dd></div><div><dt>${esc(tx('Tempo', 'Time'))}</dt><dd>${esc(L(w.time))}</dd></div></dl></header>
+      ${tocMobile('workflows/' + id, idx)}
+      <div class="cp-grid cp-grid-w"><div class="cp-main">
       ${w.prob ? sec(++n, 'problema', tx('O problema e o resultado', 'The problem and the result'), `<div class="wf-pr">
         <div class="wf-pr-b wf-pr-p"><p class="cp-h">${esc(tx('Antes', 'Before'))}</p><p>${md(L(w.prob))}</p></div>
         <span class="wf-pr-arrow" aria-hidden="true">${ICON.arrow}</span>
         <div class="wf-pr-b wf-pr-r"><p class="cp-h">${esc(tx('Depois', 'After'))}</p><p>${md(L(w.res))}</p></div></div>`) : ''}
       ${sec(++n, 'conceitos', tx('Conceitos envolvidos', 'Concepts involved'), `<ul class="wf-cl">${used.map(c => `<li><a class="${THEMES[c.th[0]].c}" href="#conceitos/${c.id}"><b>${esc(L(c.name))}</b>${evTag(c.ev)}<span>${md(L(c.one))}</span></a></li>`).join('')}</ul>`)}
       ${sec(++n, 'passos', tx('Passo a passo', 'Step by step'), `<ol class="wf-steps">${w.steps.map((s, i) => `<li class="wf-step" data-n="${i + 1}"><span class="wf-num" aria-hidden="true">${i + 1}</span><div><h3>${esc(L(s.t))}</h3><p>${md(L(s.d))}</p>
-          ${(s.c || []).filter(x => byId[x]).length ? `<p class="wf-cs">${s.c.filter(x => byId[x]).map(x => `<a href="#conceitos/${x}">${esc(L(byId[x].name))}</a>`).join('')}</p>` : ''}
-          <button type="button" class="wf-see" data-n="${i + 1}"><span class="mk-n" aria-hidden="true">${i + 1}</span>${esc(tx('Ver no exemplo', 'Show in the example'))}</button></div></li>`).join('')}</ol>`)}
+          <p class="wf-cs">${(s.c || []).filter(x => byId[x]).map(x => `<a href="#conceitos/${x}">${esc(L(byId[x].name))}</a>`).join('')}
+          <button type="button" class="wf-see" data-n="${i + 1}"><span class="mk-n" aria-hidden="true">${i + 1}</span>${esc(tx('Ver no exemplo', 'Show in the example'))}</button></p></div></li>`).join('')}</ol>`)}
       ${sec(++n, 'ferramentas', tx('Nas ferramentas', 'In your tools'), `<div class="wf-tools">
           <div class="wf-tabbar"><p class="wf-tools-k">${esc(tx('Como montar e como fica em:', 'How to set it up and how it looks in:'))}</p>
-          <div class="wf-tabs" role="tablist" aria-label="${esc(tx('Ferramenta', 'Tool'))}">${tabs.map(k => `<button type="button" role="tab" id="wf-tab-${k}" class="wf-tab${k === tool ? ' active' : ''}" data-tool="${k}" aria-selected="${k === tool}" aria-controls="wf-panel" tabindex="${k === tool ? 0 : -1}">${esc(tabName(k))}</button>`).join('')}</div></div>
+          <div class="wf-tabs" role="tablist" aria-label="${esc(tx('Ferramenta', 'Tool'))}">${((item) => toolGroups(tools, item) + (w.combo ? item('combo') : ''))(k => `<button type="button" role="tab" id="wf-tab-${k}" class="wf-tab${k === tool ? ' active' : ''}" data-tool="${k}" aria-selected="${k === tool}" aria-controls="wf-panel" tabindex="${k === tool ? 0 : -1}">${esc(tabName(k))}</button>`)}</div></div>
           <div class="wf-panel" id="wf-panel" role="tabpanel" aria-labelledby="wf-tab-${tool}">${toolPanel(w, tool)}</div>
         </div>`, 'wf-part-tools')}
       ${w.keep ? sec(++n, 'manter', tx('Manutenção e evolução', 'Upkeep and next steps'), `<div class="wf-ke">
         <div><h3 class="cp-h">${esc(tx('Para manter', 'To keep it going'))}</h3><ul>${w.keep.map(s => `<li>${md(L(s))}</li>`).join('')}</ul></div>
         <div><h3 class="cp-h">${esc(tx('Para evoluir', 'To take it further'))}</h3><ul>${w.grow.map(s => `<li>${md(L(s))}</li>`).join('')}</ul></div></div>`) : ''}
+      </div><aside class="cp-side"><div class="cp-stick">${toc('workflows/' + id, idx)}</div></aside></div>
       ${others.length ? `<section class="hm-sec"><div class="sec-head"><h2 class="pr-h2">${esc(tx('Outros workflows', 'Other workflows'))}</h2></div><div class="fc-grid">${others.map(x => flowCard(x, false)).join('')}</div></section>` : ''}
     </div>`;
     const tabEls = $$('.wf-tab', el);
@@ -459,7 +468,7 @@ const PrApp = (function () {
       });
     });
     /* passo ↔ marcadores no print */
-    const marks = n => $$('#wf-panel .mk-n', el).filter(m => m.textContent === n);
+    const marks = n => shown(el).filter(m => m.textContent === n);
     $$('.wf-step', el).forEach(s => {
       const hi = on => $$('#wf-panel .mk-n', el).forEach(m => m.classList.toggle('hi', on && m.textContent === s.dataset.n));
       s.addEventListener('mouseenter', () => hi(true)); s.addEventListener('mouseleave', () => hi(false));
@@ -473,11 +482,17 @@ const PrApp = (function () {
       ms.forEach(m => { m.classList.remove('pulse'); void m.offsetWidth; m.classList.add('hi', 'pulse'); });
       clearTimeout(b._t); b._t = setTimeout(() => ms.forEach(m => m.classList.remove('hi', 'pulse')), 2200);
     }));
-    syncSee(el);
+    syncSee(el); showTab(el);
+  }
+  /* no telemóvel os separadores deslizam: o escolhido fica sempre à vista */
+  function showTab(el) {
+    const bar = $('.wf-tabs', el), on = $('.wf-tab.active', el); if (!bar || !on) return;
+    bar.scrollLeft += on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2;
   }
   /* o botão só aparece quando o print da ferramenta escolhida tem esse número */
+  const shown = el => $$('#wf-panel .mk-n', el).filter(m => m.offsetParent); /* os das barras escondidas não contam */
   function syncSee(el) {
-    const have = new Set($$('#wf-panel .mk-n', el).map(m => m.textContent));
+    const have = new Set(shown(el).map(m => m.textContent));
     $$('.wf-see', el).forEach(b => { b.hidden = !have.has(b.dataset.n); });
   }
 
@@ -513,12 +528,15 @@ const PrApp = (function () {
       if (!r) home(el);
       else if (top === 'conceitos') concepts(rest, el);
       else if (top === 'workflows') workflows(rest, el, opt);
+      else if (top === 'sistema') { if (!PrSystem.page(rest, el, opt)) notFound(el, r); }
+      else if (top === 'cheatsheets') { if (!PrSystem.sheet(rest, el, opt)) notFound(el, r); }
       else notFound(el, r);
     } catch (err) {
       console.error('[productivity]', err);
       el.innerHTML = `<div class="pr-wrap pr-page"><div class="empty-state"><p class="es-title">${esc(tx('Algo correu mal ao desenhar esta página.', 'Something went wrong drawing this page.'))}</p>
         <p class="es-hint">${esc(String(err && err.message || err))}</p><a class="btn" href="#">${esc(tx('Voltar ao início', 'Back to the start'))}</a></div></div>`;
     }
+    if (!(opt && opt.how === 'keep')) Pr.wireToc(el);
     _last = r;
     if (opt && opt.how === 'push') {
       const main = document.getElementById('main');

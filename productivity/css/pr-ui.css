@@ -80,6 +80,8 @@ body:not(.dark) .theme-sun, body.dark .theme-moon { display: none; }
 .pr-portal svg { width: 15px; height: 15px; }
 .pr-menu-btn { display: none; }
 
+/* cinco secções: entre 981 e 1240px perdem os números antes de ficarem apertadas */
+@media (max-width: 1240px) { .pr-top-in { gap: .8rem; } .pr-nav a { padding: 0 .65rem; } .pr-nav a::after { left: .65rem; right: .65rem; } .pr-nav a .pr-n { display: none; } }
 @media (max-width: 980px) {
   .pr-nav, .pr-tools .pr-portal { display: none; }
   .pr-menu-btn { display: grid; }
@@ -102,7 +104,7 @@ body.pr-menu-open { overflow: hidden; }
 main { display: block; min-height: 70vh; }
 main:focus { outline: none; }
 .pr-wrap { max-width: calc(var(--pr-max) + 2 * var(--pr-gutter)); margin: 0 auto; padding: 0 var(--pr-gutter); }
-.pr-page { padding-top: clamp(1.4rem, 4vw, 2.8rem); padding-bottom: 4rem; animation: pr-in .3s var(--pr-ease); }
+.pr-page { padding-top: clamp(1.4rem, 4vw, 2.8rem); padding-bottom: 2.4rem; animation: pr-in .3s var(--pr-ease); }
 .pr-crumbs { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .8rem; color: var(--pr-dim); margin-bottom: 1.1rem; }
 .pr-crumbs a { text-decoration: none; color: var(--pr-dim); display: inline-block; padding: .3rem 0; }
 .pr-crumbs a:hover { color: var(--pr-ink); text-decoration: underline; }
@@ -130,10 +132,10 @@ main:focus { outline: none; }
 .pr-pager .next { text-align: right; grid-column: 2; }
 
 /* ── rodapé ── */
-.pr-foot { border-top: 1px solid var(--pr-line); margin-top: 3rem; padding: 2.4rem 0 2rem; background: var(--pr-paper-2); }
+.pr-foot { border-top: 1px solid var(--pr-line); margin-top: 2rem; padding: 2.4rem 0 2rem; background: var(--pr-paper-2); }
 .pr-foot-in { max-width: calc(var(--pr-max) + 2 * var(--pr-gutter)); margin: 0 auto; padding: 0 var(--pr-gutter); display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
 .pr-foot h2 { font-family: var(--pr-display); font-size: 1.2rem; font-weight: 600; margin-bottom: .4rem; }
-.pr-foot p { color: var(--pr-dim); font-size: .86rem; max-width: 52ch; }
+.pr-foot p:not([class]) { color: var(--pr-dim); font-size: .86rem; max-width: 52ch; }
 .pr-foot ul { list-style: none; font-size: .86rem; display: grid; gap: .3rem; }
 .pr-foot a { text-decoration: none; color: var(--pr-ink-2); } .pr-foot a:hover { text-decoration: underline; }
 .pr-foot-k { font-family: var(--pr-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--pr-dim); margin-bottom: .5rem; }
