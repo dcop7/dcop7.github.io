@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-10T07:32:48.089Z",
+ "generated": "2026-12-11T01:25:12.108Z",
  "total": 84,
- "broken": 1,
- "unknown": 9,
+ "broken": 24,
+ "unknown": 11,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -55,8 +55,8 @@
   {
    "id": "apoios:tarifa-social-agua",
    "url": "https://www.ersar.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:tarifa-social-energia",
@@ -73,44 +73,44 @@
   {
    "id": "apoios:abono-familia",
    "url": "https://www.seg-social.pt/abono-de-familia-para-criancas-e-jovens",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:garantia-infancia",
    "url": "https://www.seg-social.pt/garantia-para-a-infancia",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:creche-gratis",
    "url": "https://www.seg-social.pt/creche-feliz",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:licencas-parentais",
    "url": "https://www.seg-social.pt/parentalidade",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:csi",
    "url": "https://www.seg-social.pt/complemento-solidario-para-idosos",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:psi",
    "url": "https://www.seg-social.pt/prestacao-social-para-a-inclusao",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:cuidador-informal",
    "url": "https://www.seg-social.pt/cuidador-informal",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:descontos-transportes",
@@ -127,8 +127,8 @@
   {
    "id": "apoios:cartao-jovem",
    "url": "https://cartaojovem.pt/",
-   "status": 500,
-   "ok": false
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:bolsa-merito-secundario",
@@ -151,8 +151,8 @@
   {
    "id": "apoios:subsidio-desemprego",
    "url": "https://www.seg-social.pt/subsidio-de-desemprego",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:medidas-emprego",
@@ -169,8 +169,8 @@
   {
    "id": "apoios:bolsa-superior",
    "url": "https://www.dges.gov.pt/pt",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:ase-escolar",
@@ -193,80 +193,80 @@
   {
    "id": "apoios:rsi",
    "url": "https://www.seg-social.pt/rendimento-social-de-insercao",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:protecao-juridica",
    "url": "https://www.seg-social.pt/protecao-juridica",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:adse-isencoes-taxas",
    "url": "https://www.seg-social.pt/subsidio-de-doenca",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:pensao-velhice",
    "url": "https://www.seg-social.pt/pensao-de-velhice",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:reforma-antecipada",
    "url": "https://www.seg-social.pt/pensao-de-velhice",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:pensao-social-velhice",
    "url": "https://www.seg-social.pt/pensao-social-de-velhice",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:pensao-invalidez",
    "url": "https://www.seg-social.pt/pensao-de-invalidez",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:pensao-sobrevivencia",
    "url": "https://www.seg-social.pt/pensao-de-sobrevivencia",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:subsidio-morte",
    "url": "https://www.seg-social.pt/subsidio-por-morte",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:reembolso-funeral",
    "url": "https://www.seg-social.pt/subsidio-de-funeral",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:complemento-dependencia",
    "url": "https://www.seg-social.pt/complemento-por-dependencia",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:abono-prenatal",
    "url": "https://www.seg-social.pt/abono-de-familia-pre-natal",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:assistencia-filho",
    "url": "https://www.seg-social.pt/subsidio-para-assistencia-a-filho",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:trabalhador-estudante",
@@ -277,8 +277,8 @@
   {
    "id": "apoios:cartao-europeu-saude",
    "url": "https://www.seg-social.pt/cartao-europeu-de-seguro-de-doenca",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:bupi",
@@ -379,8 +379,8 @@
   {
    "id": "calendario:creche-inscricao",
    "url": "https://www.seg-social.pt/creche-feliz",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "calendario:mega-manuais",
@@ -391,14 +391,14 @@
   {
    "id": "calendario:superior-1fase",
    "url": "https://www.dges.gov.pt/online/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:bolsas-dges",
    "url": "https://www.dges.gov.pt/pt",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:passe-sub23",
@@ -427,8 +427,8 @@
   {
    "id": "calendario:subsidio-desemprego-prazo",
    "url": "https://www.seg-social.pt/subsidio-de-desemprego",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "calendario:limpeza-terrenos",
