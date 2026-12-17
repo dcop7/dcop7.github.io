@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-16T23:00:58.824Z",
+ "generated": "2026-12-17T05:32:43.216Z",
  "total": 84,
  "broken": 0,
- "unknown": 13,
+ "unknown": 11,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -115,8 +115,8 @@
   {
    "id": "apoios:descontos-transportes",
    "url": "https://www.cp.pt/passageiros/pt",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:museus-gratis",
@@ -181,8 +181,8 @@
   {
    "id": "apoios:passe-ferroviario-verde",
    "url": "https://www.cp.pt/passageiros/pt",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:passes-jovens-gratis",
