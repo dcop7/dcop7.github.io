@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-20T14:18:55.558Z",
+ "generated": "2026-12-20T19:55:53.407Z",
  "total": 84,
  "broken": 0,
- "unknown": 15,
+ "unknown": 11,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -13,14 +13,14 @@
   {
    "id": "apoios:porta65",
    "url": "https://www.portaldahabitacao.pt/porta-65-jovem",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:garantia-1casa",
    "url": "https://www.portaldahabitacao.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:isencao-imt-jovem",
@@ -31,8 +31,8 @@
   {
    "id": "apoios:apoio-renda",
    "url": "https://www.portaldahabitacao.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:elar",
@@ -139,13 +139,13 @@
   {
    "id": "apoios:transporte-doentes",
    "url": "https://www.sns24.gov.pt/",
-   "status": 405,
+   "status": 200,
    "ok": true
   },
   {
    "id": "apoios:cheque-dentista",
    "url": "https://www.sns24.gov.pt/",
-   "status": 405,
+   "status": 200,
    "ok": true
   },
   {
@@ -409,7 +409,7 @@
   {
    "id": "calendario:gripe-vacina",
    "url": "https://www.sns24.gov.pt/",
-   "status": 405,
+   "status": 200,
    "ok": true
   },
   {
@@ -445,8 +445,8 @@
   {
    "id": "calendario:porta65-janelas",
    "url": "https://www.portaldahabitacao.pt/porta-65-jovem",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "municipio:leiria",
