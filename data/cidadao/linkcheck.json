@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-19T21:08:22.935Z",
+ "generated": "2026-12-20T07:53:15.081Z",
  "total": 84,
  "broken": 0,
- "unknown": 11,
+ "unknown": 12,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -343,8 +343,8 @@
   {
    "id": "calendario:cc-renovar",
    "url": "https://www.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:carta-revalidar",
