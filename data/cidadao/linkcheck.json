@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-21T05:07:55.185Z",
+ "generated": "2026-12-21T14:52:47.825Z",
  "total": 84,
  "broken": 0,
- "unknown": 11,
+ "unknown": 12,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -163,8 +163,8 @@
   {
    "id": "apoios:programa-regressar",
    "url": "https://www.programaregressar.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:bolsa-superior",
