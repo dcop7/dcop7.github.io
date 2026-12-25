@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-25T05:39:33.058Z",
+ "generated": "2026-12-25T13:31:03.954Z",
  "total": 84,
  "broken": 0,
- "unknown": 33,
+ "unknown": 46,
  "results": [
   {
    "id": "apoios:irs-jovem",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:porta65",
@@ -25,8 +25,8 @@
   {
    "id": "apoios:isencao-imt-jovem",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:apoio-renda",
@@ -133,8 +133,8 @@
   {
    "id": "apoios:bolsa-merito-secundario",
    "url": "https://eportugal.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:transporte-doentes",
@@ -175,8 +175,8 @@
   {
    "id": "apoios:ase-escolar",
    "url": "https://eportugal.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:passe-ferroviario-verde",
@@ -187,8 +187,8 @@
   {
    "id": "apoios:passes-jovens-gratis",
    "url": "https://eportugal.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:rsi",
@@ -271,8 +271,8 @@
   {
    "id": "apoios:trabalhador-estudante",
    "url": "https://eportugal.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:cartao-europeu-saude",
@@ -301,14 +301,14 @@
   {
    "id": "calendario:irs-agregado",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:irs-deducoes-reclamar",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:irs-entrega",
@@ -319,20 +319,20 @@
   {
    "id": "calendario:irs-pagamento",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:imi",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:iuc",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:inspecao",
@@ -343,8 +343,8 @@
   {
    "id": "calendario:cc-renovar",
    "url": "https://www.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:carta-revalidar",
@@ -403,8 +403,8 @@
   {
    "id": "calendario:passe-sub23",
    "url": "https://eportugal.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "calendario:gripe-vacina",
