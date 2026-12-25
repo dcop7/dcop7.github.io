@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-25T13:31:03.954Z",
+ "generated": "2026-12-25T19:43:43.040Z",
  "total": 84,
  "broken": 0,
- "unknown": 46,
+ "unknown": 38,
  "results": [
   {
    "id": "apoios:irs-jovem",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:porta65",
@@ -25,8 +25,8 @@
   {
    "id": "apoios:isencao-imt-jovem",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:apoio-renda",
@@ -301,14 +301,14 @@
   {
    "id": "calendario:irs-agregado",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:irs-deducoes-reclamar",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:irs-entrega",
@@ -319,20 +319,20 @@
   {
    "id": "calendario:irs-pagamento",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:imi",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:iuc",
    "url": "https://www.portaldasfinancas.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:inspecao",
@@ -343,8 +343,8 @@
   {
    "id": "calendario:cc-renovar",
    "url": "https://www.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:carta-revalidar",
