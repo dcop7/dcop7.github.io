@@ -140,7 +140,7 @@ const GameHost = (function () {
     doodle:          { g: () => DoodleGame,      src: ['js/vendor/planck.min.js', 'js/games/doodle-sim.js?v=1', 'js/games/doodle-levels.js?v=1', 'js/games/game-doodle.js?v=1'] },
     drip:            { g: () => DripGame,        src: ['js/games/drip-sim.js?v=1', 'js/games/drip-levels.js?v=2', 'js/games/game-drip.js?v=2'] },
     demolition:      { g: () => DemolitionGame,  src: ['js/games/demo-sim.js?v=1', 'js/games/demo-levels.js?v=1', 'js/games/game-demolition.js?v=2'] },
-    'prego-fundo':   { g: () => TurboGame,       src: [WORLD3D, 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/turbo-cars.js?v=1', 'js/games/turbo-track.js?v=1', 'js/games/turbo-worlds.js?v=1', 'js/games/game-turbo.js?v=1'] },
+    'prego-fundo':   { g: () => TurboGame,       src: [WORLD3D, 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/turbo-cars.js?v=2', 'js/games/turbo-track.js?v=2', 'js/games/turbo-worlds.js?v=2', 'js/games/turbo-phys.js?v=1', 'js/games/turbo-fx.js?v=1', 'js/games/game-turbo.js?v=2'] },
     sniper:          { g: () => SniperGame,      src: [WORLD3D, 'js/games/sniper-people.js?v=4', 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/sniper-worlds.js?v=1', 'js/games/sniper-missions.js?v=2', 'js/games/sniper-missions2.js?v=1', 'js/games/game-sniper.js?v=6'] },
   };
   const _loaded = new Map();

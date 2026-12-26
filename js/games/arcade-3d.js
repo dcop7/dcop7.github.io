@@ -38,6 +38,8 @@ const Arcade3D = (function () {
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08;
     R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
     warmRender(R);
+    /* telemóvel sem memória gráfica: avisa o jogo em vez de ficar parado */
+    R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); window.dispatchEvent(new Event('ak3d-lost')); });
     R.domElement.className = 'ak3d';
     R.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none';
     return R;
@@ -112,9 +114,11 @@ const Arcade3D = (function () {
   /* true quando a cena já foi aquecida para o ecrã (os jogos podem esperar por isto) */
   const warmed = scene => scene.userData._warmS === 1;
 
+  /* fração da nitidez normal (jogos pesados em telemóveis lentos); volta a 1 em cada jogo */
+  let _rs = 1; const resScale = k => { _rs = k; };
   /* põe o canvas WebGL no palco, por baixo do canvas 2D do kit */
   function attach(stage) {
-    const r = renderer();
+    const r = renderer(); _rs = 1;
     stage.insertBefore(r.domElement, stage.firstChild);
     r.setRenderTarget(null); r.clear();          /* não mostrar o último frame do jogo anterior enquanto este aquece */
     const cv2d = stage.querySelector('.ak-cv'); if (cv2d) { cv2d.style.position = 'absolute'; cv2d.style.zIndex = '1'; }
@@ -125,7 +129,7 @@ const Arcade3D = (function () {
   /* acerta tamanho/nitidez ao palco; devolve o aspeto (largura/altura) */
   function fit(stage, cam) {
     const r = R; if (!r) return 1;
-    const w = stage.clientWidth || 1, h = stage.clientHeight || 1, dpr = Math.min(window.devicePixelRatio || 1, coarse() ? 1.75 : 2);
+    const w = stage.clientWidth || 1, h = stage.clientHeight || 1, dpr = Math.min(window.devicePixelRatio || 1, coarse() ? 1.75 : 2) * _rs;
     if (w !== r._w || h !== r._h || dpr !== r._d) {
       r._w = w; r._h = h; r._d = dpr;
       r.setPixelRatio(dpr); r.setSize(w, h, false); outlineRes(w * dpr, h * dpr);
@@ -629,7 +633,7 @@ const Arcade3D = (function () {
   }
   const outlineRes = (w, h) => { if (OL_RES.value) OL_RES.value.set(w, h); };
 
-  return { cinema, load, attach, fit, detach, disposeScene, disposeOwn, toScreen, coarse, warm, warmed,
+  return { cinema, load, attach, fit, resScale, detach, disposeScene, disposeOwn, toScreen, coarse, warm, warmed,
     stdScene, sunAt, roundBox, env, mat, std, glowMat, glowTex, glowSprite, emojiTex, pool, car, CAR_T, mergeStatic,
     noTile, water, waterDepth, waterTick, waterWaves, outline, outlineRes };
 })();
