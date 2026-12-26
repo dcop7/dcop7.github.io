@@ -95,7 +95,7 @@ const GameHost = (function () {
     { id: 'sniper', name: 'Operação Soneca', icon: '🦉', color: '#ff4a7a', group: '3D',
       desc: 'Atirador furtivo sem violência: 50 missões em 10 mundos, vento e queda do dardo, binóculos e câmara do dardo — os alvos adormecem a ressonar.' },
     { id: 'prego-fundo', name: 'Prego a Fundo', icon: '🏎️', color: '#ff5a1a', group: '3D',
-      desc: 'Corridas 3D em seis mundos com nitro, saltos, parafusos e derrubes: 18 provas. E 12 fugas à polícia — até onde chegas sem seres apanhado?' },
+      desc: 'Corridas 3D à beira-mar: 30 níveis de carro e de mota com loopings, saltos, drift, chuva e polícia com pregos e helicóptero.' },
     { id: 'demolition', name: 'Implosão', icon: '💥', color: '#ff7a1a', group: '3D',
       desc: 'Puzzle de demolição com física a sério: 36 níveis — põe cargas nos pilares, carrega em DETONAR e deita o prédio abaixo da linha sem tocar nos vizinhos.' },
     /* ── memória (out/2026) ── */
@@ -140,7 +140,8 @@ const GameHost = (function () {
     doodle:          { g: () => DoodleGame,      src: ['js/vendor/planck.min.js', 'js/games/doodle-sim.js?v=1', 'js/games/doodle-levels.js?v=1', 'js/games/game-doodle.js?v=1'] },
     drip:            { g: () => DripGame,        src: ['js/games/drip-sim.js?v=1', 'js/games/drip-levels.js?v=2', 'js/games/game-drip.js?v=2'] },
     demolition:      { g: () => DemolitionGame,  src: ['js/games/demo-sim.js?v=1', 'js/games/demo-levels.js?v=1', 'js/games/game-demolition.js?v=2'] },
-    'prego-fundo':   { g: () => TurboGame,       src: [WORLD3D, 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/turbo-cars.js?v=2', 'js/games/turbo-track.js?v=2', 'js/games/turbo-worlds.js?v=2', 'js/games/turbo-phys.js?v=1', 'js/games/turbo-fx.js?v=1', 'js/games/game-turbo.js?v=2'] },
+    /* versão antiga (seis mundos): fora da lista, aberta pelo link no menu de /prego/ */
+    'prego-classico': { g: () => TurboGame,       src: [WORLD3D, 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/turbo-cars.js?v=3', 'js/games/turbo-track.js?v=2', 'js/games/turbo-worlds.js?v=2', 'js/games/turbo-phys.js?v=1', 'js/games/turbo-fx.js?v=1', 'js/games/game-turbo.js?v=2'] },
     sniper:          { g: () => SniperGame,      src: [WORLD3D, 'js/games/sniper-people.js?v=4', 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/sniper-worlds.js?v=1', 'js/games/sniper-missions.js?v=2', 'js/games/sniper-missions2.js?v=1', 'js/games/game-sniper.js?v=6'] },
   };
   const _loaded = new Map();
@@ -200,6 +201,11 @@ const GameHost = (function () {
   };
   Object.keys(ARCADE).forEach(id => {
     registry[id] = { initialized: false, init: () => ARCADE[id]().init(document.getElementById('pane-' + id)) };
+  });
+  /* jogos com página própria: substitui a entrada no histórico para o "voltar" ir dar à lista de jogos */
+  const PAGINA = { 'prego-fundo': '/prego/' };
+  Object.keys(PAGINA).forEach(id => {
+    registry[id] = { initialized: false, init: () => location.replace(PAGINA[id]) };
   });
   Object.keys(LAZY).forEach(id => {
     registry[id] = { initialized: false, init: () => {
@@ -498,7 +504,7 @@ const GameHost = (function () {
 
     const g = GAMES.find(x => x.id === gameId);
     const bcName = document.getElementById('game-bc-name');
-    if (bcName) bcName.textContent = g?.name || gameId;
+    if (bcName) bcName.textContent = g?.name || (gameId === 'prego-classico' ? 'Prego a Fundo (versão anterior)' : gameId);
     _curGame = gameId; syncBcFav();
 
     document.querySelectorAll('.game-pane').forEach(p => p.classList.remove('active'));

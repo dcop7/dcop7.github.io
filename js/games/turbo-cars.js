@@ -159,7 +159,7 @@ const TurboCars = (function () {
     let roofB = roofF; for (let x = roofF; x > -X + .3; x -= .02) if (S.top(x) < yR - (t.vent > 1 ? .035 : .055)) { roofB = x; break; }
     if (o.roof) carbon(top(mir([[roofF - .02, 0.0001], [roofF + .03, rz(roofF) * .96], [roofB, rz(roofB) * .96], [roofB, 0]])));
     /* óculo traseiro ou tampa do motor com lamelas */
-    let gB = roofB; for (let x = roofB; x > -X + .1; x -= .02) if (S.top(x) - S.deck(x) < .05) { gB = x; break; } gB = Math.max(gB, -X + .3);
+    let gB = roofB; /* nos três volumes o topo nunca chega à base: o vidro acaba onde começa a mala */ for (const lim of [.05, .15]) { for (let x = roofB; x > -X + .1; x -= .02) if (S.top(x) - S.deck(x) < lim) { gB = x; break; } if (gB < roofB) break; } gB = Math.max(gB, -X + .3);
     const rb = [[roofB - .05, .0001], [roofB - .05, rz(roofB) * .86], [gB + .06, Math.max(.2, rz(gB) * 1.02)], [gB, 0]];
     if (type !== 'van') { if (t.engine) { carbon(top(mir(rb))); for (let i = 0; i < 6; i++) { const u = (i + .5) / 6, x = lerp(roofB - .1, gB + .08, u), z = lerp(rb[1][1], rb[2][1], u) * .82; fill(top([[x - .035, -z], [x + .035, -z], [x + .035, z], [x - .035, z]]), '#050608', 'black'); line(top([[x + .04, -z], [x + .04, z]]), 'rgba(255,255,255,.2)', 3); } } else glass(top(mir(rb))); }
     /* capô: juntas, saídas de ar */
