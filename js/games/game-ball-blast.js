@@ -277,6 +277,7 @@ const BallBlastGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#e0e7ff', ground: '#0b0a1f', hemi: .75, sunI: 2.6, fillC: '#a78bfa', fillI: .5, normalBias: .5 });
+    scene.userData.fx = { bloom: .75, thr: .55 };
     const cam = new THREE.PerspectiveCamera(30, 1, 10, 6000);   /* FOV estreito: quase ortográfica, os blocos das pontas não "tombam" para fora */
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     x.fillStyle = '#0d0b22'; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(167,139,250,.16)'; x.lineWidth = 2; x.strokeRect(0, 0, 64, 64);

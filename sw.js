@@ -1,4 +1,4 @@
-const CACHE = 'dcop7-v373';
+const CACHE = 'dcop7-v374';
 const STATIC = [
   '/',
   '/index.html',
@@ -162,6 +162,7 @@ const STATIC = [
   '/src/games/engine/canvas.js',
   '/src/games/engine/particles.js',
   '/js/games/arcade-kit.js',
+  '/js/core/gl-cinema.js',
   '/js/games/arcade-3d.js',
   '/js/games/game-knife-throw.js',
   '/js/games/game-stack.js',

@@ -160,6 +160,7 @@ const WrathGame = (function () {
     const Wd = W(), coarse = Arcade3D.coarse();
     const renderer = Arcade3D.attach(api.stage);
     const scene = new THREE.Scene();
+    scene.userData.fx = { ao: 1.15, bloom: .5, thr: .84 };
     const cam = new THREE.PerspectiveCamera(48, 1, 2, 30000);
     const hemi = new THREE.HemisphereLight('#fff', '#555', 1), sun = new THREE.DirectionalLight('#fff', 2.5);
     sun.castShadow = true; const sm = coarse ? 1024 : 4096; sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -.0004; sun.shadow.normalBias = 1.2;

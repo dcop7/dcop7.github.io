@@ -480,6 +480,7 @@ const NeonShooterGame = (function () {
     const renderer = Arcade3D.attach(host);
     cv.style.position = 'relative'; cv.style.zIndex = '1';
     const { scene, sun } = Arcade3D.stdScene({ sky: '#c4b5fd', ground: '#0b0322', hemi: .85, sun: '#e0f2fe', sunI: 1.8, fillC: '#f0abfc', fillI: .6, shadow: false });
+    scene.userData.fx = { ao: .6, bloom: 1.15, thr: .42, vig: .28 };
     const cam = new THREE.PerspectiveCamera(50, 1, 10, 6000);
     /* estrelas em 3 camadas de profundidade */
     const layers = [0, 1, 2].map(k => {

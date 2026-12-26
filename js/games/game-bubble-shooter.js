@@ -276,6 +276,7 @@ const BubbleShooterGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#e0e7ff', ground: '#1e1b4b', hemi: .9, sunI: 2.1, fillC: '#f472b6', fillI: .5, shadow: false });
+    scene.userData.fx = { ao: .8, bloom: .6, thr: .6 };
     const cam = new THREE.PerspectiveCamera(40, 1, 10, 4000);
     const glass = new THREE.MeshPhysicalMaterial({ roughness: .08, metalness: .05, clearcoat: 1, clearcoatRoughness: .08 });
     const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 28, 20), glass, 260);

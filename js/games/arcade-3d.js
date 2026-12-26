@@ -52,13 +52,21 @@ const Arcade3D = (function () {
      estado para cada. compile() percorre também os objetos invisíveis: efeitos
      criados escondidos à partida ficam logo prontos. */
   function warmRender(r) {
-    const draw = r.render.bind(r);
+    const draw = _draw = r.render.bind(r);
     r.render = (scene, cam) => {
       const w = scene.userData[warmKey()];
-      if (w === 1) return draw(scene, cam);
+      if (w === 1) {
+        /* acabamento comum (oclusão, brilho, cor): só no desenho principal para o ecrã.
+           scene.userData.fx afina ou desliga (false) por jogo. */
+        const fx = scene.userData.fx;
+        if (fx !== false && r.autoClear && !r.getRenderTarget() && cam.isCamera) { const c = cinema(); if (c) return c.render(scene, cam, fx); }
+        return draw(scene, cam);
+      }
       if (!w) warm(scene, cam);
     };
   }
+  let _draw = null, _cin = null;
+  function cinema() { if (!_cin && window.GLCinema && R) _cin = GLCinema.create(THREE, R, _draw); return _cin; }
   /* um alvo marcado como XR usa os shaders do ecrã (r160) — conta como ecrã */
   const warmKey = () => { const t = R.getRenderTarget(); return t && !t.isXRRenderTarget ? '_warmT' : '_warmS'; };
   /* compila sem bloquear para o alvo atual; a promessa resolve com os shaders prontos */
@@ -621,7 +629,7 @@ const Arcade3D = (function () {
   }
   const outlineRes = (w, h) => { if (OL_RES.value) OL_RES.value.set(w, h); };
 
-  return { load, attach, fit, detach, disposeScene, disposeOwn, toScreen, coarse, warm, warmed,
+  return { cinema, load, attach, fit, detach, disposeScene, disposeOwn, toScreen, coarse, warm, warmed,
     stdScene, sunAt, roundBox, env, mat, std, glowMat, glowTex, glowSprite, emojiTex, pool, car, CAR_T, mergeStatic,
     noTile, water, waterDepth, waterTick, waterWaves, outline, outlineRes };
 })();

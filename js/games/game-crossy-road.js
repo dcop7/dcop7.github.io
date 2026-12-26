@@ -185,6 +185,7 @@ const CrossyRoadGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#f0f9ff', ground: '#4d7c0f', hemi: 1.15, sunI: 2.5, normalBias: .03 });
+    scene.userData.fx = { ao: 1.15, aoR: .045, bloom: .15, thr: .92 };
     sun.shadow.bias = -.0006;
     scene.background = new THREE.Color('#65a30d');
     const cam = new THREE.PerspectiveCamera(34, 1, .5, 120);

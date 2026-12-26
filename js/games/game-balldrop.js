@@ -188,6 +188,7 @@ const BalldropGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#e9d5ff', ground: '#1e0b3a', hemi: .8, sun: '#fff1f2', sunI: 1.9, fillC: '#22d3ee', fillI: .6, normalBias: .6 });
+    scene.userData.fx = { bloom: .7, thr: .55 };
     const cam = new THREE.PerspectiveCamera(46, 1, 10, 3000);
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     x.fillStyle = '#12062a'; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(168,85,247,.35)'; x.lineWidth = 1.5; x.strokeRect(0, 0, 64, 64);

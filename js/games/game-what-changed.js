@@ -151,6 +151,7 @@ const WhatChangedGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun, hemi } = Arcade3D.stdScene({ sky: '#fff1dc', ground: '#4a3a2c', hemi: 1.25, sunI: 1.9, normalBias: .02 });
+    scene.userData.fx = { ao: 1.2, bloom: .2, thr: .9 };
     hemi.position.set(0, 10, 0);
     const cam = new THREE.PerspectiveCamera(26, 1, .1, 100);
     const R3 = { renderer, scene, cam, sun, objs: new Map() };

@@ -291,6 +291,7 @@ const DriftGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#eff6ff', ground: '#3f6212', hemi: 1.05, sunI: 2.5, normalBias: 1.2 });
+    scene.userData.fx = { ao: 1.1, aoFar: 0, bloom: .22, thr: .9 };
     sun.shadow.bias = -.0004;
     /* céu: gradiente com nuvens pintadas (cúpula) */
     const skyT = (() => {

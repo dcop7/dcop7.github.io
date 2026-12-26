@@ -664,6 +664,7 @@ const LaneRushGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun, hemi } = Arcade3D.stdScene({ sky: '#e8f3ff', ground: '#556b2f', hemi: 1.05, sun: '#fff1d6', sunI: 2.6, fillI: .25, normalBias: .04 });
+    scene.userData.fx = { ao: 1.1, bloom: .3, thr: .88 };
     sun.shadow.bias = -.0004;
     const fill = scene.children.find(c => c.isDirectionalLight && c !== sun);
     const cam = new THREE.PerspectiveCamera(58, 1, .3, 900);

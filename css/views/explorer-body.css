@@ -156,7 +156,7 @@
   font-size: .74rem; color: var(--text); border-radius: 8px; white-space: nowrap;
   background: rgba(8,12,22,.9); border: 1px solid var(--border2); box-shadow: 0 8px 22px rgba(0,0,0,.45);
 }
-.hb-tip[hidden] { display: none; }
+.hb-tip[hidden], .hb-tool[hidden] { display: none; }
 .hb-tip b { font-weight: 650; }
 
 /* on-model labels with leader lines */

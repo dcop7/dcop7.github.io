@@ -361,6 +361,7 @@ varying vec3 vTint; varying vec3 vLoc; varying vec3 vLocN; varying float vIn;`).
     if (!_m) { _m = new THREE.Matrix4(); _q = new THREE.Quaternion(); _p = new THREE.Vector3(); _s = new THREE.Vector3(); _ndc = new THREE.Vector2(); }
     const r = Arcade3D.attach(api.stage);
     const { scene, sun, hemi } = Arcade3D.stdScene({ sky: W.sky[1], ground: '#5b5246', hemi: 1.05, sun: W.sun, sunI: 2.6, fillI: .45 });
+    scene.userData.fx = { ao: 1.2, aoR: .045, bloom: .4, thr: .88 };
     const cam = new THREE.PerspectiveCamera(45, 1, .3, 1600);
     scene.fog = new THREE.Fog(W.fog, 90, 640);
     const r3 = G.r3 = { renderer: r, scene, sun, hemi, cam, env: scene.environment, inst: {}, dyn: {}, chargeObjs: new Map(), ray: new THREE.Raycaster() };

@@ -45,6 +45,7 @@ const Lazy = (function () {
     'js/games/game-gravity-lab.js',
     /* arcade (set/2026): casca comum + 15 jogos */
     'js/games/arcade-kit.js',
+    'js/core/gl-cinema.js',
     'js/games/arcade-3d.js',
     'js/games/game-knife-throw.js',
     'js/games/game-stack.js',
@@ -88,6 +89,7 @@ const Lazy = (function () {
       'js/explorer/explorer-solar.js',
       'js/explorer/explorer-galaxy.js',
       'js/explorer/explorer-realtime.js',
+      'js/core/gl-cinema.js',
       'js/explorer/explorer-body.js',
       'js/explorer/explorer-timeline-interactive.js',
       'js/explorer/explore-kb.js',

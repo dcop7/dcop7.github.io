@@ -157,6 +157,7 @@ const StackGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const scene = new THREE.Scene();
+    scene.userData.fx = { ao: 1.1, bloom: .25, thr: .85 };
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
     scene.add(new THREE.HemisphereLight('#f8fbff', '#3b3f58', 1.35));
     const sun = new THREE.DirectionalLight('#fff4e6', 2.2);

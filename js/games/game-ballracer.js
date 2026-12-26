@@ -163,6 +163,7 @@ const BallracerGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#fff7ed', ground: '#64748b', hemi: 1.25, sunI: 2.4, normalBias: .02 });
+    scene.userData.fx = { bloom: .1, thr: .97, sat: 1.02 };
     sun.shadow.bias = -.0008;
     const cam = new THREE.PerspectiveCamera(62, 1, .1, 200);
     const tileMat = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .02 });
