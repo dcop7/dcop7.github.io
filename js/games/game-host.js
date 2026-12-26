@@ -93,7 +93,7 @@ const GameHost = (function () {
     { id: 'divine-wrath', name: 'Fúria Divina', icon: '☄️', color: '#ff7a3a', group: '3D',
       desc: 'Sandbox sem objetivos: uma cidade enorme para destruir à vontade com meteoros, tsunamis, vulcões, tornados e muito mais.' },
     { id: 'sniper', name: 'Operação Soneca', icon: '🦉', color: '#ff4a7a', group: '3D',
-      desc: 'Atirador furtivo sem violência: 30 missões em 7 mundos, vento e queda do dardo, binóculos e câmara do dardo — os alvos adormecem a ressonar.' },
+      desc: 'Atirador furtivo sem violência: 50 missões em 10 mundos, vento e queda do dardo, binóculos e câmara do dardo — os alvos adormecem a ressonar.' },
     { id: 'demolition', name: 'Implosão', icon: '💥', color: '#ff7a1a', group: '3D',
       desc: 'Puzzle de demolição com física a sério: 36 níveis — põe cargas nos pilares, carrega em DETONAR e deita o prédio abaixo da linha sem tocar nos vizinhos.' },
     /* ── memória (out/2026) ── */
@@ -138,7 +138,7 @@ const GameHost = (function () {
     doodle:          { g: () => DoodleGame,      src: ['js/vendor/planck.min.js', 'js/games/doodle-sim.js?v=1', 'js/games/doodle-levels.js?v=1', 'js/games/game-doodle.js?v=1'] },
     drip:            { g: () => DripGame,        src: ['js/games/drip-sim.js?v=1', 'js/games/drip-levels.js?v=2', 'js/games/game-drip.js?v=2'] },
     demolition:      { g: () => DemolitionGame,  src: ['js/games/demo-sim.js?v=1', 'js/games/demo-levels.js?v=1', 'js/games/game-demolition.js?v=2'] },
-    sniper:          { g: () => SniperGame,      src: [WORLD3D, 'js/games/sniper-people.js?v=3', 'js/games/sniper-kit.js?v=4', 'js/games/sniper-missions.js?v=1', 'js/games/game-sniper.js?v=5'] },
+    sniper:          { g: () => SniperGame,      src: [WORLD3D, 'js/games/sniper-people.js?v=4', 'js/games/sniper-gfx.js?v=1', 'js/games/sniper-car.js?v=1', 'js/games/sniper-kit.js?v=5', 'js/games/sniper-worlds.js?v=1', 'js/games/sniper-missions.js?v=2', 'js/games/sniper-missions2.js?v=1', 'js/games/game-sniper.js?v=6'] },
   };
   const _loaded = new Map();
   function loadScript(src) {

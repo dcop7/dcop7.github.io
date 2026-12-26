@@ -171,21 +171,163 @@ const SniperPeople = (function () {
     GEO = G; return G;
   }
 
+  /* ════════════════════════════════════════════════════════════════
+     corpos esculpidos (assets/models/soneca/people.bin, feito por tools/soneca):
+     uma malha contínua por sexo, dobrada por 16 ossos lidos de uma textura
+     (uma linha por pessoa). A roupa é desenhada no shader a partir da posição
+     na pose de base, por isso costuras, botões e riscas ficam nítidos a 14×.
+  ════════════════════════════════════════════════════════════════ */
+  let BIN = null, _load = null;
+  function load() {
+    return _load || (_load = fetch('assets/models/soneca/people.bin?v=1').then(r => { if (!r.ok) throw new Error('people.bin ' + r.status); return r.arrayBuffer(); }).then(b => {
+      const n = new DataView(b).getUint32(4, true); BIN = { b, o: 8 + n, h: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))) }; return BIN;
+    }).catch(e => { _load = null; throw e; }));
+  }
+  const _base = {};
+  /* atributos de uma escultura (partilhados pelos níveis de pormenor) */
+  function sculpt(k, rig) {
+    const key = k + (rig || ''); if (_base[key]) return _base[key];
+    const { b, o, h: H } = BIN, h = H[k], n = h.n, p = new Uint16Array(b, o + h.p, n * 3), q = new Int8Array(b, o + h.q, n * 4), P = new Float32Array(n * 3), N = new Float32Array(n * 3), ao = new Float32Array(n);
+    const dy = rig ? 1.56 : 0;
+    for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { P[i * 3 + j] = h.lo[j] + p[i * 3 + j] / 65535 * (h.hi[j] - h.lo[j]); N[i * 3 + j] = q[i * 4 + j] / 127; } P[i * 3 + 1] += dy; ao[i] = q[i * 4 + 3] / 127; }
+    const A = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(N, 3), aAO: new THREE.BufferAttribute(ao, 1) };
+    if (h.i != null) { A.aI = new THREE.BufferAttribute(new Uint8Array(b, o + h.i, n * 4), 4); A.aW = new THREE.BufferAttribute(new Uint8Array(b, o + h.w, n * 4), 4, true); A.aReg = new THREE.BufferAttribute(Float32Array.from(new Uint8Array(b, o + h.r, n)), 1); }
+    else if (rig) { const I = new Uint8Array(n * 4), W2 = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { I[i * 4] = 3; W2[i * 4] = 255; } A.aI = new THREE.BufferAttribute(I, 4); A.aW = new THREE.BufferAttribute(W2, 4, true); A.aReg = new THREE.BufferAttribute(new Float32Array(n).fill(4), 1); }
+    if (h.c != null) { const c = new Uint8Array(b, o + h.c, n * 4), C3 = new Float32Array(n * 3), bn = new Float32Array(n), t = new THREE.Color(); for (let i = 0; i < n; i++) { t.setRGB(c[i * 4] / 255, c[i * 4 + 1] / 255, c[i * 4 + 2] / 255, THREE.SRGBColorSpace); C3[i * 3] = t.r; C3[i * 3 + 1] = t.g; C3[i * 3 + 2] = t.b; bn[i] = c[i * 4 + 3]; } A.color = new THREE.BufferAttribute(C3, 3); A.aB = new THREE.BufferAttribute(bn, 1); }
+    const L = h.lod.map(l => new THREE.BufferAttribute(n < 65536 ? new Uint16Array(b, o + l[0], l[1]) : new Uint32Array(b, o + l[0], l[1]), 1));
+    return (_base[key] = { A, L, piv: h.piv });
+  }
+  function sculptGeo(k) { const S0 = sculpt(k), g = new THREE.BufferGeometry(); for (const a in S0.A) g.setAttribute(a, S0.A[a]); g.setIndex(S0.L[0]); return g; }
+  const SKIN_VS = `
+    attribute vec4 aI, aW; attribute float aReg, aRow, aAO; uniform highp sampler2D uBones, uPal;
+    varying vec3 vB; varying float vReg, vRow, vAO;
+    vec4 sR0, sR1, sR2; vec3 sP;
+    void bRow(float b, float w) { int x = int(b + .5) * 3, y = int(aRow + .5); sR0 += texelFetch(uBones, ivec2(x, y), 0) * w; sR1 += texelFetch(uBones, ivec2(x + 1, y), 0) * w; sR2 += texelFetch(uBones, ivec2(x + 2, y), 0) * w; }
+    void skinIt() {
+      sR0 = sR1 = sR2 = vec4(0.); bRow(aI.x, aW.x); if (aW.y > .002) bRow(aI.y, aW.y); if (aW.z > .002) bRow(aI.z, aW.z); if (aW.w > .002) bRow(aI.w, aW.w);
+      int y = int(aRow + .5); float slv = texelFetch(uPal, ivec2(0, y), 0).a, cut = texelFetch(uPal, ivec2(1, y), 0).a, hat = texelFetch(uPal, ivec2(7, y), 0).a;
+      sP = position; vB = position; vReg = aReg; vRow = aRow; vAO = aAO;
+      if (aReg < .5) {   /* pele à mostra fica mais fina do que a manga ou a perna das calças */
+        float x = abs(position.x), t = (x - .185) * .68164 + (1.43 - position.y) * .73169, off = 0.;
+        if (x > .2 && position.y < 1.5) off = -.0075 * smoothstep(slv - .004, slv + .008, t) * (1. - smoothstep(.5, .55, t));
+        else if (position.y < .9) off = -.012 * smoothstep(cut + .006, cut - .008, position.y);
+        else if (position.y > 1.47) off = -.004;
+        sP += normal * off;
+      }
+      if (aReg > 3.5 && hat > .5) { vec3 c = vec3(0., 1.69, -.012); sP = c + (position - c) * mix(1., .845, smoothstep(1.67, 1.72, position.y)); }
+    }`;
+  const patchVS = v => v.replace('void main() {', SKIN_VS + '\nvoid main() { skinIt();')
+    .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(vec3(dot(sR0.xyz, normal), dot(sR1.xyz, normal), dot(sR2.xyz, normal)));')
+    .replace('#include <begin_vertex>', 'vec4 sp4 = vec4(sP, 1.); vec3 transformed = vec3(dot(sR0, sp4), dot(sR1, sp4), dot(sR2, sp4));');
+  const SKIN_FS = `
+    uniform highp sampler2D uPal; varying vec3 vB; varying float vReg, vRow, vAO; float sRough, sH, sMetal;
+    float h31(vec3 p) { p = fract(p * vec3(.1031, .11369, .13787)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+    float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+    float aa; float ln(float d, float w) { return 1. - smoothstep(w - aa, w + aa, abs(d)); } float st(float e, float x) { return smoothstep(e - aa, e + aa, x); }
+    vec4 pl(int i) { return texelFetch(uPal, ivec2(i, int(vRow + .5)), 0); }
+    vec3 clothes() {
+      vec4 p0 = pl(0), p1 = pl(1), p2 = pl(2), p3 = pl(3), p4 = pl(4), p5 = pl(5), p6 = pl(6), p7 = pl(7);
+      vec3 b = vB, skin = p0.rgb, c; float x = abs(b.x), y = b.y, z = b.z, px = max(fwidth(b.x), max(fwidth(b.y), fwidth(b.z))); aa = px * .75 + .0002;
+      float fine = 1. - smoothstep(.0012, .004, px), mid = 1. - smoothstep(.004, .014, px), fem = p5.a, pat = p2.a, ov = p3.a; sRough = .86; sH = 0.; sMetal = 0.;
+      float seam = 0., grain = n3(b * 900.) * fine;
+      if (vReg < .5) {
+        float t = (x - .185) * .68164 + (1.43 - y) * .73169, isA = step(.2, x) * step(y, 1.5);
+        float fold = (n3(vec3(b.x * 16., b.y * 34., b.z * 18.)) - .5) + .5 * (n3(vec3(b.x * 40., b.y * 80., b.z * 40.)) - .5);
+        sH = fold * .0055 + grain * .0004;
+        if (y < .945 && isA < .5) {                              /* calças */
+          c = p2.rgb; float blue = smoothstep(.02, .12, c.b - c.r);
+          c *= 1. + blue * (.5 * n3(b * vec3(26., 9., 26.)) * smoothstep(-.02, .08, z) - .12) + (grain - .5) * .22 * fine;
+          seam = ln(z + .004, .0016) * step(.1, x) + ln(b.x, .0014) * step(.84, y) * step(0., z) + ln(length(vec2(x - .165, y - .955)) - .065, .0016) * step(.0, z);
+          seam += ln(y - p1.a - .022, .0011); c = mix(c, skin, 1. - st(p1.a, y)); if (y < p1.a) { sRough = .55; sH = 0.; seam = 0.; }
+        } else {                                                 /* camisa */
+          c = p1.rgb; float along = mix(y, 1.43 - t, isA);
+          if (pat > .5 && pat < 1.5) { float a = step(.5, fract(along * 13.)), d = step(.5, fract((isA > .5 ? z : b.x) * 13.)); c = mix(c, p4.rgb, (a + d) * .33 * mid + .3 * (1. - mid)); }
+          else if (pat > 1.5 && pat < 2.5) c = mix(c, p4.rgb, st(.62, fract(along * 26.)) * mid + .35 * (1. - mid));
+          else if (pat > 2.5 && pat < 3.5) { float r = length(vec2(b.x, y - 1.3)); c = mix(c, p4.rgb, step(0., z) * (1. - isA) * (st(r, .052) - st(r, .042) + st(r, .024))); }
+          else if (pat > 3.5) c = mix(c, p4.rgb, isA);
+          c *= 1. + (grain - .5) * .14;
+          /* gola: um anel à volta do pescoço, mais fundo à frente (e em bico nas senhoras) */
+          float nr = length(vec2(x, (z - .012) * .92)), neck = 1.462 + smoothstep(.062, .082, nr) * .3 - (1. - smoothstep(0., .07, x)) * step(.03, z) * (fem * .07 + .02);
+          if (ov > .5 && ov < 1.5) {                             /* fato: lapelas, camisa branca, gravata */
+            float v = (y - 1.16) * .3, in_ = st(x, v) * step(0., z) * step(1.16, y) * (1. - isA); vec3 w = p5.rgb; float tie = st(x, .012 + .012 * smoothstep(1.42, 1.2, y)); w = mix(w, p4.rgb, tie);
+            seam += ln(x - v, .0018) * step(1.16, y) * step(0., z) + ln(x - v - .038 - .02 * sin((y - 1.16) * 11.), .0012) * step(1.2, y) * step(0., z); sH += st(x, v + .036) * st(v, x) * .004 * step(1.2, y) * step(0., z);
+            c = mix(c, w, in_); seam += ln(b.x, .001) * step(y, 1.16) * step(0., z); float bt = min(length(vec2(b.x - .012, y - 1.13)), length(vec2(b.x - .012, y - 1.06))); c = mix(c, vec3(.03), st(bt, .0065) * step(0., z)); neck = 1.5;
+            c = mix(c, vec3(.9), st(abs(b.x - .092), .018) * st(abs(y - 1.345), .006) * step(0., z));
+          } else if (ov > 1.5 && ov < 2.5 && isA < .5) {         /* colete refletor */
+            float body = st(.985, y) * st(x, .168); vec3 vc = p5.rgb; float bd = st(.022, abs(abs(y - 1.15) - .055)) , rf = (1. - bd) + st(abs(x - .095), .019) * step(1.2, y); vc = mix(vc, vec3(.78, .8, .8), clamp(rf, 0., 1.)); c = mix(c, vc, body); seam += (ln(b.x, .003) * step(0., z) + ln(y - .985, .003)) * body; sRough = mix(.8, .35, clamp(rf, 0., 1.) * body);
+          } else if (ov > 2.5 && ov < 3.5) c = mix(c, p5.rgb, st(.5, fract(along * 13.4)));
+          else if (ov > 3.5 && ov < 4.5) {                       /* farda: bolsos, cinto, correia, platinas, emblema */
+            float bl = st(abs(y - 1.0), .02) * (1. - isA); float s = ln((b.x + (y - 1.24) * .62), .017) * (1. - isA); c = mix(c, vec3(.035, .03, .028), max(bl, s)); c = mix(c, vec3(.85, .6, .2), st(max(abs(b.x), abs(y - 1.) * 1.2), .024) * step(0., z) * (1. - st(max(abs(b.x), abs(y - 1.) * 1.2), .016)));
+            vec2 pk = vec2(abs(x - .08), abs(y - 1.31)); float bx = max(pk.x - .036, pk.y - .042); seam += (ln(bx, .0015) + ln(y - 1.335, .0014) * step(pk.x, .036)) * step(0., z) * (1. - isA) * (1. - s); c = mix(c, vec3(.95, .68, .15), st(length(vec2(b.x + .08, y - 1.375)), .014) * step(0., z)); c = mix(c, c * .55, st(abs(z), .024) * step(.11, x) * step(1.44, y) * step(x, .19)); sH += st(bx, 0.) * .003 * step(0., z) * (1. - isA);
+          } else if (ov > 4.5 && ov < 5.5) c = mix(c, p5.rgb, st(x, .014 + .014 * smoothstep(1.45, 1.1, y)) * step(0., z) * step(1.04, y) * (1. - isA));
+          if (ov < .5 || ov > 3.5) if (p0.a > .4 || pat == 1.) {  /* carcela e botões */
+            seam += ln(x - .0155, .0011) * step(0., z) * (1. - isA); float by = fract(y / .085 + .3) * .085 - .042; c = mix(c, vec3(.82, .8, .74), st(length(vec2(b.x, by)), .0055) * step(0., z) * (1. - isA) * step(y, 1.44) * (ov > 3.5 && y < 1.03 ? 0. : 1.)); }
+          float nk = st(neck, y) * (1. - isA); float rim = st(neck - .014, y) * (1. - nk) * (1. - isA); c *= 1. - rim * .16; sH += rim * .0035;
+          c = mix(c, skin, nk); if (nk > .5) { sH = 0.; sRough = .55; }
+          seam *= 1. - nk; seam += ln(y - .957, .0011) * (1. - isA) + ln(t - p0.a + .016, .0012) * isA + ln(x - .176, .0014) * (1. - isA) * step(1.36, y);
+          float sk = st(p0.a, t) * isA; c = mix(c, skin, sk); if (sk > .5) { sH = 0.; seam = 0.; sRough = .55; }
+          if (p4.a > .5) { float ab = isA * st(abs(t - .13), .03); c = mix(c, p4.a > 1.5 ? vec3(.02) : vec3(.72, .03, .02), ab); sH += ab * .004; seam *= 1. - ab; if (ab > .5) c = mix(c, vec3(.95), st(length(vec2(t - .13, z - .0)), .013)); }
+        }
+        c *= 1. - clamp(seam, 0., 1.) * .42 * mid; sH -= clamp(seam, 0., 1.) * .0022;
+      } else if (vReg < 1.5) {                                   /* sapatos */
+        c = p3.rgb; bool bare = length(c - skin) < .02; float lx = x - .092 + (z - .03) * .1;
+        if (!bare) { float so = st(y, .023); sRough = .42; float la = step(.012, z) * step(z, .1) * st(abs(lx), .02) * step(.05, y); c = mix(c, c * .6, la); c = mix(c, vec3(.85), la * st(.55, fract(z / .0155)) * mid); float lum = dot(c, vec3(.33)); c = mix(c, lum < .25 && fract(vRow * .37) > .45 ? vec3(.75, .73, .68) : vec3(.05), so); c *= 1. - (ln(y - .025, .0016) * .5 + ln(z - .118 - lx * lx * 8., .0014) * step(.028, y) * .45 + ln(z + .035, .0014) * .35 * step(.028, y)) * mid; if (so > .5) { sRough = .8; sH = step(.5, fract(z * 90.)) * .001; } else sH = grain * .0003; }
+        else { sRough = .55; c *= 1. - .25 * ln(fract((lx + .032) / .013) - .5, .08) * step(.12, z); }
+      } else if (vReg < 2.5) { c = p7.rgb; bool gl = length(c - skin) > .02; sRough = gl ? .75 : .5; sH = gl ? grain * .0006 : 0.; if (!gl) c = mix(c, c * vec3(1.08, .82, .78), .35 * n3(b * 60.)); }
+      else if (vReg < 3.5) {                                     /* cara */
+        vec3 h = b - vec3(0., 1.56, 0.); float hx = abs(h.x); c = skin; sRough = .52; float dark = 1. - smoothstep(.1, .45, dot(skin, vec3(.33)));
+        vec3 red = skin * vec3(1.12, .66, .6);
+        c = mix(c, red, .55 * exp(-dot(h - vec3(sign(h.x) * .053, .078, .075), h - vec3(sign(h.x) * .053, .078, .075)) / .00045)); c = mix(c, red, .4 * exp(-dot(h - vec3(0., .094, .125), h - vec3(0., .094, .125)) / .00018)); c = mix(c, red, .4 * step(.093, hx) * step(h.z, .02));
+        float lk = hx / .031, lp = st(abs(h.y - .0572 + .0012 * lk), .0098 * sqrt(max(0., 1. - lk * lk)) * (1. - .22 * exp(-hx * hx / .00003))) * step(.07, h.z); c = mix(c, mix(skin * vec3(.86, .56, .54), vec3(.55, .09, .1), fem * (fract(vRow * .61) > .5 ? .55 : .15)), lp * .85); if (lp > .5) sRough = .32;
+        c *= 1. - .55 * ln(h.y - .0572 + .001 * lk * lk, .0011) * step(hx, .029) * step(.07, h.z);
+        vec2 e = vec2(hx - .0365, h.y - .1185); float er = length(e * vec2(1., 1.12)); c = mix(c, skin * .62, .5 * (1. - smoothstep(.017, .026, er)) * step(.05, h.z)); c = mix(c, vec3(.03, .02, .02), st(er, .0186) * step(.05, h.z) * mix(.45, .95, fem) * step(-.004, e.y));
+        float bt = clamp((hx - .015) / .046, 0., 1.), by = .1445 + .0075 * sin(bt * 2.3) + fem * .002, bw = mix(.0052, .0032, fem) * (1. - .55 * bt); float brw = st(abs(h.y - by), bw) * step(.015, hx) * step(hx, .061) * step(.03, h.z); c = mix(c, p6.rgb * (.55 + .5 * n3(h * vec3(200., 900., 200.))), brw * .92); sH += brw * .002;
+        float sc = smoothstep(.0, .02, h.y - mix(.05, .172, smoothstep(-.02, .075, h.z)) + hx * .1 * step(0., h.z)); c = mix(c, p6.rgb * .7, sc * step(.5, p5.a < 2. ? 1. : 0.) * step(-.5, p6.a));
+        c = mix(c, mix(c, p6.rgb, .5), max(0., p6.a) * smoothstep(.075, .055, h.y + hx * -.35 * step(.05, hx)) * smoothstep(-.01, .03, h.z) * (1. - lp) * (.7 + .3 * n3(h * 700.)));
+        c *= .96 + .08 * n3(h * 45.);
+      } else {                                                   /* cabelo: madeixas */
+        vec3 h = b - vec3(0., 1.56, 0.); float a = atan(h.x, h.z + .02), s = n3(vec3(a * 46., h.y * 14., 3.)) * .6 + n3(vec3(a * 120., h.y * 22., 7.)) * .4 * mid + .2 * (1. - mid); c = p6.rgb * (.55 + .85 * s); sRough = .48; sH = s * .0022;
+      }
+      return c * mix(.5, 1., vAO);
+    }`;
+  const PERT = `
+    { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float hx = dFdx(sH), hy = dFdy(sH), det = dot(sx, R1); det *= (float(gl_FrontFacing) * 2. - 1.);
+      float fd = 1. - smoothstep(.006, .02, length(sx)); vec3 g = sign(det) * (hx * R1 + hy * R2) * fd; normal = normalize(abs(det) * normal - clamp(g, -abs(det) * .9, abs(det) * .9)); }`;
+  function skinMats(env, U) {
+    const m = new THREE.MeshStandardMaterial({ envMap: env || null, envMapIntensity: .6, roughness: .8 }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = patchVS(sh.vertexShader);
+      sh.fragmentShader = sh.fragmentShader.replace('void main() {', SKIN_FS + '\nvoid main() {').replace('#include <color_fragment>', 'diffuseColor.rgb = clothes();').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = sRough;').replace('#include <normal_fragment_maps>', PERT); };
+    m.customProgramCacheKey = () => 'sonecaSkin1';
+    d.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = patchVS(sh.vertexShader); }; d.customProgramCacheKey = () => 'sonecaSkinD1';
+    return { m, d };
+  }
+  /* malhas de uma escultura em dois níveis; só se desenham as linhas (pessoas) da lista deste frame */
+  function skinSet(scene, k, rig, cap, MT) {
+    const S0 = sculpt(k, rig), lod = S0.L.map(ix => {
+      const g = new THREE.InstancedBufferGeometry(); for (const a in S0.A) g.setAttribute(a, S0.A[a]); g.setIndex(ix);
+      const row = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); row.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aRow', row); g.instanceCount = 0;
+      const me = new THREE.Mesh(g, MT.m); me.customDepthMaterial = MT.d; me.castShadow = me.receiveShadow = true; me.frustumCulled = false; me.visible = false; scene.add(me); return { g, row, me, n: 0 };
+    });
+    return { lod, begin() { lod.forEach(l => { l.n = 0; }); }, push(r, l) { const q = lod[Math.min(l, lod.length - 1)]; q.row.array[q.n++] = r; }, end() { lod.forEach(l => { l.g.instanceCount = l.n; l.me.visible = l.n > 0; if (l.n) { l.row.needsUpdate = true; } }); } };
+  }
+  /* poses de base inversas (ombros a 0,75 rad: ver sculpt.py) */
+  let IB = null;
+  function invBind() {
+    if (IB) return IB; const T = (x, y) => new THREE.Matrix4().makeTranslation(-x, -y, 0);
+    const mk = lx => { const L = [T(0, .93), T(0, .99), T(0, 1.48), T(0, 1.56)]; for (const s of [-1, 1]) for (const e of [0, .29, .55]) L.push(new THREE.Matrix4().makeTranslation(0, e, 0).multiply(new THREE.Matrix4().makeRotationZ(-s * .75)).multiply(T(s * .185, 1.43))); for (const s of [-1, 1]) for (const y of [.9, .47, .05]) L.push(T(s * lx, y)); return L; };
+    return (IB = [mk(.092), mk(.1)]);
+  }
+  const BONES = ['hip', 'spine', 'neck', 'head', 'shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'hpL', 'knL', 'anL', 'hpR', 'knR', 'anR'];
+
   /* ── catálogo de peças: geometria, material, articulação e de onde vem a cor ── */
   const PARTS = [
-    ['pelvis', 'pelvis', 'cloth', 'pants'], ['belt', 'belt', 'cloth', 'belt', 1], ['torso', 'torso', 'cloth', 'shirt'], ['neck', 'neck', 'skin', 'skin'], ['head', 'head', 'skin', 'skin'],
-    ['eyes', 'eyes', 'eye', 'eyeW'], ['pupils', 'pupils', 'eye', 'eyeC'], ['lids', 'lids', 'skin', 'skin'], ['brows', 'brows', 'hair', 'hair'], ['mouth', 'mouth', 'dark', 'lip'],
-    ['uarmL', 'uarm', 'cloth', 'sleeveC'], ['uarmR', 'uarm', 'cloth', 'sleeveC'], ['farmL', 'farm', 'skin', 'farmC'], ['farmR', 'farm', 'skin', 'farmC'], ['handL', 'handL', 'skin', 'handC'], ['handR', 'hand', 'skin', 'handC'],
-    ['thighL', 'thigh', 'cloth', 'pants'], ['thighR', 'thigh', 'cloth', 'pants'], ['shinL', 'shin', 'cloth', 'shinC'], ['shinR', 'shin', 'cloth', 'shinC'], ['shoeL', 'shoe', 'shoe', 'shoes'], ['shoeR', 'shoe', 'shoe', 'shoes'],
+    ['eyes', 'eyes', 'eye', 'eyeW'], ['pupils', 'pupils', 'eye', 'eyeC'], ['lids', 'lids', 'skin', 'skin'], ['mouth', 'mouth', 'dark', 'lip'],
   ];
   /* opcionais: [chave, geometria, material, cor, articulação] */
   const OPT = {
-    hair: { short: 'hair_short', long: 'hair_long', bun: 'hair_bun', curly: 'hair_curly', pony: 'hair_pony', short_h: 'hair_short_h', long_h: 'hair_long_h', pony_h: 'hair_pony_h' },
     hat: { cap: 'hat_cap', fedora: 'hat_fedora', beanie: 'hat_beanie', top: 'hat_top', straw: 'hat_straw', hard: 'hat_hard', beret: 'hat_beret', chef: 'hat_chef', guard: 'hat_guard' },
-    face: { mustache: 'mustache', beard: 'beard' },
     glasses: { sun: 'glasses' },
-    over: { tie: 'tie', lapel: 'lapel', vest: 'vest', stripes: 'stripes', apron: 'apron', backpack: 'backpack', collar: 'collar', uniform: 'uniform' },
-    band: { red: 'armband' },
+    over: { apron: 'apron', backpack: 'backpack' },
     prop: { phone: 'p_phone', cup: 'p_cup', ice: 'p_ice', radio: 'p_radio', case: 'p_case', light: 'p_light', balloon: 'p_balloon', guitar: 'p_guitar', bino: 'p_bino', broom: 'p_broom' },
     gun: { rifle: 'p_rifle' },
     skirt: { a: 'skirt' },
@@ -226,8 +368,16 @@ const SniperPeople = (function () {
     const G = geos(), MT = mats(env), meshes = {};
     const mk = (key, geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color()); scene.add(m); meshes[key] = m; return m; };
     PARTS.forEach(([k, g, mt]) => mk(k, G[g], MT[mt], cap));
-    Object.entries(OPT).forEach(([grp, v]) => Object.entries(v).forEach(([name, g]) => mk(grp + ':' + name, G[g], grp === 'prop' ? MT.prop : grp === 'gun' ? MT.gun : grp === 'hair' || grp === 'face' ? MT.hair : grp === 'glasses' ? MT.gloss : MT.cloth, grp === 'band' ? cap * 2 : cap)));
+    Object.entries(OPT).forEach(([grp, v]) => Object.entries(v).forEach(([name, g]) => mk(grp + ':' + name, G[g], grp === 'prop' ? MT.prop : grp === 'gun' ? MT.gun : grp === 'glasses' ? MT.gloss : MT.cloth, cap)));
     const dartM = mk('dart', G.dart, MT.prop, cap * 3);
+    /* ossos e paleta: uma linha por pessoa */
+    const bD = new Float32Array(48 * cap * 4), pD = new Float32Array(8 * cap * 4), tex = (d, w) => { const t = new THREE.DataTexture(d, w, cap, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
+    const U = { uBones: { value: tex(bD, 48) }, uPal: { value: tex(pD, 8) } }, SM = skinMats(env, U), sets = {};
+    const setOf = (k, rig) => sets[k] || (sets[k] = skinSet(scene, k, rig, cap, SM));
+    ['man', 'woman'].forEach(k => setOf(k)); ['short', 'bald', 'long', 'bun', 'pony', 'curly', 'mustache', 'beard'].forEach(k => setOf('h_' + k, 1));
+    const IBM = invBind(), _bm = new THREE.Matrix4();
+    /* escreve J[osso]·escala·base⁻¹ (3 linhas) */
+    function bones(P, sc) { const o = P.ix * 192, ib = IBM[P.look.fem ? 1 : 0]; for (let i = 0; i < 16; i++) { _bm.copy(J[BONES[i]]); const s = sc[i < 1 ? 0 : i < 2 ? 1 : i < 4 ? 2 : 3]; if (s[0] !== 1 || s[2] !== 1) { const e = _bm.elements; for (let k = 0; k < 3; k++) { e[k] *= s[0]; e[8 + k] *= s[2]; } } _bm.multiply(ib[i]); const e = _bm.elements, q = o + i * 12; for (let r = 0; r < 3; r++) { bD[q + r * 4] = e[r]; bD[q + r * 4 + 1] = e[4 + r]; bD[q + r * 4 + 2] = e[8 + r]; bD[q + r * 4 + 3] = e[12 + r]; } } }
     /* sombra de contacto debaixo de cada pessoa (à noite e com o céu nublado o sol quase não faz sombra e a gente parecia a flutuar) */
     const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.55, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
     const blobG = new THREE.PlaneGeometry(1, 1); blobG.rotateX(-Math.PI / 2);
@@ -241,17 +391,27 @@ const SniperPeople = (function () {
       P.slots = {}; P.ix = people.length; people.push(P);
       PARTS.forEach(([k]) => { const m = meshes[k]; P.slots[k] = m.count++; });
       P.slots.blob = meshes.blob.count++;
-      Object.keys(OPT).forEach(grp => { let v = P.look[grp]; if (grp === 'hair' && P.look.hat && meshes['hair:' + v + '_h']) v += '_h'; if (v && meshes[grp + ':' + v]) { const m = meshes[grp + ':' + v]; P.slots[grp] = [m, m.count++]; if (grp === 'band') P.slots.band2 = [m, m.count++]; } });
+      Object.keys(OPT).forEach(grp => { const v = P.look[grp]; if (v && meshes[grp + ':' + v]) { const m = meshes[grp + ':' + v]; P.slots[grp] = [m, m.count++]; } });
       paint(P);
       return P;
     }
+    const OV = { lapel: 1, vest: 2, stripes: 3, uniform: 4, tie: 5 };
     function paint(P) {
-      const L = P.look;
-      const cs = { pants: L.pants, belt: L.belt || '#2a2420', shirt: L.shirt, skin: L.skin, eyeW: '#f4f1ea', eyeC: L.eyeC || '#4a3220', hair: L.hairC, lip: '#8a3a3a',
-        sleeveC: L.shirt, farmC: L.long ? L.shirt : L.skin, handC: L.gloves || L.skin, shinC: L.shorts ? L.skin : L.pants, shoes: L.shoes || '#2b2622' };
+      const L = P.look, h1 = Math.abs(Math.sin((P.ix + 1) * 12.9898) * 43758.5453) % 1, h2 = (h1 * 7.13) % 1;
+      const ov = OV[L.over] || 0;
+      /* padrão da camisa: sai do lugar da pessoa, para a multidão não vestir toda de liso */
+      let pat = L.pat != null ? L.pat : (!ov && !L.gun && L.shirt !== L.skin && !L.plain) ? (h1 < .5 ? 0 : h1 < .64 ? 1 : h1 < .76 ? 2 : h1 < .88 ? 3 : 4) : 0;
+      if (L.shorts && L.fem && L.shirt === L.pants) pat = 0;
+      const acc = L.accC || (ov === 1 ? ['#8a1f2a', '#1f3a7a', '#2a2a2e', '#7a5a1a'][Math.floor(h2 * 4)] : ['#f2efe6', '#22304a', '#c8412f', '#e8b030', '#2f7a5a'][Math.floor(h2 * 5)]);
+      const noShirt = L.shirt === L.skin;
+      const row = [[L.skin, L.long ? .553 : noShirt ? -.1 : .175], [L.shirt, L.shorts ? (L.skirt ? .9 : .56) : .06], [L.skirt ? L.skirtC || L.pants : L.pants, pat], [L.shoes || '#2b2622', ov], [acc, L.band ? (L.bandC === '#1a1a1a' ? 2 : 1) : 0], [L.overC || (ov === 1 ? '#f4f4f0' : '#1a1a1a'), L.fem ? 1 : 0], [L.hairC || '#2a1c12', L.fem || L.face ? 0 : h2 * .75], [L.gloves || L.skin, L.hat && !P.hatOff ? 1 : 0]];
+      if (!L.hair && !L.fem) row[6][1] = Math.max(.2, row[6][1]);
+      row.forEach(([c, a], i) => { col.set(c); const o = (P.ix * 8 + i) * 4; pD[o] = col.r; pD[o + 1] = col.g; pD[o + 2] = col.b; pD[o + 3] = a; }); U.uPal.value.needsUpdate = true;
+      const cs = { skin: L.skin, eyeW: '#f4f1ea', eyeC: L.eyeC || ['#4a3220', '#3a5a7a', '#4a6a3a', '#3a2416', '#6a4a26'][Math.floor(h1 * 5)], lip: '#5a1e1e' };
       PARTS.forEach(([k, , , ck]) => { col.set(cs[ck] || '#ffffff'); meshes[k].setColorAt(P.slots[k], col); });
-      Object.keys(OPT).forEach(grp => { const s = P.slots[grp]; if (!s) return; const c = grp === 'gun' ? '#ffffff' : grp === 'band' ? (L.bandC || '#d8302a') : L[grp + 'C'] || (grp === 'hair' || grp === 'face' ? L.hairC : grp === 'glasses' ? '#15171c' : grp === 'skirt' ? L.pants : '#ffffff'); col.set(c); s[0].setColorAt(s[1], col); if (grp === 'band') s[0].setColorAt(P.slots.band2[1], col); });
+      Object.keys(OPT).forEach(grp => { const s = P.slots[grp]; if (!s) return; const c = grp === 'gun' ? '#ffffff' : L[grp + 'C'] || (grp === 'glasses' ? '#15171c' : grp === 'skirt' ? L.pants : '#ffffff'); col.set(c); s[0].setColorAt(s[1], col); });
       Object.values(meshes).forEach(m => { if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+      P.hs = L.hair ? 'h_' + (L.hat && !P.hatOff && (L.hair === 'short' || L.hair === 'curly' || L.hair === 'bun') ? 'bald' : L.hair) : null; P.fs = L.face ? 'h_' + L.face : null;
     }
 
     /* ── cinemática direta ── */
@@ -278,23 +438,18 @@ const SniperPeople = (function () {
       const hipY = .93 - (Q.drop || 0) + (Q.bob || 0);
       loc(J.hip, J.root, Q.sway || 0, hipY, Q.hipZ || 0, Q.lean || 0, Q.twist || 0, Q.side || 0, 'YXZ');
       /* corpo feminino: ancas um pouco mais largas, ombros e cintura mais estreitos */
-      put(P, 'pelvis', leafS(J.hip, bd * (1 + fem * .07), 1, bd));
-      put(P, 'belt', leafS(J.hip, bd * (1 + fem * .04), 1, bd));
       if (P.slots.skirt) { const fa = ((Q.lHip || 0) + (Q.rHip || 0)) / 2, sp = Math.abs((Q.lHip || 0) - (Q.rHip || 0)); _m.compose(_p.set(0, 0, 0), _q.setFromEuler(_e.set(-clamp(fa, -.4, 1.6) * .62, 0, 0)), _s.set(bd * (1 + fem * .05), 1 - Math.min(.25, Math.max(0, fa) * .12), bd * (1 + sp * .45 + Math.max(0, fa) * .25))); J.tmp.multiplyMatrices(J.hip, _m); putOpt(P, 'skirt', J.tmp); }
       loc(J.spine, J.hip, 0, .06, 0, Q.spine || 0, Q.spineY || 0, Q.spineZ || 0, 'YXZ');
-      const bw = bd * (1 + (Q.breath || 0) * .03) * (1 - fem * .07), bdp = bd * (L.belly || 1) * (1 + (Q.breath || 0) * .05) * (1 - fem * .04);
-      put(P, 'torso', leafS(J.spine, bw, 1, bdp));
-      putOpt(P, 'over', J.leaf);
+      const bw = bd * (1 + (Q.breath || 0) * .02), bdp = bd * lerp(1, L.belly || 1, .9) * (1 + (Q.breath || 0) * .045);
+      putOpt(P, 'over', leafS(J.spine, bw, 1, bdp * 1.04));
       loc(J.neck, J.spine, 0, .49, .005, Q.neckP || 0, 0, 0);
-      put(P, 'neck', J.neck);
       loc(J.head, J.neck, 0, .08, 0, Q.headP || 0, Q.headY || 0, Q.headR || 0, 'YXZ');
-      put(P, 'head', J.head); putOpt(P, 'hair', J.head); putOpt(P, 'face', J.head); putOpt(P, 'glasses', J.head);
+      putOpt(P, 'glasses', J.head);
       if (!P.hatOff) putOpt(P, 'hat', J.head); else { const s2 = P.slots.hat; if (s2) s2[0].setMatrixAt(s2[1], zero); }
       /* olhos abertos; a pálpebra desce por cima (antes o olho achatava e parecia uma risca) */
       const eo = clamp(Q.eyes == null ? 1 : Q.eyes, 0, 1.2), lk = clamp(1 - eo, 0, 1);
       put(P, 'eyes', J.head); put(P, 'pupils', J.head);
       if (lk < .02) put(P, 'lids', zero); else { _m.compose(_p.set(0, .118 + .0172 * (1 - lk), 0), _q.identity(), _s.set(1, lk + .02, 1)); J.tmp.multiplyMatrices(J.head, _m); put(P, 'lids', J.tmp); }
-      put(P, 'brows', J.head);
       const yo = Q.yawn || 0; _m.compose(_p.set(0, -.058 * yo * 3.5, 0), _q.identity(), _s.set(1 + yo * .2, 1 + yo * 3.5, 1)); J.tmp.multiplyMatrices(J.head, _m); put(P, 'mouth', J.tmp);
       /* espingarda: ao peito, às costas ou a apontar → as mãos vão ao punho e ao guarda-mão */
       let ikR = Q.ikR, ikL = Q.ikL;
@@ -308,31 +463,26 @@ const SniperPeople = (function () {
       }
       /* braços: flexão (x) e abdução (z); cotovelo dobra para a frente — ou IK para um alvo */
       const arm = (side, sh, el, ha, kU, kF, kH, f, ab, tw, eb, wr, tgt, pole, IK) => {
-        const sx = side * .185 * bd * (1 - fem * .08);
+        const sx = side * .185 * bd * (1 - fem * .07);
         if (tgt) { ik2(sx, .44, 0, tgt[0], tgt[1], tgt[2], pole[0], pole[1], pole[2], IK); _p.set(sx, .44, 0); _s.set(1, 1, 1); _m.compose(_p, IK.q, _s); J[sh].multiplyMatrices(J.spine, _m); eb = IK.eb; }
         else loc(J[sh], J.spine, sx, .44, 0, -f, tw * side, side * ab, 'ZYX');
-        put(P, kU, J[sh]);
         loc(J[el], J[sh], 0, -.29, 0, -eb, 0, 0);
-        put(P, kF, J[el]);
         loc(J[ha], J[el], 0, -.26, 0, wr || 0, 0, 0);
-        put(P, kH, J[ha]);
       };
       arm(-1, 'shL', 'elL', 'haL', 'uarmL', 'farmL', 'handL', Q.lSh || 0, (Q.lAb || 0) + .06, Q.lTw || 0, Q.lEl || 0, Q.lWr, ikL, [-.5, -.5, -.15], _ikL);
       arm(1, 'shR', 'elR', 'haR', 'uarmR', 'farmR', 'handR', Q.rSh || 0, (Q.rAb || 0) + .06, Q.rTw || 0, Q.rEl || 0, Q.rWr, ikR, [.5, -.6, -.2], _ikR);
-      if (P.slots.band) { loc(J.tmp, J.shL, 0, 0, 0); putOpt(P, 'band', J.tmp); const s3 = P.slots.band2; loc(J.leaf, J.shR, 0, 0, 0); s3[0].setMatrixAt(s3[1], J.leaf); }
       if (L.prop === 'balloon') { _p.setFromMatrixPosition(J.haR); _e.set(Math.sin(P.t * 1.3 + P.seed) * .12, 0, Math.sin(P.t * .9 + P.seed) * .15); _q.setFromEuler(_e); _s.set(s, s, s); J.tmp.compose(_p, _q, _s); putOpt(P, 'prop', J.tmp); }
       else putOpt(P, 'prop', J.haR);
       /* pernas: anca (x), abdução (z), joelho dobra para trás, pé compensa */
       const leg = (side, hp, kn, an, kT, kS, kF, f, ab, kb, fa) => {
         loc(J[hp], J.hip, side * (.092 + fem * .008), -.03, 0, -f, 0, side * ab, 'ZYX');
-        put(P, kT, J[hp]);
         loc(J[kn], J[hp], 0, -.43, 0, kb, 0, 0);
-        put(P, kS, J[kn]);
         loc(J[an], J[kn], 0, -.42, 0, fa, 0, 0);
-        put(P, kF, J[an]);
       };
       leg(-1, 'hpL', 'knL', 'anL', 'thighL', 'shinL', 'shoeL', Q.lHip || 0, Q.lHab || 0, Q.lKn || 0, Q.lFt != null ? Q.lFt : (Q.lKn || 0) - (Q.lHip || 0));
       leg(1, 'hpR', 'knR', 'anR', 'thighR', 'shinR', 'shoeR', Q.rHip || 0, Q.rHab || 0, Q.rKn || 0, Q.rFt != null ? Q.rFt : (Q.rKn || 0) - (Q.rHip || 0));
+      { const lm = lerp(1, bd, .75); bones(P, [[bd, 1, bd * lerp(1, L.belly || 1, .6)], [bw, 1, bdp], [1, 1, 1], [lm, 1, lm]]); }
+      P.hid = false;
       /* articulações no mundo (colisão do dardo) */
       const W = P.j || (P.j = {});
       const wp = (k, m, ox, oy, oz) => { const v = W[k] || (W[k] = new THREE.Vector3()); v.set(ox || 0, oy || 0, oz || 0).applyMatrix4(m); return v; };
@@ -349,7 +499,7 @@ const SniperPeople = (function () {
       PARTS.forEach(([k]) => meshes[k].setMatrixAt(P.slots[k], zero));
       meshes.blob.setMatrixAt(P.slots.blob, zero);
       Object.keys(OPT).forEach(g => putOpt(P, g, zero));
-      if (P.slots.band2) P.slots.band2[0].setMatrixAt(P.slots.band2[1], zero);
+      P.hid = true;
       if (P.darts) P.darts.forEach(d => dartM.setMatrixAt(d.slot, zero));
     }
     /* espetar um dardo: guarda a posição relativa à articulação mais próxima */
@@ -366,8 +516,16 @@ const SniperPeople = (function () {
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), e = new THREE.Euler().setFromQuaternion(q);
       P.darts.push({ j: joint, lx: _v.x, ly: _v.y, lz: _v.z, rx: e.x, ry: e.y, rz: e.z, slot: dartM.count++ });
     }
-    function flush() { Object.values(meshes).forEach(m => { m.instanceMatrix.needsUpdate = true; }); }
-    return { add, pose, hide, flush, stick, people, meshes, paint, joints: J };
+    /* P.lod: 0 perto, 1 longe, −1 fora do ecrã (não se desenha) */
+    function flush() {
+      Object.values(meshes).forEach(m => { m.instanceMatrix.needsUpdate = true; }); U.uBones.value.needsUpdate = true;
+      for (const k in sets) sets[k].begin();
+      for (const P of people) { if (P.hid || P.hidden || !P.j || P.lod < 0) continue; const l = P.lod || 0; sets[P.look.fem ? 'woman' : 'man'].push(P.ix, l); if (P.hs && sets[P.hs]) sets[P.hs].push(P.ix, l); if (P.fs && sets[P.fs]) sets[P.fs].push(P.ix, l); }
+      for (const k in sets) sets[k].end();
+    }
+    /* antes de compilar os shaders: tudo visível com zero instâncias */
+    function warm(on) { for (const k in sets) sets[k].lod.forEach(l => { l.me.visible = on; }); }
+    return { add, pose, hide, flush, stick, people, meshes, paint, warm, joints: J };
   }
 
   /* ════════════════════════════════════════════════════════════════
@@ -428,6 +586,8 @@ const SniperPeople = (function () {
     look(Q, t, s) { Q.headY = Math.sin(t * .6 + s) * .9; Q.spineY = Q.headY * .25; Q.lAb = .5; Q.rAb = .5; Q.lEl = 1.7; Q.rEl = 1.7; Q.lSh = -.2; Q.rSh = -.2; Q.lTw = -.7; Q.rTw = -.7; },
     vendor(Q, t, s) { const k = Math.max(0, Math.sin(t * .9 + s)); Q.rSh = .5 + k * .7; Q.rEl = .9 - k * .5; Q.lSh = .4; Q.lEl = 1.2; Q.spine = .1; Q.headY = Math.sin(t * .4 + s) * .4; },
     light(Q, t, s) { Q.rSh = 1.2 + Math.sin(t * .7 + s) * .15; Q.rEl = .3; Q.rTw = Math.sin(t * .5 + s) * .3; Q.headY = Math.sin(t * .5 + s) * .35; Q.spineY = Q.headY * .5; },
+    /* a fingir de espantalho: braços abertos, só os olhos e a cabeça mexem de vez em quando */
+    scare(Q, t, s) { const k = Math.max(0, Math.sin(t * .45 + s)); Q.lSh = 0; Q.rSh = 0; Q.lAb = 1.48; Q.rAb = 1.48; Q.lEl = .08; Q.rEl = .08; Q.headY = k > .8 ? Math.sin(t * 2) * .7 : 0; Q.headR = .16; Q.spineY = 0; },
     case(Q) { Q.rSh = 0; Q.rEl = .05; Q.rAb = .12; },
     balloon(Q) { Q.rSh = .9; Q.rEl = .5; Q.rTw = -.2; },
     /* ao volante: as mãos no aro (IK) e a cabeça a olhar a estrada */
@@ -499,5 +659,5 @@ const SniperPeople = (function () {
     Q.headY = Math.sin(t * .8 + s) * .6;
   }
 
-  return { Crowd, walk, stride, idle, ACT, sit, recline, sleepPose, shake, crouch, geos, OPT };
+  return { load, sculpt, sculptGeo, Crowd, walk, stride, idle, ACT, sit, recline, sleepPose, shake, crouch, geos, OPT };
 })();

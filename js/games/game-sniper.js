@@ -12,7 +12,7 @@
      • câmara do dardo em câmara lenta nos tiros bons;
      • guardas que notam colegas a dormir e dardos a cair perto,
        alarme, alvos que fogem (lancha, carro, helicóptero, comboio);
-     • 30 missões em 7 capítulos: os 5 mundos originais (cais, festa da
+     • 50 missões em 11 capítulos: os 5 mundos originais (cais, festa da
        aldeia, telhados, vivenda nas montanhas, estação) com variantes de
        hora, tempo e objetivos (sniper-missions.js) e dois mundos novos,
        Praia da Bigodeira e Terra da Neve.
@@ -88,7 +88,7 @@ const SniperGame = (function () {
     fog: [260, 2300],
     terrain: { seed: 11, hills: 12, base: 3, size: 4200, n: 260, pal: { grass: '#6f8f48', grass2: '#8aa35a', sand: '#d8c89a' },
       fn: (x, z, h) => { if (z < -306) h = Math.min(h, -12 + (z < -1300 ? (z + 1300) * -0.2 + Math.max(0, Math.sin(x / 300)) * 60 : 0)); if (z < -1500) h = Math.max(h, 40 + Math.sin(x / 400) * 50 + Math.sin(x / 130) * 12); const nh = 30 - Math.hypot(x, z - 10) * .12; return Math.max(h, nh); },
-      flats: [{ x: 0, z: -205, w: 470, d: 200, h: 3.5, f: 20 }, { x: 0, z: -80, w: 520, d: 60, h: 3.5, f: 40 }, { x: 0, z: 0, w: 22, d: 22, h: 16, f: 25 }] },
+      flats: [{ x: 0, z: -90, w: 2400, d: 26, h: 3.5, f: 46 }, { x: 0, z: -205, w: 470, d: 200, h: 3.5, f: 20 }, { x: 0, z: -80, w: 520, d: 60, h: 3.5, f: 40 }, { x: 0, z: 0, w: 22, d: 22, h: 16, f: 25 }], deck: [-235, 235, -305.6, -200, 3.5], cut: (x, z, h) => Math.abs(x) < 236 && z < -300 ? -14 : h },
     build(B, G) {
       const P = [], y = 3.5;
       B.quay(0, -205, 470, 200, y);
@@ -124,8 +124,8 @@ const SniperGame = (function () {
       /* farol no molhe */
       const F = B.frame(240, -360, 0, 0); B.box(F, 'stone', 20, 4, 70, 0, -4, 25, '#9a948a', { uv: 2 }); B.geo(F, 'paint', new THREE.CylinderGeometry(2.2, 3, 18, 16), 0, 9, 0, '#f4f1ea'); for (let k = 0; k < 3; k++) B.geo(F, 'paint', new THREE.CylinderGeometry(2.25 + k * .0, 2.6 - k * .2, 2, 16), 0, 3 + k * 5, 0, '#d83a2a'); B.geo(F, 'glassS', new THREE.CylinderGeometry(1.6, 1.6, 2.4, 12), 0, 19.2, 0, '#fff4c0'); B.geo(F, 'paint', new THREE.ConeGeometry(2, 1.6, 12), 0, 21.2, 0, '#d83a2a'); B.collider(F, 5, 22, 5, 0, 0, 0, 'wall');
       /* torre de água do ninho (onde está a Coruja) */
-      const N = B.frame(0, 2, 0, 16); [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([a, b]) => B.box(N, 'metal', .5, 22, .5, a, 0, b, '#6a7078')); B.geo(N, 'metal', new THREE.CylinderGeometry(5, 5, 4, 20), 0, 24.3, 0, '#8a9aa8'); B.box(N, 'wood', 9, .2, 9, 0, 22, 0, '#ffffff', { uv: 1 }); for (let k = 0; k < 4; k++) { B.box(N, 'metal', 9, .06, .06, 0, 23, -4.5, '#3a3a3a'); }
-      B.box(N, 'metal', 9, .06, .06, 0, 23.1, -4.4, '#3a3a3a'); B.box(N, 'metal', .08, 1.1, .08, -4.4, 22, -4.4, '#3a3a3a'); B.box(N, 'metal', .08, 1.1, .08, 4.4, 22, -4.4, '#3a3a3a');
+      const N = B.frame(0, 2, 0, 16); [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([a, b]) => B.box(N, 'metal', .5, 22, .5, a, 0, b, '#6a7078')); B.geo(N, 'metal', new THREE.CylinderGeometry(5, 5, 4, 20), 0, 24.3, 0, '#8a9aa8'); B.box(N, 'wood', 9, .2, 9, 0, 22, 0, '#ffffff', { uv: 1 }); for (let k = 0; k < 4; k++) { B.box(N, 'metal', .04, .55, .04, -3 + k * 2, 22, -4.4, '#8a929a'); }
+      B.box(N, 'metal', 9, .05, .05, 0, 22.55, -4.4, '#8a929a'); for (const s of [-4.4, 4.4]) B.box(N, 'metal', .08, .6, .08, s, 22, -4.4, '#8a929a');
       /* árvores na encosta */
       const T = []; for (let i = 0; i < 260; i++) { const x = rand(-900, 900), z = rand(-40, 600); if (Math.hypot(x, z) < 30 || Math.abs(z + 80) < 30) continue; T.push({ x, z, k: B.R() < .5 ? 'pine' : 'leaf', s: .7 + B.R() * .6 }); }
       for (let i = 0; i < 120; i++) T.push({ x: rand(-1800, 1800), z: rand(-2400, -1600), k: 'pine', s: 1 + B.R() });
@@ -167,7 +167,7 @@ const SniperGame = (function () {
     wind: [2, 4], windDir: -.6, darts: 15, timer: 300,
     nest: { x: 0, y: 52, z: 0, yaw: 0, yawR: 1, pMin: -.5, pMax: .15, look: [0, 21, -222] },
     fog: [380, 3200],
-    terrain: { seed: 23, hills: 26, base: 18, size: 4200, n: 260, pal: { grass: '#7a9a48', grass2: '#a0aa58', dirt: '#a88a5a' },
+    terrain: { seed: 23, hills: 26, base: 18, size: 4200, n: 260, pal: { grass: '#7a9a48', grass2: '#a0aa58', dirt: '#a88a5a' }, fields: { x: 0, z: -205, r0: 130 },
       fn: (x, z, h) => Math.max(h, 40 - Math.hypot(x, z) * .1) + (Math.hypot(x, z + 200) > 900 ? (Math.hypot(x, z + 200) - 900) * .12 : 0),
       flats: [{ x: 0, z: -222, w: 170, d: 120, h: 20, f: 50 }, { x: 0, z: 0, w: 20, d: 20, h: 40, f: 30 }] },
     build(B, G) {
@@ -265,7 +265,7 @@ const SniperGame = (function () {
       [[-22, -282, 40, 22], [22, -282, 42, 22], [22, -322, 42, 24], [-22, -322, 40, 24]].forEach(([x, z, w, d], i) => B.house({ x, z, yaw: [0, 0, Math.PI, Math.PI][i], w: w - 1, d, floors: 6, y, roof: 'flat', wall: ['#e8c9a0', '#cfe0e8', '#f2d0b8', '#e8eef0'][i], shop: i < 2 ? { c: ['#2a8a4a', '#c83a3a'][i], t: ['MERCADO', 'PIZZARIA'][i] } : null }));
       B.plank(-2, -282, 2, -282, ry); B.plank(-2, -322, 2, -322, ry); B.plank(-22, -293.5, -22, -310, ry); B.plank(22, -293.5, 22, -310, ry);
       /* gnomos nos telhados (brindes) */
-      G.collect = { kind: 'gnome', name: 'gnomos', list: [[-30, ry, -281], [31, ry, -330], [-150, y + 3.2 + 4 * 3 + .05 + .6, -229]] };
+      G.collect = { kind: 'gnome', name: 'gnomos', list: [[-63, 24.75, -239.4], [24, 21.75, -239.4], [-150, y + 3.2 + 4 * 3 + .05 + .6, -229]] };
       /* árvores nas avenidas */
       const T = []; ZS.forEach(z => { for (let x = -360; x < 360; x += 16) if (Math.abs(x - Math.round(x / 100) * 100) > 14) T.push({ x: x + 3, z: z - 8.6, k: 'leaf', s: .5 + R() * .15 }); });
       for (let i = 0; i < 300; i++) { const a = R() * TAU, r = 900 + R() * 900; T.push({ x: Math.cos(a) * r, z: -230 + Math.sin(a) * r, k: R() < .5 ? 'pine' : 'leaf', s: .8 + R() * .7 }); }
@@ -284,8 +284,8 @@ const SniperGame = (function () {
       P.push({ role: 'guard', tag: 'buyer', name: 'Comprador', look: outfit(R, 'guard', { shirt: '#2a4a3a', hat: 'fedora', hatC: '#3a3a2a' }), beh: { type: 'stand', x: 32, z: -278, y: ry, yaw: -Math.PI / 2, act: 'arms', turn: 0 }, aware: true, range: 45 });
       for (const p of P) if (p.beh && p.beh.y == null && (p.tag === 'courier')) p.beh.y = ry;
       /* trânsito */
-      G.carsDef = [{ path: [[-370, -253], [370, -253]], loop: 'ping', n: 5, speed: 10 }, { path: [[-370, -183], [370, -183]], loop: 'ping', n: 4, speed: 11 }, { path: [[-38, -520], [-38, -20]], loop: 'ping', n: 3, speed: 9, lane: 2.2 }, { path: [[138, -520], [138, -20]], loop: 'ping', n: 3, speed: 9 }];
-      G.carsDef.push({ path: [[52, -300], [52, -352], [240, -352], [380, -352]], n: 1, speed: 13, tag: 'escape', type: 'sport', color: '#1a1a1a', parked: true, at: 0 });
+      G.carsDef = [{ path: [[-370, -260], [370, -260]], loop: 'ping', n: 5, speed: 10, lane: 1.7 }, { path: [[-370, -190], [370, -190]], loop: 'ping', n: 4, speed: 11, lane: 1.7 }, { path: [[-45, -520], [-45, -20]], loop: 'ping', n: 3, speed: 9, lane: 1.8 }, { path: [[130, -520], [130, -20]], lane: 1.8, loop: 'ping', n: 3, speed: 9 }];
+      G.carsDef.push({ path: [[48.5, -300], [48.5, -345], [240, -345], [380, -345]], n: 1, speed: 13, tag: 'escape', type: 'sport', color: '#1a1a1a', parked: true, at: 0 });
       G.birds = { n: 16, kind: 'pigeon', centers: [[-30, ry, -300], [30, ry, -300]] };
       G.birds.roof = true;
       G.courierRoofY = ry;
@@ -318,7 +318,7 @@ const SniperGame = (function () {
     fog: [700, 5200],
     terrain: { seed: 47, hills: 30, base: 60, size: 5200, n: 300, snow: 330, pal: { grass: '#6a8f3a', grass2: '#8aa04a', rock: '#8a8278', forest: '#3a6a30' },
       fn: (x, z, h, fb) => { const valley = Math.exp(-Math.pow((z + 260) / 120, 2)); let v = h - valley * 70; if (z < -640) { const k = Math.min(1, (-640 - z) / 900); v += k * k * 420 * (.55 + .45 * Math.abs(fb(x / 320, z / 320, 4))) + k * (1 - Math.abs(fb(x / 160 + 3, z / 160, 3))) * 90; } if (z > 160) v += (z - 160) * .25; return v; },
-      flats: [{ x: 0, z: -525, w: 120, d: 70, h: 95, f: 60 }, { x: 0, z: 0, w: 16, d: 16, h: 150.2, f: 70 }, { x: 0, z: -260, w: 2600, d: 50, h: 4, f: 60 }],
+      flats: [{ x: 0, z: -525, w: 120, d: 70, h: 95, f: 60 }, { x: 0, z: 8, w: 30, d: 34, h: 148, f: 60 }, { x: 0, z: -260, w: 2600, d: 50, h: 4, f: 60 }],
       sandH: 5 },
     build(B, G) {
       const P = [], y = 95, R = B.R;
@@ -342,9 +342,8 @@ const SniperGame = (function () {
       G.carsDef = [{ path: [[-52, -528], [-30, -528]], n: 1, parked: true, type: 'sport', color: '#d82a2a' }, { path: [[-40, -528], [-20, -528]], n: 1, parked: true, type: 'suv', color: '#1a1a1a' }];
       /* portão, guarita e estrada em curvas pela encosta */
       B.box(B.frame(-30, -492, 0, y), 'stone', 2, 2.4, 2, 0, 0, 0, '#d8d2c6', { col: 'wall' }); B.box(B.frame(-30, -492, 0, y), 'tiles', 2.4, .3, 2.4, 0, 2.4, 0, '#b8583a');
-      for (let k = 0; k < 8; k++) { const z = -490 + k * 28, x = -40 + Math.sin(k * 1.3) * 30; B.ground('asphalt', x, z, 8, 30, Math.sin(k * 1.3) * .5, B.frame(x, z).y, '#ffffff', 6); }
       /* rochas no ninho (deitado numa saliência) */
-      [[-4.5, -2.5, .9], [4.2, -3, .8], [-6.5, 1, 1.2], [6, 1.5, 1.1], [-2.5, -4.2, .45], [2.8, -4.6, .5]].forEach(([x, z, s]) => B.rock(x, z, s, 149.9));
+      [[-4.5, -2.5, .9], [4.2, -3, .8], [-6.5, 1, 1.2], [6, 1.5, 1.1], [-2.5, -4.2, .45], [2.8, -4.6, .5]].forEach(([x, z, s]) => B.rock(x * 1.25, z - 1.5, s * 1.5, 148));
       for (let i = 0; i < 40; i++) B.rock(rand(-400, 400), rand(-700, 200), rand(2, 7));
       /* floresta nas encostas */
       for (let i = 0; i < 900; i++) { const x = rand(-1600, 1600), z = rand(-1100, 700); if (Math.abs(x) < 80 && Math.abs(z + 525) < 60) continue; if (Math.hypot(x, z) < 40) continue; if (Math.abs(z + 260) < 30) continue; T.push({ x, z, k: R() < .7 ? 'pine' : 'leaf', s: .7 + R() * .8 }); }
@@ -395,7 +394,7 @@ const SniperGame = (function () {
     nest: { x: 0, y: 35.2, z: -6, yaw: 0, yawR: 1.1, pMin: -.55, pMax: .2, look: [0, 3, -200] },
     fog: [300, 2600],
     terrain: { seed: 59, hills: 14, base: 2, size: 4200, n: 220, pal: { grass: '#4a6a3a', grass2: '#5a7a42' }, flats: [{ x: 0, z: -200, w: 900, d: 160, h: 2, f: 60 }, { x: 0, z: 0, w: 20, d: 20, h: 3, f: 40 }],
-      fn: (x, z, h) => h + Math.max(0, Math.hypot(x, z + 200) - 700) * .12 },
+      fn: (x, z, h) => Math.max(1.4 + Math.sin(x / 90) * .5, h) + Math.max(0, Math.hypot(x, z + 200) - 700) * .12, fields: { x: 0, z: -190, r0: 260 } },
     build(B, G) {
       const P = [], y = 2, R = B.R;
       /* silo do ninho */
@@ -422,7 +421,7 @@ const SniperGame = (function () {
       G.treeList = T;
       G.collect = { kind: 'lantern', name: 'lanternas', list: [[-75, y + 4.6, -209], [78, y + 4.8, -209], [-160, y + 8, -140]] };
       /* gente: viajantes, guardas com lanternas, revisor */
-      for (let i = 0; i < 10; i++) P.push({ role: 'civ', tag: 'civ', name: 'Viajante', look: outfit(R, R() < .5 ? 'tourist' : 'villager', { prop: R() < .4 ? 'case' : R() < .4 ? 'phone' : null, over: R() < .3 ? 'backpack' : null, overC: '#3a5a8a', long: true }), beh: { type: 'stand', x: -95 + i * 19 + rand(-3, 3), z: -190 + rand(-1.5, 1.5), y: y + 1, yaw: Math.PI + rand(-.4, .4), act: B.pick(['phone', 'arms', 'look', 'listen']) } });
+      for (let i = 0; i < 10; i++) P.push({ role: 'civ', tag: 'civ', name: 'Viajante', look: outfit(R, R() < .5 ? 'tourist' : 'villager', { prop: R() < .4 ? 'case' : R() < .4 ? 'phone' : null, over: R() < .3 ? 'backpack' : null, overC: '#3a5a8a', long: true }), beh: { type: 'stand', x: -95 + i * 19 + (i === 7 ? 9 : 0) + rand(-3, 3), z: -190 + rand(-1.5, 1.5), y: y + 1, yaw: Math.PI + rand(-.4, .4), act: B.pick(['phone', 'arms', 'look', 'listen']) } });
       for (let i = 0; i < 6; i++) P.push({ role: 'civ', tag: 'civ', name: 'Viajante', look: outfit(R, 'villager', { long: true }), beh: { type: 'sit', bench: true, x: -90 + i * 25 + (i % 2 ? .6 : -.6), z: -192.4, y: y + 1, yaw: 0, act: B.pick(['phone', 'listen', 'cup']) } });
       P.forEach(p => { if (p.beh.type === 'sit') p.beh.y = y + 1; });
       P.push({ role: 'civ', tag: 'civ', name: 'Revisor', look: outfit(R, 'guard', { shirt: '#2a3a6a', hat: 'cap', hatC: '#2a3a6a', glasses: null, over: null }), beh: { type: 'path', path: [[-60, -189], [70, -189]], loop: 'ping', speed: 1 }, y: y + 1 });
@@ -480,6 +479,8 @@ const SniperGame = (function () {
     worlds: { cais: LEVELS[0], aldeia: LEVELS[1], telhados: LEVELS[2], vila: LEVELS[3], estacao: LEVELS[4] },
     outfit, hint, setPip, reveal, fail, sfx, emote, raiseAlarm, boatEscape, takeCar, isAwake: P => isAwake(P), float3, confetti, rand, clamp, lerp, TAU, K, PP, W,
   }));
+  /* ── missões 31–50 (sniper-missions2.js): quinta, parque de diversões, castelo e o capítulo final ── */
+  if (typeof SniperMissions2 !== 'undefined') LEVELS.push(...SniperMissions2({ worlds: { cais: LEVELS[0], aldeia: LEVELS[1], telhados: LEVELS[2] }, praia: LEVELS.find(L => L.id === 'praia'), outfit, hint, setPip, reveal, fail, takeCar, isAwake: P => isAwake(P), rand, clamp, lerp, TAU }));
 
   /* revelar uma personagem escondida (sai de um edifício) */
   function reveal(G, tag, msg) { G.people.forEach(p => { if (p.tag === tag && p.hidden) { p.hidden = false; p.mode = null; p.marked = true; setPip(G, p, msg || p.name, 5, 2); } }); if (msg) hint(G, msg + ' Segue a seta amarela.', 4, true); }
@@ -495,14 +496,14 @@ const SniperGame = (function () {
       api, li, L, diff: o.diff || 'medium', t: 0, ok: false, dead: false,
       yaw: L.nest.yaw, pitch: -.12, fov: FOV, scope: 0, zi: 0, bino: false, breath: 1, holding: false, gasp: 0, sway: { x: 0, y: 0 }, recoil: 0, bolt: 0,
       ammo: L.darts, mag: Math.min(5, L.darts), reload: 0, zero: 100, range: 0, darts: [], stuck: [], hats: [], fx: [],
-      people: [], cars: [], targets: [], got: 0, alarm: false, alarmT: 0, sus: 0, score: 0, stats: { shots: 0, hits: 0, sleeps: 0, civ: 0, longest: 0, hats: 0 },
+      people: [], cars: [], targets: [], got: 0, gt: 0, alarm: false, alarmT: 0, sus: 0, score: 0, stats: { shots: 0, hits: 0, sleeps: 0, civ: 0, longest: 0, hats: 0 },
       obj: [], done: false, failed: false, hints: [], keys: {}, timeScale: 1, cam: null, lock: false, touch: false, nv: false,
       wind: { x: 0, z: 0, s: 0, dir: 0 }, emotes: [],
     };
     const ws = G.diff === 'easy' ? 0 : rand(L.wind[0], L.wind[1]) * (G.diff === 'hard' ? 1.35 : 1);
     G.wind.base = ws; G.wind.dir = L.windDir + rand(-.3, .3);
     if (typeof SkyAceWorld === 'undefined' || !(SkyAceWorld.V >= 3) || typeof SniperKit === 'undefined' || typeof SniperPeople === 'undefined') { G.fail3d = true; G.failMsg = 'O browser usou uma versão antiga do jogo — recarrega a página (Ctrl+Shift+R).'; return G; }
-    Arcade3D.load().then(() => { try { build(G, api); } catch (e) { console.warn('[soneca] 3D falhou', e); G.fail3d = true; G.failMsg = 'Erro: ' + (e && e.message || e); } }).catch(() => { G.fail3d = true; G.failMsg = 'Não foi possível carregar o motor 3D.'; });
+    Promise.all([Arcade3D.load(), SniperPeople.load()]).then(() => { try { build(G, api); } catch (e) { console.warn('[soneca] 3D falhou', e); G.fail3d = true; G.failMsg = 'Erro: ' + (e && e.message || e); } }).catch(() => { G.fail3d = true; G.failMsg = 'Não foi possível carregar o motor 3D.'; });
     return G;
   }
 
@@ -512,16 +513,17 @@ const SniperGame = (function () {
     const renderer = Arcade3D.attach(api.stage);
     const scene = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(FOV, 1, .3, 9000);
-    const sky = Object.assign({}, Wd.SKIES[L.tod]); sky.fogNear = L.fog[0]; sky.fogFar = L.fog[1]; sky.aurora = 0;
-    const hemi = new THREE.HemisphereLight(sky.hemiSky, sky.hemiGnd, sky.hemi), sun = new THREE.DirectionalLight(sky.sun, sky.sunI);
-    sun.castShadow = true; const sm = coarse ? 1536 : 3072; sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -.0003; sun.shadow.normalBias = .04;
-    scene.add(hemi, sun, sun.target);
-    const skyM = Wd.skyMesh(sky); scene.add(skyM);
+    const Gx = SniperGfx, sky = Gx.lighting(L.tod, L.light); sky.fogNear = L.fog[0]; sky.fogFar = L.fog[1]; sky.aurora = 0;
+    const lk0 = L.nest.look || [0, 0, -200], ctr = L.play || [lk0[0], lk0[2] + 40];
+    const hemi = new THREE.HemisphereLight(sky.hemiSky, sky.hemiGnd, sky.hemi); scene.add(hemi);
+    /* sombras: caixa fina que segue a mira + caixa fixa que cobre todo o cenário (ver SniperGfx.shadows) */
+    const SH = Gx.shadows(scene, sky, coarse, ctr, L.shadowR || 300), sun = SH.sun;
+    const skyM = Gx.skyMesh(sky); scene.add(skyM);
     const env = Wd.skyEnv(renderer, sky); scene.environment = env;
     scene.fog = new THREE.Fog(sky.hor, sky.fogNear, sky.fogFar);
     renderer.toneMappingExposure = sky.exp;
     const uTime = { value: 0 }, uWind = { value: new THREE.Vector2() };
-    G.r3 = { renderer, scene, cam, hemi, sun, skyM, env, sky, coarse, sunDir: new THREE.Vector3(...sky.sunDir).normalize(), uTime, uWind, night: !!sky.stars };
+    G.r3 = { renderer, scene, cam, hemi, sun, far: SH.far, skyM, env, sky, coarse, sunDir: new THREE.Vector3(...sky.sunDir).normalize(), uTime, uWind, night: !!sky.stars };
     /* terreno, água */
     const T = K().Terrain(L.terrain); G.T = T; G.hAt = T.hAt;
     scene.add(T.mesh(env));
@@ -530,22 +532,24 @@ const SniperGame = (function () {
     const water = Wd.buildWater({ water: L.water || '#2a6a80', shallow: L.shallow || '#4aa59c' }, env, { tile: 11, chop: .85, clear: 3, size: 16000, at: [L.nest.x, L.nest.z - 800], depth: G.r3.seaDepth });
     water.geometry.dispose(); water.geometry = new THREE.PlaneGeometry(16000, 16000, 24, 24); scene.add(water); G.r3.water = water; G.r3.waters = [water.material];
     /* mundo */
-    const B = K().Builder(scene, env, T.hAt, L.bseed != null ? L.bseed : 7 + G.li * 13);
+    const B = K().Builder(scene, env, T.hAt, L.bseed != null ? L.bseed : 7 + G.li * 13, [[ctr[0], ctr[1], L.hd || 125]]);
     let specs = L.build(B, G);
     /* variantes: trocam a gente (cast) e acrescentam cenário (more) por cima do mundo base */
     if (L.cast) specs = L.cast(specs, B, G) || specs;
+    SniperWorlds.dress(B, G, L);
     if (L.more) L.more(B, G);
-    const lk0 = L.nest.look || [0, 0, -200];
-    if (G.treeList) B.trees(G.treeList, uWind, uTime, [[L.nest.x, L.nest.z, 420], [lk0[0], lk0[2], 380]]);
+    B.trees(G.treeList || [], uWind, uTime, [[L.nest.x, L.nest.z, 130], [ctr[0], ctr[1], L.treeR || 190]]);
     /* quem está sentado tem cadeira por baixo (os bancos de jardim já existem) */
     specs.forEach(s => { const b = s.beh; if (b && b.type === 'sit' && !b.bench) B.chair(b.x, b.z, b.yaw || 0, b.y != null ? b.y : T.hAt(b.x, b.z)); });
-    const fin = B.finish(); G.cols = fin.cols; G.anim = fin.anim; G.MT = fin.MT;
+    const U = { w: uWind, t: uTime }, gk = coarse ? .3 : 1;
+    if (G.grass && !L.snow) Gx.grass(scene, env, U, G.grass, B.mask(), T.hAt, T.colAt, 4, gk);
+    Gx.crops(scene, env, U, B.crop, T.hAt);
+    const fin = B.finish({ night: G.r3.night }); G.cols = fin.cols; G.anim = fin.anim; G.MT = fin.MT;
     if (G.r3.night) { ['facade', 'office'].forEach(k => { G.MT[k].emissiveIntensity = 1.2; }); }
     colGrid(G);
     /* partículas, nuvens */
     const pk = { fogNear: sky.fogNear, fogFar: sky.fogFar, fog: sky.hor };
     G.r3.smoke = Wd.particles(scene, coarse ? 1500 : 3000, false, pk); G.r3.spark = Wd.particles(scene, coarse ? 800 : 1600, true, pk);
-    G.r3.clouds = Wd.buildClouds(sky, 3 + G.li, .8, { area: 7000, alt: [700, 1300], R: [120, 300], n: sky.stars ? 10 : 26 }); scene.add(G.r3.clouds.mesh);
     /* gente */
     const nDrivers = (G.carsDef || []).reduce((a, d) => a + (d.parked ? 0 : d.n), 0) + (G.movers || []).length;
     G.crowd = PP().Crowd(scene, specs.length + 4 + nDrivers, env);
@@ -557,6 +561,7 @@ const SniperGame = (function () {
     G.cars.forEach(C => { if (C.parked) return; C.drv = spawnPerson(G, Object.assign({ role: 'civ', tag: 'driver', name: 'Condutor', look: outfit(R, R() < .5 ? 'tourist' : 'villager', { hat: null, prop: null, over: null, long: true }), s: .95 }, C.driver || {}, { beh: { type: 'ride', obj: C.g, seat: C.seat, rot: Math.PI / 2, act: 'drive' } }), R, G.people.length); });
     (G.movers || []).forEach(M => spawnPerson(G, { role: 'civ', tag: 'driver', name: 'Operador', look: outfit(R, 'worker'), beh: { type: 'ride', obj: M.fk.g, seat: M.fk.seat, rot: 0, act: 'drive' }, s: .95 }, R, G.people.length));
     if (G.birds) birdsSetup(G, G.birds);
+    if (G.herd) Gx.herds(G, G.herd);
     collectSetup(G);
     bellSetup(G);
     if (L.extra) L.extra(G, B);
@@ -571,6 +576,7 @@ const SniperGame = (function () {
     const lk = G.L.nest.look; if (lk) { const n = G.L.nest, dx = lk[0] - n.x, dy = lk[1] - n.y, dz = lk[2] - n.z; G.yaw = Math.atan2(-dx, -dz); G.pitch = Math.atan2(dy, Math.hypot(dx, dz)); }
     G.nestX = G.L.nest.x; G.nestZ = G.L.nest.z;
     dofSetup(G);
+    G.crowd.warm(true);
     /* só arranca com os shaders compilados (sem congelar a página: ver Arcade3D.warm) */
     Promise.all([Arcade3D.warm(scene, cam), Arcade3D.warm(G.fp.scene, G.fp.cam), Arcade3D.warm(G.r3.dof.qs, G.r3.dof.qc)])
       .then(() => {
@@ -617,7 +623,7 @@ const SniperGame = (function () {
   function spawnPerson(G, s, R, i) {
     const b = s.beh || {}, P = Object.assign({ id: i, s: s.s || (s.look && s.look.build > 1.1 ? 1.04 : .94 + R() * .12), seed: R() * 100, t: R() * 50, yaw: b.yaw || 0, ph: R() * TAU, spd: 0, sleep: false, sleepT: 0, sus: 0, q: {} }, s);
     const st0 = b.steps && b.steps.find(q => q.go || q.x != null);
-    if (b.x != null) { P.x = b.x; P.z = b.z; } else if (st0) { P.x = st0.go ? st0.go[0] : st0.x; P.z = st0.go ? st0.go[1] : st0.z; } else if (b.path) { P.x = b.path[0][0]; P.z = b.path[0][1]; P.wi = 1; } else if (b.area) { P.x = rand(b.area[0], b.area[2]); P.z = rand(b.area[1], b.area[3]); } else { P.x = 0; P.z = 0; }
+    if (b.x != null) { P.x = b.x; P.z = b.z; } else if (st0) { P.x = st0.go ? st0.go[0] : st0.x; P.z = st0.go ? st0.go[1] : st0.z; } else if (b.path) { P.x = b.path[0][0]; P.z = b.path[0][1]; P.wi = 1; } else if (b.area) { for (let k = 0; k < 12; k++) { P.x = rand(b.area[0], b.area[2]); P.z = rand(b.area[1], b.area[3]); if (!G.cols.some(c => { const dx = P.x - c.x, dz = P.z - c.z; return Math.abs(dx * c.c - dz * c.s) < c.hx + .5 && Math.abs(dx * c.s + dz * c.c) < c.hz + .5 && c.y - c.hy < G.hAt(P.x, P.z) + 1.5; })) break; } } else { P.x = 0; P.z = 0; }
     /* em cima de um telhado plano (a altura sai das caixas de colisão: as casas da cidade têm andares ao acaso) */
     if (b.y === 'roof') b.y = roofY(G, P.x, P.z);
     P.fy = b.y; P.y = b.y != null ? b.y : walkY(G, P.x, P.z);
@@ -692,7 +698,7 @@ const SniperGame = (function () {
       }
       case 'wander': {
         if (P.wait > 0) { P.wait -= dt; P.mode = 'idle'; if (P.lookP) lookAt(P, P.lookP.x, P.lookP.z, dt); return; }
-        if (!P.tgt) { const a = b.area; for (let k = 0; k < 8; k++) { const x = rand(a[0], a[2]), z = rand(a[1], a[3]); if (!G.people.some(o => o !== P && o.mode !== 'walk' && Math.hypot(o.x - x, o.z - z) < 1.2)) { P.tgt = [x, z]; break; } } if (!P.tgt) P.tgt = [P.x, P.z]; }
+        if (!P.tgt) { const a = b.area; for (let k = 0; k < 8; k++) { const x = rand(a[0], a[2]), z = rand(a[1], a[3]); if (!G.people.some(o => o !== P && o.mode !== 'walk' && Math.hypot(o.x - x, o.z - z) < 1.2) && !segWorld(G, P.x, P.y + .6, P.z, x + Math.sign(x - P.x) * .5, P.y + .6, z + Math.sign(z - P.z) * .5)) { P.tgt = [x, z]; break; } } if (!P.tgt) P.tgt = [P.x, P.z]; }
         P.mode = 'walk';
         if (moveTo(G, P, P.tgt[0], P.tgt[1], b.speed || 1.2, dt)) {
           P.tgt = null; P.wait = rand(3, 11); P.act = b.acts[Math.floor(Math.random() * b.acts.length)];
@@ -723,8 +729,8 @@ const SniperGame = (function () {
   }
   /* sentado num veículo (comboio, carro, empilhador, barco); rot = o veículo pode rodar */
   function ride(P, b) {
-    const o = b.obj, sp = b.seat; P.mode = 'sit'; P.act = b.act || 'listen'; P.sitting = true;
-    if (b.rot != null) { const a = o.rotation.y, c = Math.cos(a), sn = Math.sin(a), k = o.scale.x; P.x = o.position.x + (sp[0] * c + sp[2] * sn) * k; P.z = o.position.z + (-sp[0] * sn + sp[2] * c) * k; P.fy = o.position.y + sp[1] * k - .48 * (P.s || 1); P.yaw = a + b.rot; }
+    const o = b.obj, sp = b.seat; P.mode = b.stand ? 'idle' : 'sit'; P.act = b.act || 'listen'; P.sitting = !b.stand;
+    if (b.rot != null) { const a = o.rotation.y, c = Math.cos(a), sn = Math.sin(a), k = o.scale.x; P.x = o.position.x + (sp[0] * c + sp[2] * sn) * k; P.z = o.position.z + (-sp[0] * sn + sp[2] * c) * k; P.fy = o.position.y + sp[1] * k - (b.stand ? 0 : .48 * (P.s || 1)); P.yaw = a + b.rot; }
     else { P.x = o.position.x + sp[0]; P.fy = o.position.y + sp[1]; P.z = o.position.z + sp[2]; P.yaw = b.yaw || 0; }
   }
   function lookAt(P, x, z, dt) { P.yaw += Ut.angDiff(Math.atan2(x - P.x, z - P.z), P.yaw) * Math.min(1, dt * 3); }
@@ -1008,7 +1014,7 @@ const SniperGame = (function () {
     let best = null;
     for (const T of G.targets) {
       if (T.done) continue; const p = T.pos(G, T);
-      const [d, s] = segSegDist(a[0], a[1], a[2], a[3], a[4], a[5], p.x, p.y, p.z, p.x, p.y + .01, p.z);
+      const [d, s0] = segSegDist(a[0], a[1], a[2], a[3], a[4], a[5], p.x, p.y, p.z, p.x, p.y + .01, p.z), s = T.w ? Math.max(0, s0 - .32) : s0; /* o pneu está meio metido na cava: conta antes da chapa */
       if (d < T.r && (!best || s < best.s)) best = { T, s };
     }
     return best;
@@ -1044,6 +1050,11 @@ const SniperGame = (function () {
         m = new THREE.Group(); const cs = ['#ff3a4a', '#ffffff', '#3a8aff', '#ffd23a', '#ffffff', '#3ac07a'];
         cs.forEach((c, k) => { const g = new THREE.SphereGeometry(.42, 6, 12, k / 6 * TAU, TAU / 6); m.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: .25, envMap: G.r3.env }))); });
         r = .55;
+      } else if (C.kind === 'pumpkin' || C.kind === 'bear' || C.kind === 'shield') {
+        m = new THREE.Group(); const mt = (c, r, q) => new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? .6 : r, metalness: q || 0, envMap: G.r3.env }), ad = (g, mm, X, Y, Z, sx, sy, sz) => { const o = new THREE.Mesh(g, mm); o.position.set(X, Y, Z); o.scale.set(sx || 1, sy || sx || 1, sz || sx || 1); m.add(o); return o; };
+        if (C.kind === 'pumpkin') { const o = mt('#f0761a', .45), sg = new THREE.SphereGeometry(.24, 14, 12); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ad(sg, o, Math.sin(a) * .2, 0, Math.cos(a) * .2, .85, 1.18, .85); } ad(new THREE.CylinderGeometry(.035, .06, .2, 8), mt('#5a7a2a'), 0, .34, 0).rotation.z = .25; r = .55; }
+        else if (C.kind === 'bear') { const f = mt('#b87a42', .95), l = mt('#ecca98', .95), k = mt('#1a1410', .3), sp = new THREE.SphereGeometry(1, 18, 14); ad(sp, f, 0, .02, 0, .26, .3, .24); ad(sp, l, 0, .02, .1, .18, .21, .17); ad(sp, f, 0, .44, .02, .22); ad(sp, l, 0, .39, .19, .1, .08, .08); ad(sp, k, 0, .42, .27, .032); for (const s of [-1, 1]) { ad(sp, f, s * .16, .61, 0, .08, .08, .05); ad(sp, k, s * .08, .49, .2, .024); ad(sp, f, s * .25, .12, .08, .09, .16, .1); ad(sp, f, s * .15, -.2, .18, .11, .1, .17); } ad(new THREE.TorusGeometry(.13, .035, 8, 18), mt('#d8283a'), 0, .26, .02).rotation.x = Math.PI / 2; m.scale.setScalar(1.25); r = .6; }
+        else { const s = new THREE.Shape(); s.moveTo(-.38, .42); s.quadraticCurveTo(0, .52, .38, .42); s.quadraticCurveTo(.42, -.2, 0, -.55); s.quadraticCurveTo(-.42, -.2, -.38, .42); const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true, bevelThickness: .02, bevelSize: .03, bevelSegments: 3, curveSegments: 14 }); ad(g, mt('#c8ccd2', .3, .8), 0, 0, -.05, 1.1); ad(g, mt(['#b8242e', '#2a5aa8', '#2f8a4a', '#7a3ab0'][i % 4], .4), 0, 0, 0); ad(new THREE.BoxGeometry(.11, .9, .04), mt('#f2c230', .3, .5), 0, -.02, .08); ad(new THREE.BoxGeometry(.72, .11, .04), mt('#f2c230', .3, .5), 0, .14, .08); r = .55; }
       } else if (C.kind === 'snowman') {
         m = new THREE.Group(); const sn = new THREE.MeshStandardMaterial({ color: '#f6f8fc', roughness: .7 }), dk = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: .5 });
         [[.42, .4], [.3, 1.02], [.21, 1.48]].forEach(([rr, yy]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(rr, 14, 10), sn); b.position.y = yy; m.add(b); });
@@ -1076,7 +1087,7 @@ const SniperGame = (function () {
     T.done = true; G.got++; T.m.visible = false; if (T.gl) T.gl.visible = false;
     const p = T.m.position, C = G.collect;
     confetti(G, p.x, p.y, p.z); sfx(G, C.kind === 'duck' ? 'quack' : C.kind === 'balloon' ? 'pop' : 'chime');
-    G.score += 150; float3(G, p.x, p.y + .6, p.z, `${['Quack!', 'Pop!', 'Gnomo!', 'Lanterna!', 'Boing!', 'Puf!'][['duck', 'balloon', 'gnome', 'lantern', 'ball', 'snowman'].indexOf(C.kind)] || 'Boa!'} +150  (${G.got}/${C.list.length})`, '#a8f0ff', 20);
+    G.score += 150; float3(G, p.x, p.y + .6, p.z, `${['Quack!', 'Pop!', 'Gnomo!', 'Lanterna!', 'Boing!', 'Puf!', 'Ploc!', 'Ursinho!', 'Clang!'][['duck', 'balloon', 'gnome', 'lantern', 'ball', 'snowman', 'pumpkin', 'bear', 'shield'].indexOf(C.kind)] || 'Boa!'} +150  (${G.got}/${C.list.length})`, '#a8f0ff', 20);
     if (C.kind === 'balloon' || C.kind === 'ball') nearMiss(G, p.x, p.z);
   }
 
@@ -1090,13 +1101,9 @@ const SniperGame = (function () {
     const L = pathLen(d.path);
     for (let i = 0; i < d.n; i++) {
       const type = d.type || ['sedan', 'hatch', 'suv', 'van', 'sedan', 'taxi'][Math.floor(Math.random() * 6)];
-      const g = Arcade3D.car({ type, color: d.color || CARC[Math.floor(Math.random() * CARC.length)], len: type === 'van' ? 4.9 : 4.4 });
-      g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      const g = SniperCar.make(type, d.color || CARC[Math.floor(Math.random() * CARC.length)], G.r3.env);
       G.r3.scene.add(g);
-      /* vidros escurecidos de fábrica → vidro fumado transparente para se ver quem conduz */
-      g.traverse(m => { if (m.isMesh && m.material && m.material.color && m.material.color.getHex() === 0x0b1424) m.material = G.carGlass || (G.carGlass = new THREE.MeshPhysicalMaterial({ color: '#2a3a4c', metalness: .3, roughness: .05, clearcoat: 1, transparent: true, opacity: .42, depthWrite: false, envMap: G.r3.env })); });
-      const hs = { suv: .17, van: .2 }[type] || .13;
-      const C = { g, type, seat: [-.02, hs, -.095], path: d.path, L, s: (L / d.n) * i + rand(0, 6), dir: 1, ping: d.loop === 'ping', loop: d.loop === 'loop', v: d.speed || 9, vmax: d.speed || 9, lane: d.lane != null ? d.lane : 2.2, stop: d.stop, tag: d.tag, flat: 0, parked: d.parked, driver: d.driver };
+      const C = { g, type, seat: g.userData.seat, path: d.path, L, s: (L / d.n) * i + rand(0, 6), dir: 1, ping: d.loop === 'ping', loop: d.loop === 'loop', v: d.speed || 9, vmax: d.speed || 9, lane: d.lane != null ? d.lane : 2.2, stop: d.stop, tag: d.tag, flat: 0, parked: d.parked, driver: d.driver };
       if (d.parked) { C.s = d.at || 0; C.v = 0; }
       G.cars.push(C);
       /* pneus como alvos (para o carro de fuga) */
@@ -1120,7 +1127,7 @@ const SniperGame = (function () {
     }
     function place(C, dt) {
       const [x, z, dx, dz] = pathAt(C.path, C.s), l = Math.hypot(dx, dz) || 1, ux = dx / l * C.dir, uz = dz / l * C.dir;
-      const px = x + uz * -C.lane * -1 * (C.ping ? 1 : 0) * 1 + (C.ping ? -uz * C.lane : 0), pz = z + (C.ping ? ux * C.lane : 0);
+      const px = x - (C.ping ? uz * C.lane : 0), pz = z + (C.ping ? ux * C.lane : 0);
       const y = G.hAt(px, pz);
       C.g.position.set(px, y, pz); C.g.rotation.y = Math.atan2(-uz, ux);
       if (dt) C.g.userData.wheels.forEach(w => { w.rotation.z -= C.v * dt / (.35); });
@@ -1143,13 +1150,7 @@ const SniperGame = (function () {
   }
   /* aves: gaivotas a planar, pombos no chão que levantam voo */
   function birdsSetup(G, o) {
-    const gull = o.kind === 'gull', k = gull ? 1.5 : .8, M4 = W().M4;
-    const bg = W().mergeGeos([[new THREE.SphereGeometry(.12 * k, 10, 8), gull ? '#f6f6f4' : '#8a92a4', M4(0, 0, 0, 0, 0, 0, 1, .85, 2.3)], [new THREE.SphereGeometry(.075 * k, 8, 6), gull ? '#f6f6f4' : '#4a5468', M4(0, .07 * k, .26 * k)], [new THREE.ConeGeometry(.022 * k, .09 * k, 6), gull ? '#f2c230' : '#3a3a3a', M4(0, .06 * k, .36 * k, Math.PI / 2)], [new THREE.ConeGeometry(.06 * k, .16 * k, 4), gull ? '#c8ccd0' : '#5a6478', M4(0, 0, -.3 * k, -Math.PI / 2)]]);
-    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .12 * k, 0, 0, -.1 * k, .78 * k, .03, -.06 * k, .78 * k, .03, -.06 * k, 0, 0, -.1 * k, .5 * k, .02, -.14 * k], 3)); wg.computeVertexNormals();
-    const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), mw = new THREE.MeshStandardMaterial({ color: gull ? '#eef0f2' : '#7a8496', roughness: .8, side: THREE.DoubleSide });
-    const n = o.n, body = new THREE.InstancedMesh(bg, mt, n), wl = new THREE.InstancedMesh(wg, mw, n), wr = new THREE.InstancedMesh(wg, mw, n);
-    [body, wl, wr].forEach(m => { m.castShadow = false; m.frustumCulled = false; G.r3.scene.add(m); });
-    G.birdM = { body, wl, wr, list: [] };
+    const n = o.n; G.birdM = { F: SniperGfx.fauna(G.r3.scene, G.r3.env, o.kind === 'gull' ? 'gull' : 'pigeon', n), list: [] };
     for (let i = 0; i < n; i++) {
       const cc = o.centers[i % o.centers.length];
       /* gaivotas: umas a planar baixo por cima do cais, outras pousadas nos cabeços e nos contentores */
@@ -1158,7 +1159,7 @@ const SniperGame = (function () {
       else G.birdM.list.push({ fly: false, x: cc[0] + rand(-14, 14), y: cc[1], z: cc[2] + rand(-8, 8), yaw: Math.random() * TAU, peck: Math.random() * 6, c: cc, flap: 0 });
     }
   }
-  function scareBirds(G, x, z) { if (!G.birdM) return; G.birdM.list.forEach(b => { const bx = b.fly ? b.c[0] + Math.cos(b.a) * b.r : b.x, bz = b.fly ? b.c[2] + Math.sin(b.a) * b.r : b.z; if (Math.hypot(bx - x, bz - z) < 18) { if (!b.fly) { b.fly = true; b.take = 0; b.a = Math.random() * TAU; b.r = 0; b.h = b.y; b.sp = rand(.4, .7); } else b.sp *= 1.6; b.scared = 3; } }); if (G.birdM.list.length) sfx(G, 'flap', { x, z }); }
+  function scareBirds(G, x, z) { SniperGfx.petsScare(G, x, z); if (!G.birdM) return; G.birdM.list.forEach(b => { const bx = b.fly ? b.c[0] + Math.cos(b.a) * b.r : b.x, bz = b.fly ? b.c[2] + Math.sin(b.a) * b.r : b.z; if (Math.hypot(bx - x, bz - z) < 18) { if (!b.fly) { b.fly = true; b.take = 0; b.a = Math.random() * TAU; b.r = 0; b.h = b.y; b.sp = rand(.4, .7); } else b.sp *= 1.6; b.scared = 3; } }); if (G.birdM.list.length) sfx(G, 'flap', { x, z }); }
   function birdsUpdate(G, dt) {
     const B = G.birdM; if (!B) return;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), w = new THREE.Matrix4();
@@ -1175,11 +1176,10 @@ const SniperGame = (function () {
         if (Math.random() < dt * .4) { b.x += Math.sin(b.yaw) * .2; b.z += Math.cos(b.yaw) * .2; }
         flap = -.15;
       }
-      e.set(0, yaw, roll, 'YXZ'); q.setFromEuler(e); p.set(x, y, z); m.compose(p, q, s.set(1, 1, 1)); B.body.setMatrixAt(i, m);
-      w.makeRotationZ(flap); w.premultiply(m); B.wr.setMatrixAt(i, w);
-      w.makeRotationZ(Math.PI - flap); w.premultiply(m); B.wl.setMatrixAt(i, w);
+      e.set(0, yaw, roll, 'YXZ'); q.setFromEuler(e); p.set(x, y - (b.fly ? .15 : .07), z); m.compose(p, q, s.set(1, 1, 1));
+      b.op = lerp(b.op || 0, b.fly ? 1 : 0, Math.min(1, dt * 6)); B.F.set(i, m, b.peck || 0, 0, b.fly ? 0 : Math.max(0, Math.sin((b.peck || 0) * 2.3 + i)) * .9, b.op, flap);
     });
-    B.body.instanceMatrix.needsUpdate = B.wl.instanceMatrix.needsUpdate = B.wr.instanceMatrix.needsUpdate = true;
+    B.F.flush();
   }
   function burst(G, x, y, z, c, n) { for (let i = 0; i < n; i++) G.r3.spark.spawn({ x, y, z, vx: rand(-2, 2), vy: rand(0, 3), vz: rand(-2, 2), life: .6, s0: .25, s1: 0, c0: c, a: .9, grav: 3 }); }
   function dust(G, x, y, z, c) { for (let i = 0; i < 7; i++) G.r3.smoke.spawn({ x, y: y + .1, z, vx: rand(-1, 1), vy: rand(.4, 1.6), vz: rand(-1, 1), life: rand(.8, 1.6), s0: .3, s1: 1.4, c0: c, a: .55, drag: 1.5 }); }
@@ -1354,32 +1354,7 @@ const SniperGame = (function () {
   /* ════════════════════════════════════════════════════════════════
      espingarda na primeira pessoa
   ════════════════════════════════════════════════════════════════ */
-  function rifleSetup(G) {
-    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .02, 10);
-    sc.add(new THREE.HemisphereLight('#eef4ff', '#4a4038', 1.4)); const dl = new THREE.DirectionalLight('#fff6e6', 1.6); dl.position.set(1, 2, 1); sc.add(dl);
-    sc.environment = G.r3.env;
-    const g = new THREE.Group(), M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? .4 : r, metalness: m == null ? .5 : m, envMap: G.r3.env, envMapIntensity: .9 });
-    const dark = M('#23262b', .35, .7), olive = M('#4a5a3a', .6, .1), orange = M('#ff7a1a', .4, .1), wood = M('#6a4a2e', .55, 0), glove = M('#2a2a2e', .8, 0), lens = M('#1a3a5a', .02, .9);
-    const add = (geo, mat, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); g.add(m); return m; };
-    add(new THREE.BoxGeometry(.07, .09, .62), olive, 0, 0, 0);
-    add(new THREE.CylinderGeometry(.016, .016, .7, 12), dark, 0, .02, -.62, Math.PI / 2);
-    add(new THREE.CylinderGeometry(.026, .026, .1, 12), orange, 0, .02, -.95, Math.PI / 2);
-    add(new THREE.CylinderGeometry(.03, .03, .34, 16), dark, 0, .1, -.04, Math.PI / 2);
-    add(new THREE.CylinderGeometry(.04, .03, .07, 16), dark, 0, .1, -.24, Math.PI / 2); add(new THREE.CylinderGeometry(.036, .03, .06, 16), dark, 0, .1, .15, Math.PI / 2);
-    add(new THREE.CylinderGeometry(.032, .032, .01, 16), lens, 0, .1, -.278, Math.PI / 2);
-    add(new THREE.CylinderGeometry(.012, .012, .05, 8), dark, 0, .145, -.05); add(new THREE.CylinderGeometry(.012, .012, .05, 8), dark, .045, .1, -.05, 0, 0, Math.PI / 2);
-    add(new THREE.BoxGeometry(.06, .14, .3), wood, 0, -.05, .42, -.18); add(new THREE.BoxGeometry(.065, .16, .05), dark, 0, -.06, .58, -.18);
-    add(new THREE.BoxGeometry(.05, .12, .06), wood, 0, -.1, .14, .3);
-    add(new THREE.BoxGeometry(.05, .1, .09), dark, 0, -.08, -.08);
-    const bolt = add(new THREE.CylinderGeometry(.009, .009, .07, 8), dark, .05, .02, .08, 0, 0, Math.PI / 2); add(new THREE.SphereGeometry(.016, 8, 6), dark, .085, .02, .08);
-    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(.006, .006, .22, 6), dark, s * .03, -.11, -.5, .3, 0, s * .25);
-    /* luvas */
-    add(new THREE.SphereGeometry(.05, 10, 8), glove, .0, -.1, .17).scale.set(1, 1.2, 1.5);
-    add(new THREE.SphereGeometry(.05, 10, 8), glove, -.0, -.045, -.32).scale.set(1.3, .9, 1.7);
-    add(new THREE.CylinderGeometry(.045, .05, .3, 10), M('#3a4a32', .8, 0), -.08, -.12, -.15, 1.1, 0, .5);
-    g.scale.setScalar(.72); sc.add(g); g.position.set(.24, -.2, -.5);
-    G.fp = { scene: sc, cam, g, bolt };
-  }
+  function rifleSetup(G) { G.fp = SniperGfx.rifle(G.r3.env, G.r3.sky); }
 
   /* ════════════════════════════════════════════════════════════════
      ciclo
@@ -1417,7 +1392,7 @@ const SniperGame = (function () {
     carsUpdate(G, dt);
     moversUpdate(G, dt);
     boatUpdate(G, dt);
-    birdsUpdate(G, dt);
+    birdsUpdate(G, dt); SniperGfx.petsUpdate(G, dt);
     hatsUpdate(G, dt);
     animsUpdate(G, dt);
     G.targets.forEach(T => {
@@ -1549,7 +1524,7 @@ const SniperGame = (function () {
     const p = prog(); p.u = Math.max(p.u, Math.min(LEVELS.length - 1, G.li + 1)); p.s[G.L.id] = Math.max(p.s[G.L.id] || 0, stars); p.b[G.L.id] = Math.max(p.b[G.L.id] || 0, score); saveProg(p);
     api.over({ won: true, score, stars, icon: '🦉', title: 'Missão cumprida!', sub: `${G.L.name}${stealth ? ' · sem alarme' : ''}`,
       stats: [['Adormecidos', s.sleeps], ['Pontaria', acc + '%'], ['Tiro mais longo', Math.round(s.longest) + ' m'], ['Chapéus ao ar', s.hats], ['Brindes', G.got + '/' + (G.collect ? G.collect.list.length : 0)], ['Civis', s.civ]],
-      html: G.li < LEVELS.length - 1 ? `<p style="margin:.4rem 0 0;font-size:.85rem;opacity:.85">Próxima missão desbloqueada: <b>${LEVELS[G.li + 1].name}</b></p>` : '<p style="margin:.4rem 0 0;font-size:.85rem;opacity:.85">O Grão-Mestre e a Liga dos Bigodes estão todos a dormir. Fim da campanha! 🦉💤</p>' });
+      html: G.li < LEVELS.length - 1 ? `<p style="margin:.4rem 0 0;font-size:.85rem;opacity:.85">Próxima missão desbloqueada: <b>${LEVELS[G.li + 1].name}</b></p>` : '<p style="margin:.4rem 0 0;font-size:.85rem;opacity:.85">Os cinco chefes e a Liga dos Bigodes estão todos a dormir. Fim da campanha! 🦉💤</p>' });
   }
   function hint(G, text, d, big) { G.hints = G.hints.filter(h => h.text !== text); G.hints.push({ text, t: 0, d: d || 3, big }); if (G.hints.length > 3) G.hints.shift(); }
 
@@ -1593,6 +1568,9 @@ const SniperGame = (function () {
       const Q = pose(G, P, PPx);
       P.q = Q; G.crowd.pose(P, Q);
     }
+    /* quem se desenha e com que pormenor (a sombra de quem está mesmo fora do ecrã ainda pode entrar) */
+    const pxm = r3.renderer.domElement.height / (2 * Math.tan(cam.fov * Math.PI / 360)), wide = r3.wide || (r3.wide = new THREE.Sphere(new THREE.Vector3(), 9));
+    for (const P of G.people) { wide.center.set(P.x, P.y + .9, P.z); const pp = pipP && Math.hypot(P.x - pipP.x, P.z - pipP.z) < 30; P.lod = pp ? 0 : !fr.intersectsSphere(wide) ? -1 : pxm / Math.hypot(P.x - cam.position.x, P.y - cam.position.y, P.z - cam.position.z) * 1.75 > (r3.coarse ? 190 : 110) ? 0 : 1; }
     G.crowd.flush();
     emotesDraw(G);
     /* céu, água, sombras à volta do ponto de mira */
@@ -1601,13 +1579,14 @@ const SniperGame = (function () {
     /* sombras: a caixa de sombra segue o ponto de mira em degraus (tamanho) e encaixa na grelha de texels NO ESPAÇO DA LUZ
        — antes encaixava em x/z do mundo e as bordas das sombras "nadavam" ao mexer a mira */
     const ap = G.dbgCam ? { x: G.dbgCam.l[0], y: G.dbgCam.l[1], z: G.dbgCam.l[2] } : dcam ? (dcam.dart.hitAt || dcam.dart.p) : aimGround(G), ext = clamp((G.range || 120) * Math.tan(cam.fov * Math.PI / 360) * 1.6, 30, 260);
-    const ext2 = ext < 60 ? 40 : ext < 120 ? 90 : ext < 190 ? 160 : 260, texel = ext2 * 2 / r3.sun.shadow.mapSize.x;
+    const ext2 = ext < 34 ? 22 : ext < 60 ? 45 : ext < 120 ? 90 : 150, texel = ext2 * 2 / r3.sun.shadow.mapSize.x;
     if (!r3.lb) { const f = r3.sunDir.clone().negate(), up = Math.abs(f.y) > .99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), rx = new THREE.Vector3().crossVectors(up, f).normalize(); r3.lb = { rx, ry: new THREE.Vector3().crossVectors(f, rx).normalize(), f }; }
     const lb = r3.lb, apv = _v3.set(ap.x, ap.y || 0, ap.z), u = Math.round(apv.dot(lb.rx) / texel) * texel, v = Math.round(apv.dot(lb.ry) / texel) * texel, w0 = apv.dot(lb.f);
     const ctr = _v4.copy(lb.rx).multiplyScalar(u).addScaledVector(lb.ry, v).addScaledVector(lb.f, w0);
     r3.sun.position.copy(ctr).addScaledVector(r3.sunDir, 600); r3.sun.target.position.copy(ctr);
-    if (r3.ext2 !== ext2) { r3.ext2 = ext2; const scm = r3.sun.shadow.camera; scm.left = -ext2; scm.right = ext2; scm.top = ext2; scm.bottom = -ext2; scm.near = 10; scm.far = 1600; scm.updateProjectionMatrix(); r3.sun.shadow.normalBias = .02 + texel * .6; r3.sun.shadow.bias = -.0002; }
-    if (G.fxFrame % 30 === 0) r3.clouds.sort(cam);
+    if (r3.ext2 !== ext2) { r3.ext2 = ext2; const scm = r3.sun.shadow.camera; scm.left = -ext2; scm.right = ext2; scm.top = ext2; scm.bottom = -ext2; scm.near = 10; scm.far = 1600; scm.updateProjectionMatrix(); r3.sun.shadow.normalBias = .012 + texel * .75; r3.sun.shadow.bias = -.00012; }
+    /* a caixa fixa só precisa de acompanhar carros e gente ao longe: refaz-se a cada 4 imagens */
+    r3.farN = (r3.farN || 0) + 1; if (r3.farN < 4 || r3.farN % 4 === 0) r3.far.shadow.needsUpdate = true;
     const ppu = r3.renderer.domElement.height / (2 * Math.tan(cam.fov * Math.PI / 360));
     r3.smoke.mat.uniforms.uScale.value = ppu; r3.spark.mat.uniforms.uScale.value = ppu;
     /* rasto do dardo */
@@ -1851,7 +1830,7 @@ const SniperGame = (function () {
       if (P) { const p = proj(P.j.chest.x, P.j.chest.y, P.j.chest.z); if (p && Math.hypot(p.x - cx, p.y - cy) < 40) tgt = P; }
       if (tgt) { G.markT = (G.markP === tgt ? G.markT : 0) + G.dtv / Math.max(.05, G.timeScale); G.markP = tgt; const k = Math.min(1, G.markT / .45); ctx.strokeStyle = tgt.role === 'civ' ? '#c8d0dc' : '#ffcf2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 26, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); if (k >= 1 && !tgt.marked) { tgt.marked = true; sfx(G, 'mark'); } ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(tgt.marked ? `${tgt.name}${tgt.role === 'civ' ? ' (civil)' : ''}` : 'a identificar…', cx, cy + 48); }
       else { G.markT = 0; G.markP = null; }
-      const C = G.collect; if (C && !tgt) { const nm = { duck: '🦆 Pato de borracha', balloon: '🎈 Balão', gnome: '🧙 Gnomo', lantern: '🏮 Lanterna', ball: '🏐 Bola de praia', snowman: '⛄ Boneco de neve' }[C.kind] || 'Brinde';
+      const C = G.collect; if (C && !tgt) { const nm = { duck: '🦆 Pato de borracha', balloon: '🎈 Balão', gnome: '🧙 Gnomo', lantern: '🏮 Lanterna', ball: '🏐 Bola de praia', snowman: '⛄ Boneco de neve', pumpkin: '🎃 Abóbora', bear: '🧸 Ursinho', shield: '🛡️ Escudo' }[C.kind] || 'Brinde';
         for (const T of G.targets) { if (T.done || !T.m) continue; const p = proj(T.m.position.x, T.m.position.y, T.m.position.z); if (p && Math.hypot(p.x - cx, p.y - cy) < 46) { ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#a8f0ff'; ctx.fillText(nm + ' — acerta-lhe com um dardo!', cx, cy + 48); ctx.strokeStyle = '#a8f0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, TAU); ctx.stroke(); break; } } }
     }
     /* leituras */
@@ -1981,7 +1960,7 @@ const SniperGame = (function () {
      registo no kit
   ════════════════════════════════════════════════════════════════ */
   /* capítulos da campanha (as missões ficam agrupadas no menu) */
-  const CHAPTERS = ['A Liga dos Bigodes', 'Regresso ao Cais', 'Arraial e Mercado', 'A Cidade', 'Montanha e Carris', 'Praia da Bigodeira', 'Terra da Neve'];
+  const CHAPTERS = ['A Liga dos Bigodes', 'Regresso ao Cais', 'Arraial e Mercado', 'A Cidade', 'Montanha e Carris', 'Praia da Bigodeira', 'Terra da Neve', 'Quinta do Bigode', 'Bigodelândia', 'O Castelo', 'O Grande Plano'];
   const picker = {
     html() {
       const p = prog(), done = LEVELS.filter(L => p.s[L.id]).length, stars = LEVELS.reduce((a, L) => a + (p.s[L.id] || 0), 0);
@@ -2028,7 +2007,7 @@ const SniperGame = (function () {
       { id: 'sniper.first', name: 'Boa Noite', icon: '🦉', desc: 'Completa a primeira missão da Operação Soneca.', test: c => c.result.won },
       { id: 'sniper.ghost', name: 'Fantasma', icon: '👻', desc: 'Completa uma missão da Operação Soneca sem alarme e sem civis a dormir (3 estrelas).', test: c => c.result.won && (c.result.score || 0) > 2000 },
       { id: 'sniper.ten', name: 'Agente Coruja', icon: '🎯', desc: 'Completa 10 missões da Operação Soneca.', test: c => c.result.won && LEVELS.filter(L => prog().s[L.id]).length >= 10 },
-      { id: 'sniper.all', name: 'Grão-Coruja', icon: '🏆', desc: 'Completa as 30 missões da Operação Soneca.', test: c => c.result.won && LEVELS.every(L => prog().s[L.id]) },
+      { id: 'sniper.all', name: 'Grão-Coruja', icon: '🏆', desc: 'Completa as 50 missões da Operação Soneca.', test: c => c.result.won && LEVELS.every(L => prog().s[L.id]) },
     ],
   };
   const KIT = ArcadeKit.create(spec);

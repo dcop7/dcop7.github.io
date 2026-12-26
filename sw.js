@@ -1,4 +1,4 @@
-const CACHE = 'dcop7-v375';
+const CACHE = 'dcop7-v376';
 const STATIC = [
   '/',
   '/index.html',
@@ -204,6 +204,11 @@ const STATIC = [
   '/js/games/game-sky-ace.js',
   '/js/games/game-wrath.js',
   '/js/games/sniper-people.js',
+  '/js/games/sniper-gfx.js',
+  '/js/games/sniper-car.js',
+  '/js/games/sniper-worlds.js',
+  '/js/games/sniper-missions2.js',
+  '/assets/models/soneca/people.bin',
   '/js/games/sniper-kit.js',
   '/js/games/sniper-missions.js',
   '/js/games/game-sniper.js',

@@ -333,7 +333,7 @@ const SniperMissions = (function () {
       wind: [1.5, 3], windDir: 2.2, darts: 20, fog: [500, 3600], timer: 260, timeoutMsg: 'A carrinha perdeu-se no trânsito da cidade.',
       cast(P, B, G) {
         const R = B.R; P = P.filter(p => p.tag !== 'courier' && p.tag !== 'buyer');
-        G.carsDef = [{ path: [[-370, -183], [370, -183]], loop: 'ping', n: 4, speed: 11 }, { path: [[138, -520], [138, -20]], loop: 'ping', n: 3, speed: 9 }, { path: [[-370, -36], [370, -36]], loop: 'ping', n: 2, speed: 8, lane: 3.6 },
+        G.carsDef = [{ path: [[-370, -190], [370, -190]], loop: 'ping', n: 4, speed: 11, lane: 1.7 }, { path: [[130, -520], [130, -20]], loop: 'ping', n: 3, speed: 9, lane: 1.8 }, { path: [[-370, -40], [370, -40]], loop: 'ping', n: 2, speed: 8, lane: 1.7 },
           { path: [[-330, -40], [330, -40], [330, -110], [-330, -110], [-330, -40]], loop: 'loop', n: 1, speed: 10, tag: 'escape', type: 'van', color: '#16181c',
             driver: { role: 'boss', tag: 'courier', name: 'Bigodes Júnior', vip: true, aware: true, range: 30, marked: true, look: outfit(R, 'guard', { shirt: '#c83a3a', over: 'lapel', overC: '#ffffff', hat: null, face: 'mustache', glasses: 'sun' }) } }];
         return P;
@@ -562,14 +562,14 @@ const SniperMissions = (function () {
     const onPier = (x, z) => (Math.abs(x - PIER_X) < 2.6 && z < -73 && z > -318) || (Math.abs(x - PIER_X) < 7.2 && z <= -318 && z > -330.5);
     const TOWERS = [[-150, -150], [30, -158], [250, -160]];
     const PRAIA = {
-      id: 'praia', bseed: 211, pseed: 311, chapter: 5, name: 'Praia da Bigodeira', icon: '🏖️', tod: 'noon', grad: ['#5ad0f0', '#e8b878'],
+      id: 'praia', world: 'praia', bseed: 211, pseed: 311, chapter: 5, name: 'Praia da Bigodeira', icon: '🏖️', tod: 'noon', grad: ['#5ad0f0', '#e8b878'],
       water: '#2a86a8', shallow: '#5ad0c8',
       wind: [2, 4], windDir: 1.2, darts: 16,
       nest: { x: 0, y: 36, z: 13.3, yaw: 0, yawR: 1.2, pMin: -.6, pMax: .2, look: [0, 1, -150] },
       fog: [600, 4200],
       terrain: { seed: 71, hills: 7, base: 0, size: 4200, n: 260, sandH: 4.45, pal: { grass: '#7a9a4a', grass2: '#94a85a', sand: '#ecdcae', dirt: '#b89a6a' },
         fn: (x, z, h) => {
-          const sz = shoreZ(x), cliff = Math.max(0, Math.abs(x) - 380) * .35;
+          const sz = shoreZ(x), c0 = Math.max(0, Math.abs(x) - 380), cliff = Math.min(c0, 60) * .62 * (1 + .35 * Math.sin(z / 37 + x / 61)) + Math.max(0, c0 - 60) * .16 + Math.min(1, c0 / 60) * (8 * Math.sin(z / 71 + 1) + 5 * Math.sin(x / 43 + z / 29));
           if (z > -28) return 4.2 + Math.max(0, z + 28) * .13 + h * .5 + cliff;
           if (z > -74) return 4.2 + cliff * .5;
           if (z > sz) return lerp(3.7, -.35, (-74 - z) / (-74 - sz)) + h * .03 + cliff;
@@ -761,7 +761,7 @@ const SniperMissions = (function () {
     const LB = [-40, -393], LT = [-84, -205];   /* teleférico: estação de baixo e de cima */
     const SLOPE = .4, hz = z => 60 + Math.min(420, z + 330) * SLOPE, LT_H = hz(LT[1]), NZ = -120;
     const NEVE = {
-      id: 'neve', bseed: 223, pseed: 323, chapter: 6, name: 'Aldeia na Neve', icon: '🏔️', tod: 'morning', grad: ['#cfe6f8', '#5a7a9a'],
+      id: 'neve', world: 'neve', bseed: 223, pseed: 323, chapter: 6, name: 'Aldeia na Neve', icon: '🏔️', tod: 'morning', grad: ['#cfe6f8', '#5a7a9a'],
       water: '#2a5a70', shallow: '#4a8a98',
       wind: [1.5, 3], windDir: -1.9, darts: 16,
       nest: { x: 0, y: hz(NZ) + 4.6, z: NZ - 3.2, yaw: 0, yawR: 1.15, pMin: -.6, pMax: .2, look: [0, 62, -420] },
@@ -780,7 +780,7 @@ const SniperMissions = (function () {
         /* abrigo de pedra do ninho */
         { const F = B.frame(0, NZ, 0, hz(NZ) - .3); B.box(F, 'stone', 7, 3.3, 7, 0, 0, 0, '#8a8478', { uv: 2, col: 'wall' }); B.box(F, 'wood', 7.6, .2, 7.6, 0, 3.3, 0, '#ffffff', { uv: 1 }); for (const [a, b] of [[-3.6, -3.6], [3.6, -3.6]]) B.box(F, 'wood', .14, 1, .14, a, 3.5, b, '#6a4a32'); B.box(F, 'wood', 7.3, .1, .1, 0, 4.4, -3.6, '#6a4a32'); B.box(F, 'wood', 1.4, 2, .1, 2, 0, 3.52, '#5a3a24'); }
         /* praça da aldeia, chalés, hotel, igreja */
-        B.ground('cobble', 0, -420, 46, 34, 0, y, '#e6e0da', 3); B.ground('cobble', 0, -380, 9, 46, 0, y, '#e6e0da', 3); B.ground('asphalt', 60, -450, 260, 9, .18, y, '#d8dce2', 6);
+        B.ground('cobble', 0, -420, 46, 34, 0, y, '#e6e0da', 3); B.ground('cobble', 0, -380, 9, 46, 0, y, '#e6e0da', 3);
         { const F = B.frame(0, -420, 0, y); B.geo(F, 'stone', new THREE.CylinderGeometry(2.6, 2.9, .7, 12), 0, .35, 0, '#c8c4bc'); B.geo(F, 'glassS', new THREE.CylinderGeometry(2.3, 2.3, .1, 16), 0, .68, 0, '#d8ecf6'); B.geo(F, 'stone', new THREE.CylinderGeometry(.4, .5, 2.4, 10), 0, 1.8, 0, '#c8c4bc'); B.geo(F, 'plain', new THREE.SphereGeometry(.55, 10, 8), 0, 3.3, 0, '#f4f7fb'); B.collider(F, 6, .7, 6, 0, 0, 0, 'low'); }
         const WOOD = ['#c89a6a', '#b07a4a', '#e8d8c0', '#d8b890', '#a86a3a', '#f0e6d6'], SNOWR = '#eef2f7';
         const chalet = (x, z, yaw, o) => B.house(Object.assign({ x, z, yaw, w: 10, d: 9, floors: 2, y, wall: WOOD[Math.floor(R() * WOOD.length)], roofC: SNOWR, smoke: R() < .6, balc: true }, o || {}));
@@ -819,7 +819,7 @@ const SniperMissions = (function () {
         for (let i = 0; i < 8; i++) P.push({ role: 'civ', tag: 'civ', name: 'Hóspede', look: outfit(R, 'winter'), beh: { type: 'sit', x: 48 + (i % 4) * 7 + (i < 4 ? -.78 : .78), z: -459, yaw: i < 4 ? Math.PI / 2 : -Math.PI / 2, act: ['cup', 'talk', 'cup', 'listen'][i % 4] } });
         for (let i = 0; i < 9; i++) P.push({ role: 'civ', tag: 'civ', name: 'Patinador', look: outfit(R, R() < .3 ? 'kid' : 'winter'), s: R() < .3 ? .66 : undefined, beh: { type: 'wander', area: [-180, -485, -120, -455], acts: ['look', 'talk', 'wave'], speed: 1.7 } });
         [[12.6, -427], [-12.6, -411]].forEach(([x, z]) => P.push({ role: 'civ', tag: 'civ', name: 'Criança', s: .62, look: outfit(R, 'kid', { long: true, hat: 'beanie', hatC: '#e83a3a' }), beh: { type: 'kneel', x, z, yaw: Math.PI / 2, act: 'dig' } }));
-        for (let i = 0; i < 4; i++) P.push({ role: 'civ', tag: 'civ', name: 'Varredor de neve', look: outfit(R, 'worker', { long: true, prop: 'broom' }), beh: { type: 'seq', steps: [{ go: [-30 + i * 20, -437] }, { do: 'sweep', d: 12 }, { go: [-30 + i * 20 + 6, -403] }, { do: 'sweep', d: 12 }] } });
+        for (let i = 0; i < 4; i++) P.push({ role: 'civ', tag: 'civ', name: 'Varredor de neve', look: outfit(R, 'worker', { long: true, prop: 'broom' }), beh: { type: 'seq', steps: [{ go: [-24 + i * 16, -437.5] }, { do: 'sweep', d: 12 }, { go: [-21 + i * 14, -404] }, { do: 'sweep', d: 12 }] } });
         for (let i = 0; i < 6; i++) { const d = R() < .5; P.push({ role: 'civ', tag: 'civ', name: 'Caminhante', look: outfit(R, 'winter'), beh: { type: 'path', path: d ? [[-60, -451.5], [180, -449]] : [[180, -448.5], [-60, -451]], loop: 'ping', speed: rand(1, 1.4) } }); }
         G.carsDef = [{ path: [[-70, -452], [190, -448]], loop: 'ping', n: 2, speed: 7, type: 'suv' }];
         G.birds = { n: 8, kind: 'pigeon', centers: [[0, y, -420]] };
@@ -916,8 +916,8 @@ const SniperMissions = (function () {
 
     /* ── 30. Tempestade de Neve: o Grão-Mestre da Liga ── */
     LV.push(W2(NEVE, {
-      id: 'neve-final', name: 'Tempestade de Neve', icon: '❄️', tod: 'overcast', grad: ['#b8c4d0', '#2a3442'], tags: 'missão final', snow: 1.3,
-      brief: 'Missão final! O Grão-Mestre Bigodes, chefe de toda a Liga, está escondido no Hotel do Yeti, com oito guardas lá fora. Adormece os guardas no meio da tempestade e ele há de sair para o jipe — fura-lhe os pneus e adormece-o.',
+      id: 'neve-final', name: 'Tempestade de Neve', icon: '❄️', tod: 'overcast', grad: ['#b8c4d0', '#2a3442'], tags: 'tempestade', snow: 1.3,
+      brief: 'A última noite na neve! O Grão-Mestre Bigodes, um dos fundadores da Liga, está escondido no Hotel do Yeti, com oito guardas lá fora. Adormece os guardas no meio da tempestade e ele há de sair para o jipe — fura-lhe os pneus e adormece-o.',
       wind: [5, 8], windDir: -1.9, darts: 24, fog: [130, 1000],
       cast(P, B, G) {
         const R = B.R; liftCast(P, R);
