@@ -16,11 +16,12 @@ const MAIN = [
   '3dobjs/base.obj', 'rigs/default.mhskel', 'rigs/default_weights.mhw',
   'eyes/high-poly/high-poly.mhclo', 'eyes/high-poly/high-poly.obj',
   'eyes/materials/brown.mhmat', 'eyes/materials/brown_eye.png',
-  'targets/macrodetails/universal-female-young-averagemuscle-averageweight.target',
-  'targets/macrodetails/caucasian-female-young.target',
+  ...['universal-female-young-averagemuscle-averageweight', 'caucasian-female-young', 'proportions/female-young-averagemuscle-averageweight-idealproportions',
+    'universal-male-young-averagemuscle-averageweight', 'african-male-young', 'universal-male-old-averagemuscle-averageweight', 'caucasian-male-old'].map(t => `targets/macrodetails/${t}.target`),
 ];
-const SYS = ['skins/young_caucasian_female/', 'hair/ponytail01/', 'eyebrows/eyebrow001/',
-  'eyelashes/eyelashes01/', 'clothes/female_casualsuit01/', 'clothes/shoes06/'];
+const SYS = ['skins/young_caucasian_female/', 'skins/young_african_male/', 'skins/old_caucasian_male/', 'hair/long01/', 'hair/afro01/', 'hair/short02/',
+  'eyebrows/eyebrow010/', 'eyebrows/eyebrow012/', 'eyelashes/eyelashes01/', 'eyelashes/eyelashes02/',
+  'clothes/female_casualsuit01/', 'clothes/male_casualsuit01/', 'clothes/male_elegantsuit01/', 'clothes/shoes01/', 'clothes/shoes04/', 'clothes/shoes06/'];
 
 async function get(url, dest) {
   if (fs.existsSync(dest)) return;
@@ -31,6 +32,9 @@ async function get(url, dest) {
   console.log('ok', path.relative(SRC, dest));
 }
 
+/* expressões (as mesmas do repositório, guardadas numa pasta só) */
+for (const e of ['mouth-corner-puller', 'eye-left-slit', 'eye-right-slit', 'eyebrows-left-up', 'eyebrows-right-up'])
+  await get(RAW + `targets/expression/units/caucasian/${e}.target`, path.join(SRC, 'main', 'targets/expression', e + '.target'));
 for (const f of MAIN) await get(RAW + f, path.join(SRC, 'main', f));
 const zipPath = path.join(SRC, 'sys.zip');
 await get(ZIP, zipPath);

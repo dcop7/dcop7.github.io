@@ -152,7 +152,7 @@ export async function mount(host) {
     const sub = await loadSubject();
     subject = sub.group; if (sub.ref) ref = sub.ref;
     /* no estúdio o ambiente é a sala (desligado); aqui o céu ilumina a pessoa */
-    subject.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = 1; } });
+    subject.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = 0.62; } });      /* numa rua estreita vê-se ~1/3 do céu, como no fotómetro */
     subject.position.set(SUBJECT.x, 0.15, SUBJECT.z);
     city.scene.add(subject);
   } catch (e) {
@@ -173,7 +173,7 @@ export async function mount(host) {
     const C = F.clone().add(new THREE.Vector3(Math.sin(s.az * DEG), 0, Math.cos(s.az * DEG)).multiplyScalar(s.dist));
     C.x = clamp(C.x, -7.2, 7.2); C.y = s.height;
     cam.position.copy(C);
-    const aim = F.clone(); aim.y -= s.orient === 'portrait' ? 0.1 : 0.25;
+    const aim = F.clone(); aim.y -= s.aimDrop ?? (s.orient === 'portrait' ? 0.1 : 0.25);
     cam.lookAt(aim);
     cam.fov = 2 * Math.atan(sensorH() / 2 / s.focal) / DEG;
     cam.aspect = s.orient === 'portrait' ? 2 / 3 : 3 / 2;
@@ -609,7 +609,7 @@ export async function mount(host) {
   const io = new IntersectionObserver(es => { paused = !es[0].isIntersecting || document.hidden; if (!paused) needPresent = true; });
   io.observe(root);
   frame();
-  window.__ext = { s, city, optics, renderer, cam, restart: () => { dirty = true; }, get k() { return k; }, get N() { return N; }, applyScene, setTod };
+  window.__ext = { get rect() { return photoRect; }, relayout: () => layout(), s, city, optics, renderer, cam, restart: () => { dirty = true; }, get k() { return k; }, get N() { return N; }, applyScene, setTod };
 
   return {
     pause() { paused = true; },

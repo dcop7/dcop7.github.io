@@ -1,4 +1,4 @@
-const CACHE = 'dcop7-v374';
+const CACHE = 'dcop7-v375';
 const STATIC = [
   '/',
   '/index.html',
@@ -47,6 +47,7 @@ const STATIC = [
   '/js/vendor/anime.min.js',
   '/js/core/motion.js',
   /* Explorer */
+  '/js/explorer/earth-surface.js',
   '/js/explorer/explorer.js',
   '/js/explorer/pt-concelhos-info.js',
   '/js/explorer/explorer-portugal.js',

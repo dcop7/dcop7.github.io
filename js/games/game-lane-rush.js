@@ -54,7 +54,7 @@ const LaneRushGame = (function () {
     const start = Math.floor((N - 1) / 2);
     return api.G3 = {
       cfg, N, C: (N - 1) / 2, lane: start, px: start, tilt: 0, lastFree: start,
-      v: cfg.v0, dist: 0, time: 0,
+      v: cfg.v0, base: cfg.v0, dist: 0, time: 0, nit: .35, nitT: 0, nitV: 0, bonus: 0, chain: 0, chainT: 0, nearPts: 0,
       objs: [], rinfo: [], nextRow: 30, rows: 0,
       score: 0, coins: 0, nears: 0, smashed: 0, shield: false, shieldFx: 0, star: 0, mag: 0,
       over: false, boom: null, bio: 0, bioShown: 0, signAt: 1,
@@ -144,7 +144,7 @@ const LaneRushGame = (function () {
       else if (!c.lc && !c.noLC && lead && lead.t === 'car' && lead.spd < c.spd - 2 && gap < 14 && Math.random() < dt * 1.5) tryLC(G, c);
       else if (!c.lc && !c.noLC && c.z > 24 && c.z < ZMAX - 4 && Math.random() < dt * .05) tryLC(G, c);
       /* velocidade */
-      const cruise = G.v * c.cf;
+      const cruise = G.base * c.cf;
       let want = cruise;
       if (lead) want = Math.min(cruise, Math.max(0, leadSpd + (gap - 1.4) * 1.8));
       c.brake = want < c.spd - .6;
@@ -175,6 +175,14 @@ const LaneRushGame = (function () {
     api.sfx.noise(.06, .03, 0, 2200, 'highpass'); api.sfx.tone(d < 0 ? 520 : 600, .05, 'triangle', .035, 0, d < 0 ? 420 : 760);
   }
 
+  function nitro(G, api) {
+    if (G.over || G.nitT > 0) return;
+    if (G.nit < 1) { api.sfx.tone(140, .06, 'square', .03); return; }
+    G.nit = 0; G.nitT = 3.5; api.sfx.noise(.7, .14, 0, 700, 'bandpass'); api.sfx.tone(120, .7, 'sawtooth', .06, 0, 380); api.shake(6, .3); api.vibe(40);
+    api.float(...P2(api, G, G.px, 0, 90), 'Nitro! Distância a dobrar', '#67e8f9', 18);
+  }
+  const NB = (W, H) => ({ x: W - 40, y: H - 42, r: 27 });
+
   function crash(G, api, o) {
     if (G.star > 0) { smash(G, api, o); return; }
     if (G.shield) {
@@ -204,7 +212,7 @@ const LaneRushGame = (function () {
     if (G.over) { if (G.boom) G.boom.t += dt; return; }
     const n = Math.ceil(dt / (1 / 120)), h = dt / n;
     for (let s = 0; s < n && !G.over; s++) step(G, h, api);
-    G.score = Math.floor(G.dist / 2) + G.coins * 5 + G.nears * 3 + G.smashed * 10;
+    G.score = Math.floor((G.dist + G.bonus) / 2) + G.coins * 5 + G.nearPts + G.smashed * 10;
     /* etapa da viagem */
     const bi = bioAt(G.dist);
     if (bi !== G.bioShown) { G.bioShown = bi; G.bio = bi; api.banner(BIOMES[bi].name, BIOMES[bi].sub); api.sfx.arp([523, 659, 784, 1047], .07, .14, 'triangle', .06); }
@@ -212,9 +220,12 @@ const LaneRushGame = (function () {
   function step(G, dt, api) {
     const c = G.cfg;
     G.time += dt;
-    G.v = Math.min(c.vMax, G.v + c.acc * dt);
+    G.base = Math.min(c.vMax, G.base + c.acc * dt);
+    G.nitT = Math.max(0, G.nitT - dt); G.nitV = U.lerp(G.nitV, G.nitT > 0 ? 1 : 0, Math.min(1, dt * (G.nitT > 0 ? 7 : 2.5)));
+    G.v = G.base * (1 + .42 * G.nitV);
+    G.chainT = Math.max(0, G.chainT - dt); if (!G.chainT) G.chain = 0;
     const dz = G.v * dt;
-    G.dist += dz * .8;
+    G.dist += dz * .8; if (G.nitT > 0) G.bonus += dz * .8;
     G.px = U.lerp(G.px, G.lane, Math.min(1, dt * 14));
     G.tilt = U.lerp(G.tilt, (G.lane - G.px) * 1.4, Math.min(1, dt * 12));
     G.shieldFx = Math.max(0, G.shieldFx - dt * 2);
@@ -240,7 +251,7 @@ const LaneRushGame = (function () {
         if (o.t === 'coin' && G.mag > 0 && dl < 1.7 && o.z < 12 && o.z > -1) { o.lane += (G.px - o.lane) * Math.min(1, dt * 9); o.z -= o.z * Math.min(1, dt * 5); }
         if (Math.abs(o.z) < 1.4 && dl < .62) {
           G.objs.splice(i, 1);
-          if (o.t === 'coin') { G.coins++; api.sfx.tone(988, .06, 'sine', .07); api.sfx.tone(1319, .08, 'sine', .05, .05); api.float(...P2(api, G, o.lane, 0, 60), '+5', '#fde047', 16); }
+          if (o.t === 'coin') { G.coins++; G.nit = Math.min(1, G.nit + .025); api.sfx.tone(988, .06, 'sine', .07); api.sfx.tone(1319, .08, 'sine', .05, .05); api.float(...P2(api, G, o.lane, 0, 60), '+5', '#fde047', 16); }
           else if (o.t === 'shield') { G.shield = true; api.sfx.arp([660, 880, 1100], .05, .1, 'sine', .07); api.banner('Escudo', 'Aguenta uma batida'); }
           else if (o.t === 'star') { G.star = 6; api.sfx.arp([523, 659, 784, 1047, 1319], .05, .12, 'triangle', .07); api.banner('Invencível!', '6 segundos — passa por tudo'); }
           else { G.mag = 8; api.sfx.arp([440, 660, 880], .05, .1, 'square', .05); api.banner('Íman', 'As moedas vêm ter contigo'); }
@@ -252,7 +263,12 @@ const LaneRushGame = (function () {
       if (dl < .62 && o.z + o.len / 2 > pz0 && o.z - o.len / 2 < pz1) { crash(G, api, o); if (G.over) return; continue; }
       if (!o.passed && o.z + o.len / 2 < pz0) {
         o.passed = true;
-        if (dl < 1.25 && dl >= .62 && G.star <= 0) { G.nears++; api.float(...P2(api, G, G.px, 0, 80), 'Por um triz +3', '#a5f3fc', 15); }
+        if (dl < 1.25 && dl >= .62 && G.star <= 0) {
+          /* seguidos valem mais e enchem o nitro */
+          G.nears++; G.chain = Math.min(9, G.chain + 1); G.chainT = 4; const p = 3 * G.chain; G.nearPts += p;
+          const full = G.nit >= 1; G.nit = Math.min(1, G.nit + .17); if (!full && G.nit >= 1) api.sfx.arp([660, 990], .06, .1, 'square', .05);
+          api.float(...P2(api, G, G.px, 0, 80), 'Por um triz +' + p + (G.chain > 1 ? ' ×' + G.chain : ''), '#a5f3fc', 15 + G.chain); api.sfx.noise(.16, .06, 0, 1500 + G.chain * 200, 'bandpass'); api.vibe(10);
+        }
       }
       if (o.z < -14 || (o.t === 'car' && o.z > ZMAX + 30)) G.objs.splice(i, 1);
     }
@@ -846,7 +862,7 @@ const LaneRushGame = (function () {
     R.cam.lookAt(R.cx * .85, 1, -16);
     R.lean = U.lerp(R.lean, (G.lane - G.px) * .5, .25);
     R.cam.rotateZ(R.lean * .05);
-    R.cam.fov = 56 + kv * 10 + port * 8 + wide * 2; R.cam.updateProjectionMatrix();
+    R.cam.fov = 56 + Math.min(1.1, kv) * 10 + G.nitV * 7 + port * 8 + wide * 2; R.cam.updateProjectionMatrix();
     const dir = b1.dir.map((d, i) => U.lerp(b0.dir[i], d, k));
     Arcade3D.sunAt(R.sun, R.cx, 0, -20, 34, dir);
     R.sunSpr.position.set(R.cam.position.x + dir[0] * 380, Math.max(40, dir[1] * 300), R.cam.position.z - 300 * Math.sign(-dir[2] || 1));
@@ -899,6 +915,9 @@ const LaneRushGame = (function () {
       m.position.set(x, 0, z);
       if (o.fly) { const f = o.fly; m.position.y = Math.max(0, f.vy * f.t - 9 * f.t * f.t); m.rotation.set(f.vr * f.t * .5, f.vr * f.t, f.vr * f.t * .7); }
     }
+    if (G.nitV > .04 && !G.boom) for (const sd of [-.45, .45]) for (let i = 0; i < 5; i++) {
+      const q = P.get('nf', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: Arcade3D.glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+      q.material.color.set(i ? '#22d3ee' : '#ffffff'); q.material.opacity = .9 - i * .15; const s2 = (.8 - i * .1) * (.7 + Math.random() * .6) * G.nitV; q.scale.set(s2, s2, 1); q.position.set(px + sd, .42, 2.05 + i * .32 * G.nitV); }
     P.end();
     /* jogador */
     const pl = R.player, pu = pl.userData;
@@ -922,6 +941,14 @@ const LaneRushGame = (function () {
 
   /* HUD 2D: power-ups com tempo, linhas de velocidade, dica de toque */
   function hud2D(G, ctx, W, H, api, kv) {
+    if (!G.over) {
+      const b = NB(W, H), full = G.nit >= 1 && !G.nitT, k = G.nitT > 0 ? G.nitT / 3.5 : G.nit, pu = full ? 1 + Math.sin(api.t * 7) * .06 : 1;
+      ctx.fillStyle = full ? '#0e7490' : 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * pu, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * pu, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#67e8f9'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * pu, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
+      ctx.fillStyle = full || G.nitT > 0 ? '#fff' : 'rgba(255,255,255,.65)'; ctx.font = "800 11px 'Space Grotesk', system-ui"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NITRO', b.x, b.y + 1);
+    }
+    kv = Math.min(1.2, kv + G.nitV * .5);
     if (kv > .35 && !G.over) {
       ctx.strokeStyle = `rgba(255,255,255,${(kv - .35) * .3})`; ctx.lineWidth = 1.5;
       for (let i = 0; i < 10; i++) { const a = (i * 2.4 + api.t * 9) % 1, sd = i % 2 ? 1 : -1, xx = W / 2 + sd * (W * .32 + a * W * .25), yy = H * .45 + a * H * .5; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + sd * 18, yy + 44); ctx.stroke(); }
@@ -991,18 +1018,22 @@ const LaneRushGame = (function () {
       '<b>Toca à esquerda ou à direita do carro</b> (ou desliza o dedo) para mudar de faixa. No teclado: ← →.',
       'A viagem começa no <b>campo</b>, passa por uma <b>vila</b>, entra na <b>cidade</b> ao pôr do sol e acaba na <b>metrópole</b> de noite.',
       'Foge às obras, aos fardos e ao trânsito: os carros com <b>pisca</b> vão mudar de faixa e os que têm os <b>quatro piscas</b> estão parados.',
+      'Passar <b>por um triz</b> dá pontos (seguidos valem cada vez mais) e enche o <b>nitro</b>. Cheio, usa-o: toca no botão, desliza para cima ou carrega em ↑ / Espaço. A distância conta a dobrar.',
       'Power-ups: 🛡️ <b>escudo</b> (aguenta uma batida), ⭐ <b>invencível</b> (6 s a passar por tudo) e 🧲 <b>íman</b> (puxa as moedas).',
     ],
-    controls: ['👆 Tocar / deslizar', '🖱️ Clique esq./dir. do carro', '⌨️ ← →'],
+    controls: ['👆 Tocar / deslizar', '🖱️ Clique esq./dir. do carro', '⌨️ ← → e ↑ nitro'],
     ready: { title: 'Toca para arrancar', hint: 'Toca de um lado ou do outro do carro para trocar de faixa.' },
     setup, update, draw,
     down: (G, x, y) => { G.sw = { x, y, done: false }; },
     move: (G, x, y, api, e, isDown) => {
       const s = G.sw; if (!s || s.done || !isDown) return;
       if (Math.abs(x - s.x) > 26 && Math.abs(x - s.x) > Math.abs(y - s.y)) { s.done = true; steer(G, x > s.x ? 1 : -1, api); }
+      else if (s.y - y > 40) { s.done = true; nitro(G, api); }
     },
-    up: (G, x, y, api) => { const s = G.sw; G.sw = null; if (!s || s.done) return; steer(G, s.x < carScreenX(G, api) ? -1 : 1, api); },
+    up: (G, x, y, api) => { const s = G.sw; G.sw = null; if (!s || s.done) return;
+      const b = NB(api.W, api.H); if (Math.hypot(s.x - b.x, s.y - b.y) < b.r + 10) { nitro(G, api); return; } steer(G, s.x < carScreenX(G, api) ? -1 : 1, api); },
     key: (G, e, api) => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { nitro(G, api); return true; }
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { steer(G, -1, api); return true; }
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { steer(G, 1, api); return true; }
     },

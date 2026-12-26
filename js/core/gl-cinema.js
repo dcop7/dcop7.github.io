@@ -3,7 +3,7 @@
    oclusão ambiente (as coisas assentam no chão, os recantos escurecem),
    brilho à volta das luzes e uma correção de cor discreta.
 
-     const c = GLCinema.create(THREE, renderer, draw?);
+     const c = GLCinema.create(THREE, renderer, draw?, { stencil }?);
      c.render(scene, cam, { ao, bloom, thr, vig, sat, con });
 
    · Funciona com a three.js global dos jogos (r160 UMD) e com a dos
@@ -31,7 +31,8 @@ const GLCinema = (function () {
   const coarse = () => !!(typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
   const DEF = { ao: 1, aoR: .035, aoFar: 0, bloom: .35, thr: .82, vig: .16, sat: 1.05, con: 1.04 };
 
-  function create(THREE, ren, draw) {
+  function create(THREE, ren, draw, o4) {
+    const stencil = !!(o4 && o4.stencil);          /* cenas que recortam com o stencil (Buraco) */
     draw = draw || ren.render.bind(ren);
     const mk = (uniforms, frag, defines) => new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: frag, defines: defines || {}, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
     const U = v => ({ value: v });
@@ -114,7 +115,8 @@ const GLCinema = (function () {
     function size(w, h) {
       if (w === W && h === H) return; free(); W = w; H = h;
       const depth = new THREE.DepthTexture(w, h); depth.type = THREE.UnsignedIntType;
-      rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, depthTexture: depth, colorSpace: THREE.SRGBColorSpace });
+      if (stencil) { depth.format = THREE.DepthStencilFormat; depth.type = THREE.UnsignedInt248Type; }
+      rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, stencilBuffer: stencil, depthTexture: depth, colorSpace: THREE.SRGBColorSpace });
       rt.texture.internalFormat = 'RGBA8'; rt.isXRRenderTarget = true;
       const o = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false };
       const t = k => new THREE.WebGLRenderTarget(Math.max(2, Math.ceil(w / k)), Math.max(2, Math.ceil(h / k)), o);

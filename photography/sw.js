@@ -21,7 +21,7 @@
      na primeira vez que o estúdio abre com ligação (cache foto-libs-*).
    Mudar CACHE quando muda código para forçar o precache novo.
    ══════════════════════════════════════════════════════════════════ */
-const CACHE = 'foto-v6';
+const CACHE = 'foto-v7';
 const FONTS = 'foto-fonts-v1';
 const LIBS = 'foto-libs-v1';      // three.js do estúdio (esm.sh), guardado ao primeiro uso
 
@@ -47,6 +47,7 @@ const STATIC = [
   '/photography/css/photo-genre.css',
   '/photography/css/photo-learn.css',
   '/photography/css/photo-studio.css',
+  '/js/core/gl-cinema.js',
   '/photography/js/ph-desk.js',
   '/photography/js/ph-exif.js',
   '/photography/js/ph-icons.js',
@@ -58,6 +59,7 @@ const STATIC = [
   '/photography/js/photo-cards.js',
   '/photography/js/photo-cheats.js',
   '/photography/js/photo-editlab.js',
+  '/photography/js/photo-fov.js',
   '/photography/js/photo-illus.js',
   '/photography/js/photo-lab.js',
   '/photography/js/photo-learn.js',

@@ -13,6 +13,7 @@ import { THREE, OrbitControls, TransformControls, RoomEnvironment, studioMateria
 import { buildCamera, buildBackdrop, buildRoom, PAPERS, initMaterials, MAT } from './st-gear.mjs';
 import { StudioLight, updateBounce, dirFrom } from './st-lights.mjs';
 import { createPost, cocFactor } from './st-post.mjs';
+import '/js/core/gl-cinema.js';
 import { loadSubject } from './st-subject.mjs';
 
 export const SYNC = 1 / 200;                  // velocidade de sincronização típica
@@ -103,12 +104,20 @@ export class Studio {
   }
 
   /* ── carregamento do sujeito (st-subject.mjs, partilhado com o Exterior) ── */
-  async load(onProgress) {
-    const { group, mats, ref } = await loadSubject({ wrap: studioMaterial, onProgress });
-    if (ref) this.ref = ref;
-    this.subjectMats = mats;
-    this.subject.add(group);
+  async load(onProgress, id = 'ines') {
+    const n = this._subjN = (this._subjN || 0) + 1;
+    const next = await loadSubject({ id, wrap: studioMaterial, onProgress });
+    if (n !== this._subjN) { next.dispose(); return false; }      /* entretanto pediu-se outra pessoa */
+    const old = this.person;
+    /* a altura muda de pessoa para pessoa: a câmara acompanha os olhos */
+    if (old && old.ref && next.ref) this.cam.height = clamp(this.cam.height + next.ref.eyeL[1] - old.ref.eyeL[1], 0.4, 2.4);
+    else if (next.ref) this.cam.height += next.ref.eyeL[1] - 1.5147;
+    if (next.ref) this.ref = next.ref;
+    this.person = next; this.subjectMats = next.mats;
+    this.subject.add(next.group);
+    if (old) { this.subject.remove(old.group); old.dispose(); }
     this.invalidate('subject');
+    return true;
   }
 
   /* ── geometria de referência ──────────────────────────────────────── */
@@ -217,7 +226,7 @@ export class Studio {
     const pap = { white: 0.05, sand: 0.035, grey: 0.022, teal: 0.016, wine: 0.014, charcoal: 0.01, black: 0.007 }[this.paper] ?? 0.02;
     let tot = 0;
     for (const l of this.lights) if (l.live && !l.passive) tot += l.output;
-    return tot * pap / 4;      // "lux·s" médios devolvidos pela sala (ordem de grandeza)
+    return tot * pap / 2.4;      // "lux·s" médios devolvidos pela sala (ordem de grandeza)
   }
 
   /* ── atualização ───────────────────────────────────────────────────── */
@@ -281,7 +290,7 @@ export class Studio {
       amb = bounce * syncF + ROOM_LUX * c.shutter;
     } else {
       /* vista de estúdio: luz de serviço ~3,5 stops abaixo do rosto */
-      amb = bounce + Math.max(meter.H, 50) * 0.2;
+      amb = bounce + Math.max(meter.H, 50) * 0.42;
     }
     const roomK = kelvinRGB(4300);
     this.hemi.color.setRGB(roomK[0] * wbFix[0], roomK[1] * wbFix[1], roomK[2] * wbFix[2]);
@@ -290,7 +299,9 @@ export class Studio {
     /* reflexos de ambiente no equipamento: acompanham o nível ambiente */
     const envI = amb / Math.PI * 0.6;
     for (const k of ['powder', 'alu', 'chrome', 'plastic', 'plasticLite', 'silver', 'gold', 'glass', 'rubber']) MAT[k].envMapIntensity = envI;
-    this.room.traverse(o => { if (o.isMesh) o.material.envMapIntensity = envI * 0.5; });
+    this.room.userData.setAmbient(amb, envI, kind === 'photo');
+    /* a sala também se reflete na pele, nos olhos e no cabelo */
+    if (this.subjectMats) for (const m of Object.values(this.subjectMats)) m.envMapIntensity = envI * (m === this.subjectMats.cornea ? 1 : 0.55);
     return amb;
   }
 
@@ -414,7 +425,16 @@ export class Studio {
     r.setScissorTest(true);
     r.setClearColor(0x0b0c0e, 1); r.clear();
     this.edCam.aspect = rect.w / rect.h; this.edCam.updateProjectionMatrix();
-    r.render(this.scene, this.edCam);
+    this.room.userData.setScreen(this.out);
+    /* a vista grande do estúdio leva oclusão ambiente; a miniatura não precisa */
+    const full = rect.x === 0 && rect.y === 0 && rect.w === this.W && rect.h === this.H;
+    if (full && !this.mobile && !this.cinema && window.GLCinema) this.cinema = window.GLCinema.create(THREE, r);
+    if (full && this.cinema?.active) {
+      r.setScissorTest(false);
+      r.autoClear = true;
+      this.cinema.render(this.scene, this.edCam, { ao: 1.1, aoR: 0.045, aoFar: 14, bloom: 0.22, thr: 0.9, vig: 0.1, sat: 1.03, con: 1.03 });
+      r.autoClear = false; r.setRenderTarget(null);
+    } else r.render(this.scene, this.edCam);
     r.setScissorTest(false);
   }
 
@@ -484,7 +504,7 @@ export class Studio {
     this.stop();
     this.controls.dispose(); this.gizmo.dispose();
     this.scene.traverse(o => { o.geometry?.dispose?.(); });
-    this.hdr?.dispose(); this.out?.dispose(); this.snap?.dispose();
+    this.hdr?.dispose(); this.out?.dispose(); this.snap?.dispose(); this.cinema?.dispose();
     this.renderer.dispose(); this.renderer.forceContextLoss();
   }
 }

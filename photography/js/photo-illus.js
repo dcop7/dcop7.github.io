@@ -575,28 +575,17 @@ const PhotoIllus = (function () {
     </svg>`;
   };
 
-  // Campo de visão por focal equivalente.
-  ART['eq-focal-fov'] = () => {
-    const W = 430, H = 200, ox = 40, oy = H - 26, L = 300;
-    const fovs = [
-      { a: 100, lbl: '14mm', col: C.dim },
-      { a: 63, lbl: '35mm', col: C.cyan },
-      { a: 40, lbl: '50mm', col: C.good },
-      { a: 24, lbl: '85mm', col: C.gold },
-      { a: 8, lbl: '300mm', col: C.bad },
-    ];
-    return `<svg viewBox="0 0 ${W} ${H}" class="ph-illus" role="img" aria-label="Campo de visão por distância focal">
-      ${fovs.map(f => {
-        const r = (f.a / 2) * Math.PI / 180;
-        const x = ox + Math.cos(r) * 0, y = 0;
-        const x1 = ox + L, y1 = oy - Math.tan(r) * L, y2 = oy + Math.tan(r) * L;
-        return `<path d="M${ox} ${oy} L${x1} ${Math.max(6, y1)} M${ox} ${oy} L${x1} ${Math.min(H - 6, y2)}"
-          stroke="${f.col}" stroke-width="1.4" fill="none" opacity=".85"/>
-          ${tag(x1 + 2, Math.max(14, y1) + 4, f.lbl, { fg: f.col })}`;
-      }).join('')}
-      ${cam(ox - 6, oy, 1, 0)}
-      ${tag(ox + 6, 16, 'ângulo de visão (equivalente 35mm)', { fg: C.ink })}
-    </svg>`;
+  // Macro: a mesma moeda no sensor, com uma objetiva normal e com uma macro 1:1.
+  // Moeda de 2 € = 25,75 mm; sensor 36 × 24 mm. À escala.
+  ART['eq-macro'] = () => {
+    const W = 430, gap = 10, pw = (W - gap) / 2, k = pw / 36, ph = 24 * k, H = ph + 40;
+    const coin = r => `<g transform="translate(${pw / 2} ${ph / 2}) scale(${r})">
+      <circle r="${12.875 * k}" fill="#c9ccd0"/><circle r="${9.4 * k}" fill="#d9b04c"/><circle r="${9.4 * k}" fill="none" stroke="#a9812b" stroke-width="1.2"/>
+      ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, q = 11.15 * k; return `<path d="M0 -4L1.2 -1.3L4 -1.3L1.8 .5L2.6 3.3L0 1.6L-2.6 3.3L-1.8 .5L-4 -1.3L-1.2 -1.3Z" fill="#8d9197" transform="translate(${(Math.sin(a) * q).toFixed(1)} ${(-Math.cos(a) * q).toFixed(1)})"/>`; }).join('')}
+      <text y="${3.4 * k}" text-anchor="middle" font-size="${10 * k}" font-weight="800" fill="#7d5d18" font-family="Georgia,serif">2</text></g>`;
+    const half = (r, t) => `<rect width="${pw}" height="${ph}" rx="3" fill="#2b3a33"/><svg width="${pw}" height="${ph}" overflow="hidden">${coin(r)}</svg>${tag(pw / 2, ph + 24, t, { anchor: 'middle', fg: r === 1 ? C.gold : C.dim })}`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="ph-illus" role="img" aria-label="A mesma moeda de 2 euros, à distância mínima de foco: pequena com uma objetiva normal, a encher o fotograma com uma macro">
+      ${panel(0, pw, H, half(0.15, 'normal · 0,15×'))}${panel(pw + gap, pw, H, half(1, 'macro · 1:1, tamanho real'))}</svg>`;
   };
 
   // Polarizador ligado / desligado.

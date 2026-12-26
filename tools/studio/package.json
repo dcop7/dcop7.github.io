@@ -7,8 +7,12 @@
     "@gltf-transform/core": "^4.1.0",
     "@gltf-transform/extensions": "^4.1.0",
     "@gltf-transform/functions": "^4.1.0",
-    "meshoptimizer": "^0.22.0",
+    "meshoptimizer": "^0.21.0",
     "sharp": "^0.33.5",
     "yauzl": "^3.2.0"
+  },
+  "dependencies": {
+    "three": "^0.160.1",
+    "three-mesh-bvh": "^0.7.6"
   }
 }

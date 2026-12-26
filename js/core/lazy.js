@@ -85,6 +85,7 @@ const Lazy = (function () {
     explorer: [
       'js/explorer/pt-concelhos-info.js',
       'js/explorer/explorer-portugal.js',
+      'js/explorer/earth-surface.js',
       'js/explorer/explorer.js',
       'js/explorer/explorer-solar.js',
       'js/explorer/explorer-galaxy.js',

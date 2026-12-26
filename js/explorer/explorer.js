@@ -27,7 +27,7 @@ const ExplorerPage = (function () {
   let _selectGlobeFeature = null;       /* select+open a country (set during globe init) */
   let _applyGlobeSurface = null;        /* swaps the globe surface for the active view */
   let _globeShaderMat   = null;         /* realistic/day-night ShaderMaterial (built once) */
-  let _globeMatUniforms = null;         /* day/night ShaderMaterial uniforms, if active */
+  let _globeAir = null;                 /* casca da atmosfera (vistas realistas) */
   let _globeSunTimer    = null;
   const _realistic = () => _globeView === 'realistic' || _globeView === 'daynight';
   let _cloudsMesh       = null;
@@ -59,63 +59,7 @@ const ExplorerPage = (function () {
   const COUNTRIES_URL = 'data/countries.json';
   const GEOJSON_URL   = 'data/world-countries.geojson';
 
-  /* Earth textures = NASA Blue Marble / Black Marble / topology (public domain),
-     hosted on the three-globe CDN. No external starfield image — the background
-     is a solid colour + a CSS starfield (avoids an unverifiable texture). */
-  /* Local equirectangular Earth maps (Solar System Scope, CC BY 4.0) — offline
-     capable, no CDN dependency. Both are 2:1 so they wrap the sphere cleanly. */
-  const GLOBE_TEX = {
-    day:   'assets/planets/earth_atmos_2048.jpg',
-    night: 'assets/planets/earth-night.jpg',
-  };
-
-  /* Day/night globe shader (after vasturiano's globe.gl night-day example).
-     Blends day + night textures by the real sun direction; the `dayNight`
-     uniform forces full daylight (0) or the live terminator (1). */
-  const GLOBE_VERT = `
-    varying vec3 vNormal;
-    varying vec2 vUv;
-    void main() {
-      vNormal = normalize(normalMatrix * normal);
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }`;
-  const GLOBE_FRAG = `
-    #define PI 3.1415926538
-    uniform sampler2D dayTexture;
-    uniform sampler2D nightTexture;
-    uniform vec2 sunPosition;
-    uniform vec2 globeRotation;
-    uniform float dayNight;
-    varying vec3 vNormal;
-    varying vec2 vUv;
-    float toRad(in float a) { return a * PI / 180.0; }
-    vec3 polar2Cartesian(in vec2 c) {
-      float theta = toRad(90.0 - c.x);
-      float phi   = toRad(90.0 - c.y);
-      return vec3(sin(phi) * cos(theta), cos(phi), sin(phi) * sin(theta));
-    }
-    void main() {
-      float invLon = toRad(globeRotation.x);
-      float invLat = -toRad(globeRotation.y);
-      mat3 rotX = mat3(1, 0, 0, 0, cos(invLat), -sin(invLat), 0, sin(invLat), cos(invLat));
-      mat3 rotY = mat3(cos(invLon), 0, sin(invLon), 0, 1, 0, -sin(invLon), 0, cos(invLon));
-      vec3 sunDir = rotX * rotY * polar2Cartesian(sunPosition);
-      float intensity = dot(normalize(vNormal), normalize(sunDir));
-      vec3 dayColor   = texture2D(dayTexture, vUv).rgb;
-      vec3 nightColor = texture2D(nightTexture, vUv).rgb;
-      float blend = mix(1.0, smoothstep(-0.12, 0.18, intensity), dayNight);
-      vec3 col = mix(nightColor, dayColor, blend);
-      /* Gentle contrast so land/ocean read naturally, but keep it bright enough
-         that continents stay clearly identifiable (was previously too dark). */
-      col = pow(col, vec3(1.04));
-      col = (col - 0.5) * 1.06 + 0.5;
-      col *= 1.10;
-      /* Mild limb darkening for a 3D look without dimming the visible face. */
-      float facing = clamp(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0, 1.0);
-      col *= mix(0.84, 1.05, pow(facing, 0.45));
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    }`;
+  /* Superfície realista (texturas NASA/NOAA, relevo, atmosfera): js/explorer/earth-surface.js */
 
   const CONT_COLORS = {
     Africa:     'rgba(245,158,11,.55)',
@@ -1314,7 +1258,7 @@ const ExplorerPage = (function () {
           <div class="ex-globe-stat">${_t('Countries', 'Países')} <span class="ex-globe-stat-val" id="ex-globe-count">—</span></div>
           <div class="ex-globe-stat">${_t('Selected', 'Em destaque')} <span class="ex-globe-stat-val" id="ex-globe-sel">—</span></div>
         </div>
-        <div class="ex-solar-credit">${_t('Textures', 'Texturas')}: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> · CC BY 4.0</div>
+        <div class="ex-solar-credit">${_t('Textures', 'Texturas')}: NASA Blue Marble / Black Marble · ${_t('relief', 'relevo')} NOAA ETOPO1</div>
       </div>`;
   }
 
@@ -1414,7 +1358,6 @@ const ExplorerPage = (function () {
       .width(container.clientWidth)
       .height(container.clientHeight)
       .backgroundColor('rgba(0,0,0,0)')
-      .backgroundImageUrl('assets/space/starfield.png')   /* clean generated star sky — subtle, no JPEG blocking */
       .showAtmosphere(true)
       .atmosphereColor('#6f9fd8')
       .atmosphereAltitude(0.1)
@@ -1438,10 +1381,14 @@ const ExplorerPage = (function () {
     /* NOTE: globe.gl's onPolygonHover/onPolygonClick are intentionally NOT used
        (unreliable over ocean). Hover + click are handled by our own raycast +
        point-in-polygon in _wireGlobeHitTesting(). */
+    /* Nas vistas realistas os ~290 países são transparentes, mas continuavam a ser
+       desenhados (12 → 7 ms por imagem): o que tem opacidade 0 não se desenha. */
+    const _skipClear = () => _globeGL && _globeGL.scene().traverse(o => { if (Array.isArray(o.material)) o.material.forEach(m => { m.visible = m.opacity > 0; }); });
+    const _paintCaps = () => { [30, 120, 600].forEach(ms => setTimeout(_skipClear, ms)); return _globeGL.polygonCapColor(getCapColor); };
     _selectGlobeFeature = f => {
       if (!f) return;
       _globeSelected = f;
-      _globeGL.polygonCapColor(getCapColor).polygonAltitude(getCapAlt);
+      _paintCaps().polygonAltitude(getCapAlt);
       const c = _byCca3[f.id];
       const selEl = document.getElementById('ex-globe-sel');
       if (selEl) selEl.textContent = c ? (_cName(c) || f.id) : (f.properties?.name || f.id || '—');
@@ -1453,7 +1400,7 @@ const ExplorerPage = (function () {
 
     _updateGlobeColors = () => {
       if (!_globeGL) return;
-      _globeGL.polygonCapColor(getCapColor).polygonAltitude(getCapAlt).polygonStrokeColor(getStroke);
+      _paintCaps().polygonAltitude(getCapAlt).polygonStrokeColor(getStroke);
     };
 
     /* Swap the globe's surface to match the active view: a realistic Blue-Marble
@@ -1466,17 +1413,13 @@ const ExplorerPage = (function () {
         if (!_globeShaderMat) _globeShaderMat = _buildGlobeShaderMat();
         if (_globeShaderMat) {
           _globeShaderMat.uniforms.dayNight.value = (_globeView === 'daynight') ? 1 : 0;
-          try {
-            const pov = _globeGL.pointOfView();
-            if (pov) _globeShaderMat.uniforms.globeRotation.value.set(pov.lng, pov.lat);
-          } catch (e) {}
           _globeGL.globeMaterial(_globeShaderMat);
-          _globeGL.atmosphereColor('#9ec5ff');
+          _globeGL.showAtmosphere(false); if (_globeAir) _globeAir.visible = true;
           return;
         }
       }
       _setOceanGlobe();   /* político (or THREE unavailable) → flat ocean map */
-      _globeGL.atmosphereColor('#6f9fd8');
+      _globeGL.showAtmosphere(true).atmosphereColor('#6f9fd8'); if (_globeAir) _globeAir.visible = false;
     };
     _applyGlobeSurface();
 
@@ -1484,8 +1427,8 @@ const ExplorerPage = (function () {
     if (_globeSunTimer) clearInterval(_globeSunTimer);
     const _updateSun = () => {
       if (!_globeShaderMat) return;
-      const sp = _sunPos();
-      _globeShaderMat.uniforms.sunPosition.value.set(sp.lon, sp.lat);
+      const sp = _sunPos(), c = _globeGL.getCoords(sp.lat, sp.lon, 0);
+      if (c) _globeShaderMat.uniforms.sunDirection.value.set(c.x, c.y, c.z).normalize();
     };
     _updateSun();
     _globeSunTimer = setInterval(_updateSun, 30000);
@@ -1531,7 +1474,7 @@ const ExplorerPage = (function () {
       if (!_hoverPt || !_globeGL) return;
       const pt = _hoverPt;
       const f = _featureFromEvent(pt);
-      if (_globeHovered !== f) { _globeHovered = f; _globeGL.polygonCapColor(getCapColor); }
+      if (_globeHovered !== f) { _globeHovered = f; _paintCaps(); }
       const c = f ? _byCca3[f.id] : null;
       const wr = wrap.getBoundingClientRect();
       _updateGlobeTooltip(c, pt.clientX - wr.left + 14, pt.clientY - wr.top + 14);
@@ -1543,7 +1486,7 @@ const ExplorerPage = (function () {
 
     const _leave = () => {
       _hoverPt = null;
-      if (_globeHovered) { _globeHovered = null; if (_globeGL) _globeGL.polygonCapColor(getCapColor); }
+      if (_globeHovered) { _globeHovered = null; if (_globeGL) _paintCaps(); }
       _updateGlobeTooltip(null);
     };
     container.addEventListener('pointerleave', _leave);
@@ -1615,19 +1558,18 @@ const ExplorerPage = (function () {
   function _buildGlobeShaderMat() {
     const T = window.THREE;
     if (!T) return null;
-    const loader = new T.TextureLoader();
-    const day = loader.load(GLOBE_TEX.day, () => document.getElementById('ex-globe-loading')?.remove());
-    const night = loader.load(GLOBE_TEX.night);
-    if (T.SRGBColorSpace) { day.colorSpace = T.SRGBColorSpace; night.colorSpace = T.SRGBColorSpace; }
-    const sp = _sunPos();
-    _globeMatUniforms = {
-      dayTexture:    { value: day },
-      nightTexture:  { value: night },
-      sunPosition:   { value: new T.Vector2(sp.lon, sp.lat) },
-      globeRotation: { value: new T.Vector2() },
-      dayNight:      { value: 1 },
-    };
-    return new T.ShaderMaterial({ uniforms: _globeMatUniforms, vertexShader: GLOBE_VERT, fragmentShader: GLOBE_FRAG });
+    const mobile = Math.min(innerWidth, innerHeight) < 720, r = _globeGL.renderer();
+    const mat = EarthSurface.material(T, { dayNight: 1 }), u = mat.uniforms;
+    EarthSurface.load(T, !mobile && r.capabilities.maxTextureSize >= 8192, r.capabilities.getMaxAnisotropy()).then(t => {
+      if (t.day) u.dayTexture.value = u.prevDayTexture.value = t.day;
+      if (t.lights) u.nightTexture.value = t.lights;
+      if (t.relief) u.reliefTexture.value = t.relief;
+      document.getElementById('ex-globe-loading')?.remove();
+    });
+    _globeAir = EarthSurface.atmosphere(T, u, _globeGL.getGlobeRadius());
+    _globeGL.scene().add(_globeAir, EarthSurface.stars(T, mobile ? .5 : 1, EarthSurface.glow(T)));
+    const c = _globeGL.controls(), cam = _globeGL.camera(); c.maxDistance = 1100; cam.far = 9000; cam.updateProjectionMatrix();
+    return mat;
   }
 
   /* Zoom handler: reveals more country labels as the user zooms in. */
@@ -1640,8 +1582,6 @@ const ExplorerPage = (function () {
   function _onGlobeZoom(pov) {
     if (!pov) return;
     _updateGlobeLabels(pov.altitude);
-    /* Re-anchor the terminator to geographic space as the camera moves. */
-    if (_globeShaderMat) _globeShaderMat.uniforms.globeRotation.value.set(pov.lng, pov.lat);
   }
 
   /* Switch globe view: Realista | Dia/Noite | Político. */
@@ -1905,7 +1845,7 @@ const ExplorerPage = (function () {
       if (_cloudsRAF) { cancelAnimationFrame(_cloudsRAF); _cloudsRAF = null; }
       _cloudsMesh = null;
       _globeShaderMat  = null;
-      _globeMatUniforms = null;
+      _globeAir = null;
       _globeGL         = null;
       _globeInited     = false;
       _globeHovered    = null;

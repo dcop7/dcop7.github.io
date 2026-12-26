@@ -8,6 +8,7 @@
 import { Studio, SYNC, MAX_LIGHTS } from './st-scene.mjs';
 import { Plan, ROLE_COLOR } from './st-plan.mjs';
 import { PRESETS, DEFAULT_CAM, APERTURES, SHUTTERS, ISOS, FOCALS, fmtShutter, fmtF, fmtPower } from './st-presets.mjs';
+import { PEOPLE, personOf } from './st-subject.mjs';
 import { MODIFIERS, SURFACES, PAPERS } from './st-gear.mjs';
 import { ROLES, GELS, FULL_WS } from './st-lights.mjs';
 import { THREE, clamp, ease, DEG } from './st-core.mjs';
@@ -81,6 +82,11 @@ export async function mount(host) {
         <h3 class="sts-h">Esquemas de luz</h3>
         <div class="sts-presets">${PRESETS.map(p => `<button class="sts-preset" data-preset="${p.id}" title="${esc(p.hint)}">${presetIcon(p)}<span>${p.name}</span></button>`).join('')}</div>
         <div class="sts-tip" aria-live="polite"></div>
+      </section>
+      <section class="sts-sec sts-who-sec" data-mpanel="presets">
+        <h3 class="sts-h" id="sts-who-h">Quem posa</h3>
+        <div class="sts-who" role="radiogroup" aria-labelledby="sts-who-h">${PEOPLE.map(p => `<button class="sts-person" role="radio" aria-checked="false" data-who="${p.id}"><i style="--k:${p.skin};--h:${p.hair}" aria-hidden="true"></i><b>${p.name}</b><small>${p.sub}</small></button>`).join('')}</div>
+        <p class="sts-hint sts-who-tip" aria-live="polite"></p>
       </section>
       <section class="sts-sec" data-mpanel="lights">
         <div class="sts-h-row"><h3 class="sts-h">Luzes</h3>
@@ -169,7 +175,28 @@ export async function mount(host) {
   });
 
   /* ── carregamento ───────────────────────────────────────────────── */
-  try { await st.load(); }
+  let who = 'ines'; try { who = personOf(localStorage.getItem('ph-studio-who')).id; } catch { /* sem armazenamento */ }
+  const markWho = busy => {
+    $$('.sts-person').forEach(b => { const on = b.dataset.who === who; b.classList.toggle('on', on); b.classList.toggle('busy', on && !!busy); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    $('.sts-who-tip').textContent = personOf(who).tip;
+  };
+  async function pickPerson(id) {
+    if (id === who) return;
+    const prev = who; who = id; markWho(true);
+    try {
+      if (!await st.load(null, id)) return;                 /* entretanto escolheu-se outra */
+      try { localStorage.setItem('ph-studio-who', id); } catch { /* sem armazenamento */ }
+      markWho(); syncInspector(true);
+    } catch (e) { console.error(e); if (who === id) { who = prev; markWho(); $('.sts-who-tip').textContent = 'Não foi possível carregar esta pessoa. Tenta outra vez.'; } }
+  }
+  $('.sts-who').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) pickPerson(b.dataset.who); });
+  $('.sts-who').addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    const all = $$('.sts-person'), n = all[(all.findIndex(b => b.dataset.who === who) + d + all.length) % all.length]; n.focus(); pickPerson(n.dataset.who);
+  });
+  markWho();
+  try { await st.load(null, who); }
   catch (e) {
     $('.sts-loading').innerHTML = `<p>Não foi possível carregar o sujeito 3D.</p><button class="sts-btn" data-act="retry">Tentar de novo</button>`;
     $('[data-act="retry"]').onclick = () => mount(host);
@@ -469,7 +496,7 @@ export async function mount(host) {
     const sensor = c.orient === 'portrait' ? 36 : 24;
     c.dist = clamp(H * c.focal / sensor, 0.6, 6);
     c.aimDrop = drop; c.frame = kind;
-    if (kind === 'full') c.height = 1.1; else if (kind === 'half') c.height = 1.35; else c.height = 1.48;
+    c.height = ({ full: 1.1, half: 1.35 }[kind] || 1.48) + st.ref.eyeL[1] - 1.5147;      /* à altura dos olhos de quem posa */
   }
   function meterBox() {
     const box = $('#sts-meter'); if (!box) return;
@@ -527,7 +554,7 @@ export async function mount(host) {
     old.slice(P.lights.length).forEach(l => st.removeLight(l));
     /* câmara e cena */
     Object.assign(st.cam, DEFAULT_CAM, { fnum: P.fnum, frame: 'bust', aimDrop: 0.12 }, P.cam || {});
-    frameTo(P.frame || 'bust'); if (P.cam?.height) st.cam.height = P.cam.height;
+    frameTo(P.frame || 'bust'); if (P.cam?.height) st.cam.height = P.cam.height + st.ref.eyeL[1] - 1.5147;
     st.paper = P.paper; st.paperHex = PAPERS[P.paper].hex; st.bdDist = P.bdDist;
     const from = plan2.map(({ l }) => ({ ...l.s }));
     const fromYaw = st.subj.yaw;

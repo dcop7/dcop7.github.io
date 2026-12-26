@@ -12,15 +12,16 @@
    ══════════════════════════════════════════════════════════════════════ */
 const CDN = 'https://esm.sh/three@0.160.0';
 export const THREE = await import(CDN);
-const [{ GLTFLoader }, { OrbitControls }, { TransformControls }, { RectAreaLightUniformsLib }, { RoomEnvironment }, { RoundedBoxGeometry }] = await Promise.all([
+const [{ GLTFLoader }, { OrbitControls }, { TransformControls }, { RectAreaLightUniformsLib }, { RoomEnvironment }, { RoundedBoxGeometry }, { MeshoptDecoder }] = await Promise.all([
   import(CDN + '/examples/jsm/loaders/GLTFLoader.js'),
   import(CDN + '/examples/jsm/controls/OrbitControls.js'),
   import(CDN + '/examples/jsm/controls/TransformControls.js'),
   import(CDN + '/examples/jsm/lights/RectAreaLightUniformsLib.js'),
   import(CDN + '/examples/jsm/environments/RoomEnvironment.js'),
   import(CDN + '/examples/jsm/geometries/RoundedBoxGeometry.js'),
+  import(CDN + '/examples/jsm/libs/meshopt_decoder.module.js'),
 ]);
-export { GLTFLoader, OrbitControls, TransformControls, RoomEnvironment, RoundedBoxGeometry };
+export { GLTFLoader, OrbitControls, TransformControls, RoomEnvironment, RoundedBoxGeometry, MeshoptDecoder };
 RectAreaLightUniformsLib.init();
 
 /* ── patch de shading ───────────────────────────────────────────────── */
@@ -104,7 +105,7 @@ function patchedChunks() {
   const iLine = lp.indexOf(diffLine, iDirect);
   const okSkin = iDirect > 0 && iLine > 0;
   if (okSkin) lp = lp.slice(0, iLine) + `#ifdef ST_SKIN
-		vec3 stW = vec3( 0.13, 0.055, 0.035 );
+		vec3 stW = vec3( 0.20, 0.075, 0.045 ) * ( 1.0 + stThin * 1.6 );
 		vec3 stNL = clamp( ( vec3( dot( geometryNormal, directLight.direction ) ) + stW ) / ( 1.0 + stW ), 0.0, 1.0 );
 		reflectedLight.directDiffuse += stNL * directLight.color * BRDF_Lambert( material.diffuseColor );
 	#else
@@ -119,14 +120,17 @@ function patchedChunks() {
 /** Aplica o patch a um material do estúdio (todos os que recebem luz). */
 export function studioMaterial(mat, { skin = false } = {}) {
   const ch = patchedChunks();
-  mat.onBeforeCompile = sh => {
+  const prev = Object.prototype.hasOwnProperty.call(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null;
+  const pk = prev ? mat.customProgramCacheKey() : '';
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <shadowmap_pars_fragment>', POISSON_GLSL + ch.sm)
       .replace('#include <lights_fragment_begin>', ch.lf)
       .replace('#include <lights_physical_pars_fragment>', ch.lp);
-    if (skin) sh.fragmentShader = '#define ST_SKIN\n' + sh.fragmentShader;
+    if (skin) sh.fragmentShader = '#define ST_SKIN\n' + (prev ? '' : 'float stThin = 0.0;\n') + sh.fragmentShader;
   };
-  mat.customProgramCacheKey = () => 'st2' + (skin ? 's' : '');
+  mat.customProgramCacheKey = () => 'st3' + (skin ? 's' : '') + pk;
   return mat;
 }
 
