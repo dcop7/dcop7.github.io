@@ -82,10 +82,11 @@ const GLCinema = (function () {
         vec4 src = texture2D(tColor, vUv);
         /* rasto radial de velocidade (jogos de corridas): só nas margens da imagem */
         if (rb > 0.0) {
-          vec2 dr = vUv - vec2(0.5, 0.46); float am = rb * smoothstep(0.12, 0.62, length(dr)); vec3 acc = src.rgb;
+          vec2 dr = vUv - vec2(0.5, 0.46); float am = rb * smoothstep(0.12, 0.62, length(dr)); vec3 acc = src.rgb, ws3 = vec3(1.0);
           float jt = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-          for (int i = 1; i < 9; i++) acc += textureLod(tColor, vUv - dr * am * (float(i) - jt) / 8.0, 0.).rgb;
-          src.rgb = acc / 9.0;
+          /* cada cor pesa mais numa ponta do rasto: franja cromática de lente, sem amostras extra */
+          for (int i = 1; i < 9; i++) { float q = (float(i) - jt) / 8.0; vec3 w3 = mix(vec3(1.5, 1.0, 0.5), vec3(0.5, 1.0, 1.5), q); acc += textureLod(tColor, vUv - dr * am * q, 0.).rgb * w3; ws3 += w3; }
+          src.rgb = acc / ws3;
         }
         vec3 c = dec(src.rgb);
         if (aoK > 0.0) {
@@ -115,7 +116,7 @@ const GLCinema = (function () {
 
     const sz = new THREE.Vector2(), LV = 4;
     let W = 0, H = 0, rt = null, aoT = null, dn = [], up = [], black = null;
-    let q = coarse() ? 1 : 2, locked = false, last = 0, slow = 0, n = 0;
+    let q = coarse() ? 1 : 2, locked = false, last = 0, slow = 0, n = 0, jam = 0;
     const okFloat = ren.extensions.get('EXT_color_buffer_float') || ren.extensions.get('EXT_color_buffer_half_float');
     if (!ren.capabilities.isWebGL2 || !okFloat) q = 0;
 
@@ -138,7 +139,10 @@ const GLCinema = (function () {
     /* desce a qualidade se, durante ~1,5 s seguidos, os frames passarem de 24 ms */
     function watch() {
       const now = performance.now(), dt = now - last; last = now;
-      if (locked || !q || dt > 250 || document.hidden) { slow = 0; return; }
+      if (locked || !q || document.hidden || dt > 4000) { slow = jam = 0; return; }
+      /* muito lento (menos de 4 imagens/s): vários frames seguidos assim não são um soluço, é a placa que não aguenta */
+      if (dt > 250) { slow = 0; if (++jam > 14) { q = 0; jam = 0; free(); } return; }
+      jam = 0;
       if (++n < 90) return;                       /* o arranque do jogo não conta */
       slow = dt > 24 ? slow + 1 : Math.max(0, slow - 2);
       if (slow > 55) { q--; slow = 0; n = 0; if (!q) free(); }
