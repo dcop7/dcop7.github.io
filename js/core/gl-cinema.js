@@ -76,10 +76,18 @@ const GLCinema = (function () {
       void main(){ vec2 h = px * 0.5; vec3 c = texture2D(t, vUv + vec2(-px.x, 0.0)).rgb + texture2D(t, vUv + vec2(px.x, 0.0)).rgb + texture2D(t, vUv + vec2(0.0, px.y)).rgb + texture2D(t, vUv - vec2(0.0, px.y)).rgb;
         c += (texture2D(t, vUv + vec2(-h.x, h.y)).rgb + texture2D(t, vUv + h).rgb + texture2D(t, vUv + vec2(h.x, -h.y)).rgb + texture2D(t, vUv - h).rgb) * 2.0; gl_FragColor = vec4(c / 12.0 + texture2D(add, vUv).rgb, 1.0); }`);
 
-    const outMat = mk({ ...cam3(), tColor: U(null), tDepth: U(null), tAO: U(null), tBloom: U(null), aoPx: U(new THREE.Vector2()), aoK: U(1), blK: U(.3), vig: U(0), sat: U(1), con: U(1) }, `
-      uniform sampler2D tColor, tDepth, tAO, tBloom; uniform vec2 aoPx; uniform float aoK, blK, vig, sat, con; varying vec2 vUv; ${LIN} ${DEC}
+    const outMat = mk({ ...cam3(), tColor: U(null), tDepth: U(null), tAO: U(null), tBloom: U(null), aoPx: U(new THREE.Vector2()), aoK: U(1), blK: U(.3), vig: U(0), sat: U(1), con: U(1), rb: U(0) }, `
+      uniform sampler2D tColor, tDepth, tAO, tBloom; uniform vec2 aoPx; uniform float aoK, blK, vig, sat, con, rb; varying vec2 vUv; ${LIN} ${DEC}
       void main(){
-        vec4 src = texture2D(tColor, vUv); vec3 c = dec(src.rgb);
+        vec4 src = texture2D(tColor, vUv);
+        /* rasto radial de velocidade (jogos de corridas): só nas margens da imagem */
+        if (rb > 0.0) {
+          vec2 dr = vUv - vec2(0.5, 0.46); float am = rb * smoothstep(0.12, 0.62, length(dr)); vec3 acc = src.rgb;
+          float jt = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+          for (int i = 1; i < 9; i++) acc += textureLod(tColor, vUv - dr * am * (float(i) - jt) / 8.0, 0.).rgb;
+          src.rgb = acc / 9.0;
+        }
+        vec3 c = dec(src.rgb);
         if (aoK > 0.0) {
           float z = vz(texture2D(tDepth, vUv).x), a = 0.0, ws = 0.0001;
           for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) {
@@ -152,7 +160,7 @@ const GLCinema = (function () {
       u.tColor.value = rt.texture; u.tDepth.value = rt.depthTexture; u.tAO.value = aoT.texture; u.aoPx.value.set(1 / aoT.width, 1 / aoT.height); u.aoK.value = Math.max(0, ao);
       if (!black) { black = new THREE.DataTexture(new Uint8Array(4), 1, 1); black.needsUpdate = true; }
       u.tBloom.value = blo > 0 ? up[0].texture : black; u.blK.value = blo / LV * 1.6;
-      u.vig.value = o.vig; u.sat.value = o.sat; u.con.value = o.con;
+      u.rb.value = o.rb || 0; u.vig.value = o.vig; u.sat.value = o.sat; u.con.value = o.con;
       pass(outMat, null);
     }
 

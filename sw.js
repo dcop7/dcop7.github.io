@@ -1,4 +1,4 @@
-const CACHE = 'dcop7-v376';
+const CACHE = 'dcop7-v377';
 const STATIC = [
   '/',
   '/index.html',
@@ -212,6 +212,10 @@ const STATIC = [
   '/js/games/sniper-kit.js',
   '/js/games/sniper-missions.js',
   '/js/games/game-sniper.js',
+  '/js/games/turbo-cars.js',
+  '/js/games/turbo-track.js',
+  '/js/games/turbo-worlds.js',
+  '/js/games/game-turbo.js',
   '/js/games/demo-sim.js',
   '/js/games/demo-levels.js',
   '/js/games/game-demolition.js',
