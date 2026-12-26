@@ -108,6 +108,10 @@ const DriftGame = (function () {
     return { i: best, dist };
   }
 
+  /* mini-turbo: quanto mais longa a derrapagem, maior o empurrão ao endireitar */
+  const TURBO = [{ at: 6, t: .7, col: '#38bdf8', n: 'Turbo' }, { at: 13, t: 1.15, col: '#fb923c', n: 'Super turbo' }, { at: 22, t: 1.7, col: '#e879f9', n: 'Mega turbo' }];
+  const tierOf = c => { let k = -1; TURBO.forEach((q, i) => { if (c >= q.at) k = i; }); return k; };
+
   function update(G, dt, api) {
     const c = G.cfg, tr = G.tr;
     /* contagem decrescente */
@@ -135,10 +139,11 @@ const DriftGame = (function () {
     const n = nearest(G);
     const d = n.i - G.idx; G.prog += (d > tr.N / 2 ? d - tr.N : d < -tr.N / 2 ? d + tr.N : d); G.idx = n.i;
     G.off = n.dist > TW / 2;
-    const vmax = c.vmax * (G.off ? .5 : 1);
+    G.turbo = G.off ? 0 : Math.max(0, (G.turbo || 0) - dt); G.turboV = U.lerp(G.turboV || 0, G.turbo > 0 ? 1 : 0, Math.min(1, dt * (G.turbo > 0 ? 14 : 3)));
+    const vmax = c.vmax * (G.off ? .5 : 1 + .3 * G.turboV);
 
     G.a += s * c.steer * Math.min(1, spd / 140) * dt * (vF < 0 ? -1 : 1);
-    vF += ((vF < vmax ? 330 : -260) - vF * (G.off ? 1.4 : .12)) * dt;
+    vF += ((vF < vmax ? 330 + 620 * G.turboV : -260) - vF * (G.off ? 1.4 : .12)) * dt;
     const grip = s !== 0 && spd > 180 ? c.drift : c.grip;
     vL *= Math.exp(-grip * dt);
     vF -= Math.abs(vL) * .35 * dt;                   /* derrapar custa velocidade */
@@ -152,13 +157,15 @@ const DriftGame = (function () {
       G.x = p[0] + nx * (TW / 2 + BAR - 1); G.y = p[1] + ny * (TW / 2 + BAR - 1);
       const vn = G.vx * nx + G.vy * ny;
       if (vn > 0) { G.vx -= 1.6 * vn * nx; G.vy -= 1.6 * vn * ny; G.vx *= .55; G.vy *= .55; }
-      if (vn > 90) { api.shake(8, .25); api.vibe(40); api.sfx.noise(.2, .14, 0, 300, 'lowpass'); }
+      if (vn > 90) { G.turbo = 0; G.driftCur = 0; G.tier = -1; api.shake(8, .25); api.vibe(40); api.sfx.noise(.2, .14, 0, 300, 'lowpass'); }
     }
 
     /* derrapagem: marcas, fumo e pontos */
     const sliding = Math.abs(vL) > 70 && !G.off;
     if (sliding) {
-      G.drift += dt; G.driftCur += Math.abs(vL) * dt * .05;
+      G.drift += dt; G.driftCur += Math.abs(vL) * dt * .05; G.hold = .18;
+      const tk = tierOf(G.driftCur);
+      if (tk > (G.tier == null ? -1 : G.tier)) { G.tier = tk; api.sfx.tone(520 + tk * 180, .09, 'square', .045, 0, 760 + tk * 220); api.vibe(12); }
       if (G.drift > .08 && Math.floor(G.t * 20) !== Math.floor((G.t - dt) * 20)) {
         [[-14, -8], [-14, 8]].forEach(([ox, oy]) => {
           const wx = G.x + fx * ox + lx * oy, wy = G.y + fy * ox + ly * oy;
@@ -170,8 +177,11 @@ const DriftGame = (function () {
         if (G.skids.length > 700) G.skids.splice(0, G.skids.length - 700);
         if (Math.random() < .3) api.sfx.noise(.08, .03, 0, 2400, 'bandpass');
       }
+    } else if ((G.hold -= dt) > 0 && !G.off) { G.lastSkid = null;      /* trocar de lado numa chicane não perde a carga */
     } else {
       G.lastSkid = null;
+      if (G.tier >= 0 && !G.off) { const q = TURBO[G.tier]; G.turbo = q.t; G.turboC = q.col; api.float(api.W / 2, api.H * .47, q.n + '!', q.col, 24); api.sfx.noise(.45, .1, 0, 900 + G.tier * 500, 'bandpass'); api.sfx.tone(180, .4, 'sawtooth', .05, 0, 420 + G.tier * 120); api.shake(4 + G.tier * 2, .2); api.vibe(30); }
+      G.tier = -1;
       if (G.drift > .5 && G.driftCur > 8) { const pts = Math.round(G.driftCur); G.driftPts += pts; api.float(api.W / 2, api.H * .38, 'Drift +' + pts, '#fde047', 22); api.sfx.tone(660, .1, 'triangle', .05); }
       G.drift = 0; G.driftCur = 0;
     }
@@ -200,7 +210,7 @@ const DriftGame = (function () {
     G.camY = U.lerp(G.camY, G.y + G.vy * .32, Math.min(1, dt * 4));
   }
 
-  function par(G) { return G.tr.len / (G.cfg.vmax * .74) * LAPS; }
+  function par(G) { return G.tr.len / (G.cfg.vmax * .84) * LAPS; }
 
   function finish(G, api) {
     G.done = true;
@@ -291,6 +301,7 @@ const DriftGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#eff6ff', ground: '#3f6212', hemi: 1.05, sunI: 2.5, normalBias: 1.2 });
+    scene.userData.fx = { ao: 1.1, aoFar: 0, bloom: .22, thr: .9 };
     sun.shadow.bias = -.0004;
     /* céu: gradiente com nuvens pintadas (cúpula) */
     const skyT = (() => {
@@ -403,8 +414,8 @@ const DriftGame = (function () {
     const start = new THREE.Mesh(new THREE.PlaneGeometry(16, TW), new THREE.MeshStandardMaterial({ map: ct, roughness: .7 }));
     start.rotation.x = -Math.PI / 2; start.rotation.z = -a0; start.position.set(p0[0], .5, p0[1]); start.receiveShadow = true; scene.add(start);
     const gantry = new THREE.Group(); gantry.position.set(p0[0], 0, p0[1]); gantry.rotation.y = -a0;
-    [-1, 1].forEach(sd => { const post = new THREE.Mesh(new THREE.BoxGeometry(4, 46, 4), Arcade3D.std('#e5e7eb', { metalness: .5, roughness: .3 })); post.position.set(0, 23, sd * (TW / 2 + 12)); post.castShadow = true; gantry.add(post); });
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(6, 8, TW + 30), new THREE.MeshStandardMaterial({ map: ct, roughness: .6 })); beam.position.y = 46; beam.castShadow = true; gantry.add(beam);
+    [-1, 1].forEach(sd => { const post = new THREE.Mesh(new THREE.BoxGeometry(4, 140, 4), Arcade3D.std('#e5e7eb', { metalness: .5, roughness: .3 })); post.position.set(0, 70, sd * (TW / 2 + 12)); post.castShadow = true; gantry.add(post); });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(6, 8, TW + 30), new THREE.MeshStandardMaterial({ map: ct, roughness: .6 })); beam.position.y = 136; beam.castShadow = true; gantry.add(beam);
     scene.add(gantry);
     /* carros, marcas, fumo */
     const car = Arcade3D.car({ type: 'sport', color: '#dc2626', len: 44, rim: '#d4d4d8' }), ghost = carModel3('#bae6fd', true);
@@ -446,6 +457,11 @@ const DriftGame = (function () {
     }
     const P = R.pool; P.begin();
     G.smoke.forEach(p => { const s2 = P.get(p.dirt ? 'dirt' : 'smoke', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: Arcade3D.glowTex(), color: p.dirt ? '#8a6a3c' : '#f1f5f9', transparent: true, depthWrite: false }))); s2.position.set(p.x, 6 + (1 - p.life) * 10, p.y); s2.scale.set(p.r * 2.4, p.r * 2.4, 1); s2.material.opacity = p.life * (p.dirt ? .45 : .6); });
+    /* faíscas da carga nas rodas de trás e chama do turbo */
+    const spr = (k, col, x, y, z, s2, o2) => { const q = P.get(k, () => new THREE.Sprite(new THREE.SpriteMaterial({ map: Arcade3D.glowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); q.material.color.set(col); q.material.opacity = o2; q.position.set(x, y, z); q.scale.set(s2, s2, 1); };
+    const at = (ox, oy) => [G.x + fx * ox - fy * oy, G.y + fy * ox + fx * oy];
+    if (G.tier >= 0 && G.drift > 0) for (const sd of [-9, 9]) for (let i = 0; i < 4; i++) { const [x, z] = at(-17 - Math.random() * 12, sd + (Math.random() - .5) * 8); spr('spk', TURBO[G.tier].col, x, 2 + Math.random() * 9, z, 5 + Math.random() * 7, .9); }
+    if (G.turboV > .05) for (const sd of [-5, 5]) for (let i = 0; i < 5; i++) { const [x, z] = at(-23 - i * 5 * G.turboV, sd); spr('trb', i ? G.turboC : '#ffffff', x, 6, z, (13 - i * 2) * (.7 + Math.random() * .5) * G.turboV, .85 - i * .13); }
     P.end();
     /* câmara de perseguição: atrás do carro, suaviza a rotação (vê-se a derrapagem) */
     R.yaw += U.angDiff(G.a, R.yaw) * Math.min(1, .06 + spd / 9000);
@@ -453,7 +469,7 @@ const DriftGame = (function () {
     const cx = G.x - Math.cos(R.yaw) * back, cz = G.y - Math.sin(R.yaw) * back;
     R.cam.position.set(cx + shx * .3, up + shy * .3, cz);
     R.cam.lookAt(G.x + Math.cos(R.yaw) * 70, 8, G.y + Math.sin(R.yaw) * 70);
-    R.cam.fov = 56 + Math.min(10, spd / 50); R.cam.updateProjectionMatrix();
+    R.cam.fov = 56 + Math.min(10, spd / 50) + 9 * (G.turboV || 0); R.cam.updateProjectionMatrix();
     Arcade3D.sunAt(R.sun, G.x, 0, G.y, 220, [-.5, 1, .35]);
     R.renderer.render(R.scene, R.cam);
     hud2D(G, ctx, W, H);
@@ -505,6 +521,15 @@ const DriftGame = (function () {
   }
 
   /* mini-mapa, zonas de toque, contagem e avisos (iguais em 2D e 3D) */
+  /* lâmpadas do semáforo pré-desenhadas na CPU: este degradê (foco desviado) desenhado
+     direto no canvas obrigava a gráfica a compilar um shader — 150 ms parado na partida */
+  const LAMP = {};
+  function lamp(col) {
+    if (LAMP[col]) return LAMP[col];
+    const c = document.createElement('canvas'); c.width = c.height = 104; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(2, 2);
+    const g = x.createRadialGradient(22, 21, 2, 26, 26, 26); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(26, 26, 26, 0, 6.3); x.fill(); return (LAMP[col] = c);
+  }
   function hud2D(G, ctx, W, H) {
     const tr = G.tr;
     /* mini-mapa */
@@ -536,10 +561,17 @@ const DriftGame = (function () {
       for (let i = 0; i < 3; i++) {
         const cx = bx + 34 + i * 50, cy = by + bh / 2, on = go || i < lit, col = go ? '#22c55e' : '#ef4444';
         ctx.fillStyle = '#0b0c10'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 6.3); ctx.fill();
-        if (on) { const g = ctx.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, 26); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 6.3); ctx.fill(); }
+        if (on) ctx.drawImage(lamp(col), cx - 26, cy - 26, 52, 52);
         else { ctx.fillStyle = '#3a1414'; ctx.beginPath(); ctx.arc(cx, cy, 15, 0, 6.3); ctx.fill(); }
       }
       ctx.restore();
+    }
+    /* carga do turbo, por baixo do carro */
+    if (G.started && !G.done && (G.driftCur > 1 || G.turbo > 0)) {
+      const w = 120, x = W / 2 - w / 2, y = H * .8, on = G.turbo > 0, k = on ? G.turbo / 1.7 : Math.min(1, G.driftCur / TURBO[2].at), tk = tierOf(G.driftCur);
+      ctx.fillStyle = 'rgba(8,10,16,.55)'; U.rr(ctx, x - 3, y - 3, w + 6, 12, 6); ctx.fill();
+      ctx.fillStyle = on ? G.turboC : tk >= 0 ? TURBO[tk].col : '#cbd5e1'; U.rr(ctx, x, y, Math.max(6, w * k), 6, 3); ctx.fill();
+      if (!on) { ctx.fillStyle = 'rgba(8,10,16,.8)'; TURBO.slice(0, 2).forEach(q => ctx.fillRect(x + w * q.at / TURBO[2].at, y, 2, 6)); }
     }
     if (G.wrong > .8) { ctx.fillStyle = '#fca5a5'; ctx.font = '800 22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('⟲ Sentido contrário!', W / 2, H * .3); }
     if (G.off && G.started && !G.done) { ctx.fillStyle = 'rgba(253,224,71,.85)'; ctx.font = '700 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Fora de pista', W / 2, H * .3 + 26); }
@@ -554,7 +586,8 @@ const DriftGame = (function () {
     modes: TRACKS.map(t => ({ id: t.id, icon: t.icon, name: t.name, desc: t.desc + ' 3 voltas.' })),
     how: [
       'Mantém premida a <b>metade esquerda</b> do ecrã para virar à esquerda e a <b>direita</b> para virar à direita (rato ou dedo; também ← →).',
-      'Virar a alta velocidade faz o carro <b>derrapar</b> — larga a tempo para endireitar. Derrapagens longas dão pontos.',
+      'Virar a alta velocidade faz o carro <b>derrapar</b> — larga a tempo para endireitar.',
+      'Segura a derrapagem até as rodas largarem <b>faíscas</b>: azul, laranja, roxo. Ao endireitar ganhas um <b>turbo</b> — quanto mais longa, maior.',
       'A relva abranda-te e as barreiras fazem-te ressaltar. Faz 3 voltas o mais depressa possível: ⭐⭐⭐ abaixo do tempo-alvo.',
       'O carro <b>fantasma</b> 👻 repete a tua melhor corrida nessa pista — tenta ganhar-lhe.',
     ],

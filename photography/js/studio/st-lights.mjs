@@ -64,7 +64,7 @@ export class StudioLight {
     this.slot = studio.takeSlot();
     this.spot = this.slot.spot;
     this.spot.shadow.bias = -0.00025;
-    this.spot.shadow.normalBias = 0.0025;
+    this.spot.shadow.normalBias = 0.012;
     this.spot.shadow.camera.near = 0.15;
     this.spot.shadow.camera.far = 14;
     this.target = this.slot.target;

@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 const sharp = createRequire(new URL('../photogen/', import.meta.url))('sharp');
-const [ENG = 'chromium', WARG = '1440', ONLY = ''] = process.argv.slice(2);
+const [ENG = 'chromium', WARG = '1440', ONLY = '', SHARD = '1/1'] = process.argv.slice(2);   /* sim aceita parte/total (ex.: 2/4): só reparte as cenas */
 const W = +WARG, MOBILE = W < 600, B = (process.env.XB_BASE || 'http://127.0.0.1:8321') + '/photography/';
 const SCR = TMP;
 const FILES = SCR + '/audit-files', DL = SCR + '/audit-dl'; fs.mkdirSync(DL, { recursive: true });
@@ -274,10 +274,11 @@ if (want('files')) {
 }
 
 /* ── 4. câmara escura: todas as cenas nos extremos ────────────────── */
-if (want('sim')) {
+if (want('sim') || want('coer')) {
   console.log('── câmara escura ──');
   await go('laboratorio/camara', 1500); await idle();
-  const ids = await page.evaluate(() => [...document.querySelectorAll('.dk-scene')].map(b => b.dataset.id));
+  const [sp, st] = SHARD.split('/').map(Number);
+  const ids = !want('sim') ? [] : (await page.evaluate(() => [...document.querySelectorAll('.dk-scene')].map(b => b.dataset.id))).filter((_, i) => i % st === sp - 1);
   const BAD = /NaN|undefined|Infinity|null|\[object|−−|--/;
   const read = () => page.evaluate(() => ({ reads: document.querySelector('.dk-reads').innerText, meter: document.querySelector('.dk-meter-t').textContent, hud: document.querySelector('.dk-hud-read').innerText.replace(/\s+/g, ' '),
     focus: document.querySelector('.dk-focus-v').textContent, n: document.querySelectorAll('.dk-read').length }));
@@ -318,9 +319,9 @@ if (want('sim')) {
     const c1 = await cv();
     if (c1.hash !== c0.hash) bad.push(id + ': "Como foi tirada" não devolve o original exato');
   }
-  ok(`${ids.length} cenas × extremos: sem NaN/undefined, sempre com leitura, repor = original`, !bad.length, bad.length ? bad.slice(0, 8) : { estados: nStates, piorEsperaMs: worst, acimaDe2500ms: slow });
+  if (ids.length) ok(`${ids.length} cenas × extremos: sem NaN/undefined, sempre com leitura, repor = original`, !bad.length, bad.length ? bad.slice(0, 8) : { estados: nStates, piorEsperaMs: worst, acimaDe2500ms: slow });
 
-  /* coerência nos píxeis, na cena de retrato */
+  if (want('coer')) {   /* coerência nos píxeis, na cena de retrato */
   await click('.dk-scene[data-id="lab-retrato"]'); await idle();
   const lumAt = async (k, v) => { await click('.dk-secs [data-act="reset"]'); await setRange(`.dk-dial[data-k="${k}"] input`, v); await idle(); return (await cv()).lum; };
   const mT = await dialMax('t'), iT = await page.evaluate(() => +document.querySelector('.dk-dial[data-k="t"] input').value);
@@ -355,6 +356,7 @@ if (want('sim')) {
   let tr = [];
   for (let i = 0; i < tries; i++) { await click(`.dk-try .dk-chip[data-i="${i}"]`); await idle(); tr.push(await page.evaluate(() => [document.querySelector('.dk-try .dk-chip[aria-pressed="true"]') ? 1 : 0, document.querySelector('.dk-try-why').hidden ? 0 : document.querySelector('.dk-try-why').textContent.length])); }
   ok(`as ${tries} experiências da cena aplicam-se e explicam-se`, tries > 0 && tr.every(t => t[0] && t[1] > 20), tr.length);
+  }
 }
 
 /* ── 5. corridas e estados inconsistentes ─────────────────────────── */

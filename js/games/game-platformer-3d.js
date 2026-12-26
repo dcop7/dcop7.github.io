@@ -565,6 +565,7 @@ const Platformer3DGame = (function () {
     const renderer = Arcade3D.attach(api.stage);
     const th = THEMES[G.L.theme];
     const { scene, sun, hemi } = Arcade3D.stdScene({ sky: th.hemiSky || '#eef6ff', ground: th.dirt, hemi: th.amb, sun: th.sun, sunI: 2.2, normalBias: .03 });
+    scene.userData.fx = { ao: 1, bloom: .22, thr: .9, sat: 1.06 };
     scene.fog = new THREE.Fog(th.fog, 34, 110);
     const cam = new THREE.PerspectiveCamera(55, 1, .1, 400);
     const R3 = { renderer, scene, cam, sun, objs: [], coins: [], movers: [], spin: [], fx: [], clouds: [], floaters: [] };

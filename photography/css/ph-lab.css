@@ -211,3 +211,64 @@ i.in-gh-b { background: #4f76b8; }
 
 /* iOS amplia a página ao focar um campo com letra abaixo de 16px */
 @media (max-width: 900px) { .in-sel { font-size: 16px; } }
+
+/* ── PhFov: comparador de distâncias focais (photo-fov.js) ── */
+ph-fov { display: block; scroll-margin-top: 80px; }
+.ph-eq-page > ph-fov { max-width: 980px; margin: 1rem 0 1.6rem; }
+.fov { container-type: inline-size; color: var(--dp-paper); }
+.fov-modes { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--dp-line); border-radius: 4px; overflow: hidden; margin-bottom: .8rem; }
+.fov-modes button { appearance: none; border: 0; background: transparent; color: var(--dp-dim); font: inherit; font-weight: 600; font-size: .92rem; padding: .6rem .8rem; min-height: 48px; cursor: pointer; text-align: left; }
+.fov-modes small { display: block; font-weight: 400; font-size: .78rem; }
+.fov-modes button[aria-checked="true"] { background: rgba(var(--dp-safe-rgb), .16); color: var(--dp-paper); box-shadow: inset 0 -2px var(--dp-safe); }
+.fov-main { display: grid; gap: .8rem; }
+.fov-photo { margin: 0; position: relative; }
+.fov-crop { display: block; position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 4px; background: #11151c; }
+.fov .fov-crop img, .fov-crop > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; transform-origin: 50% 50%; will-change: transform; }
+.fov-photo .fov-crop img { opacity: 0; transition: opacity .16s linear; }
+.fov-photo .fov-crop img.on { opacity: 1; }
+.fov-photo figcaption { position: absolute; left: .6rem; bottom: .6rem; display: flex; gap: .55rem; align-items: baseline; padding: .3rem .6rem; border-radius: 3px; background: rgba(8, 9, 11, .78); color: #f4efe4; }
+.fov-mm { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.fov-k { font-size: .82rem; }
+.fov-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; align-items: center; }
+.fov-plan svg { display: block; width: 100%; height: auto; max-height: none; border: 1px solid var(--dp-line); border-radius: 4px; background: rgba(127, 127, 127, .07); }
+.fov-wall { fill: rgba(127, 127, 127, .16); }
+.fov-cone { fill: rgba(var(--dp-safe-rgb), .26); stroke: var(--dp-safe); stroke-width: 1.4; }
+.fov-w { stroke: var(--dp-paper); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.fov-p { fill: var(--dp-paper); }
+.fov-cam { fill: var(--dp-paper); }
+.fov-num { margin: 0; display: grid; gap: .5rem; font-size: .84rem; color: var(--dp-dim); }
+.fov-num b { display: block; font-size: 1.2rem; color: var(--dp-paper); font-variant-numeric: tabular-nums; }
+.fov-ctl { margin: 1rem .8rem 0; }
+.fov-ctl input { appearance: none; -webkit-appearance: none; display: block; width: calc(100% + 24px); margin: 0 -12px; height: 32px; background: none; cursor: pointer; }
+.fov-ctl input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--dp-safe) var(--p), rgba(127, 127, 127, .4) var(--p)); }
+.fov-ctl input::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(127, 127, 127, .4); }
+.fov-ctl input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin: -10.5px 0; border-radius: 50%; background: var(--dp-safe); border: 0; }
+.fov-ctl input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--dp-safe); border: 0; }
+.fov-ticks { position: relative; height: 34px; }
+.fov-ticks button { position: absolute; transform: translateX(-50%); min-width: 34px; height: 32px; padding: 0; appearance: none; border: 0; background: none; color: var(--dp-dim); font: inherit; font-size: .82rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.fov-ticks button:hover { color: var(--dp-paper); }
+.fov-ticks button.on { color: var(--dp-safe); font-weight: 700; }
+.fov-say { margin: .5rem 0 0; min-height: 3em; }
+.fov-h { font-weight: 700; margin: 1rem 0 .15rem; }
+.fov-n { margin: 0 0 .6rem; color: var(--dp-dim); font-size: .88rem; }
+.fov-frames { position: relative; }
+.fov-frames img { display: block; width: 100%; height: auto; max-height: none; border-radius: 4px; }
+.fov-frames button { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); transform: translate(-50%, -50%); padding: 0; background: none; border: 1.5px solid rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); cursor: pointer; }
+.fov-frames button span { position: absolute; left: -1px; top: -1px; padding: 0 5px; background: rgba(8, 9, 11, .82); color: #f4efe4; font-size: .74rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.fov-frames button.on { border-color: var(--dp-safe); border-width: 2.5px; }
+.fov-frames button.on span { background: var(--dp-safe); color: #14110a; }
+.fov-strip { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.fov-strip button { appearance: none; padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; color: inherit; font: inherit; font-size: .82rem; cursor: pointer; text-align: left; overflow: hidden; }
+.fov-strip img { display: block; width: 100%; height: auto; max-height: none; }
+.fov-strip span { display: block; padding: .3rem .4rem; }
+.fov-strip button.on { border-color: var(--dp-safe); }
+.fov button:focus-visible, .fov input:focus-visible { outline: 2px solid var(--dp-safe); outline-offset: 2px; }
+@container (min-width: 620px) {
+  .fov-main { grid-template-columns: minmax(0, 1fr) 190px; }
+  .fov-side { grid-template-columns: 1fr; align-content: start; }
+  .fov-strip { grid-template-columns: repeat(4, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .fov-photo .fov-crop img { transition: none; } }
+.ph-detail-art.has-fov { background: none; max-width: 860px; overflow: visible; }
+.ph-detail-art.has-fov img { max-height: none; width: 100%; }
+.in-vis .fov-crop { max-width: 460px; margin-bottom: 1rem; }

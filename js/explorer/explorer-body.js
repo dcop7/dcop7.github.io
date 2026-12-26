@@ -45,7 +45,7 @@ const HumanBodyExplorer = (function () {
   /* Anatomical colours (the UI keeps each system's accent colour; the 3D
      model uses what the tissue actually looks like). */
   const REAL = {
-    esqueletico: 0xe7dcc6, muscular: 0xa8423b,
+    esqueletico: 0xd3c4a6, muscular: 0xa8423b,
     coracao: 0xa52f37, aorta: 0xc22f38, arterias: 0xc8303a, veias: 0x3b62b5, pulmonar: 0x7559c2,
     pulmoes: 0xe29b9b, traqueia: 0xe6d3bd, laringe: 0xdfc8ae, diafragma: 0xab4a44,
     cerebro: 0xe3b3a8, cerebelo: 0xd49c94, troncocerebral: 0xd7ae95,
@@ -65,9 +65,20 @@ const HumanBodyExplorer = (function () {
     trapezio: -0.02, grandedorsal: 0.03, ecm: -0.04, gluteo: 0.0, quadriceps: 0.05, isquiotibiais: -0.04,
     gemeos: 0.03, sartorio: 0.08, masseter: -0.02 };
 
+  /* camada de cada músculo: 0 à superfície, 1 intermédia, 2 profunda. "Descascar" esconde as de cima. */
+  const LAYER = { romboides: 1, serratil: 1, gluteo_medio: 1, braquial: 1, coifa: 1, isquiotibiais: 0, adutores: 1, pescoco: 1, eretores: 1, temporal: 1, perna_profundos: 2,
+    intercostais: 2, iliopsoas: 2, rotadores_anca: 2, musculos_mao: 2, musculos_pe: 2 };
+  const _layerOf = o => {
+    const p = o.userData.part || '', k = o.userData.key;
+    if (/internal oblique|soleus|pectoralis minor|vastus intermedius|flexor digitorum profundus|flexor pollicis longus|pronator quadratus|supinator|extensor (indicis|pollicis)|pterygoid|semimembranosus|adductor (brevis|minimus)/.test(p)) return /vastus|profundus|quadratus|supinator|pterygoid/.test(p) ? 2 : 1;
+    if (/transversus|multifidus|gluteus minimus|adductor magnus|longus colli|rectus capitis/.test(p)) return 2;
+    return LAYER[k] || 0;
+  };
+  let _peel = 0;                // 0 tudo · 1 sem a camada de fora · 2 só a profunda
+
   /* ── DOM / scene ── */
   let _host = null, _vp = null, _panel = null, _crumb = null, _searchInput = null, _labelsEl = null, _tipEl = null;
-  let _renderer = null, _scene = null, _camera = null, _raf = null, _envTex = null;
+  let _cine = null, _renderer = null, _scene = null, _camera = null, _raf = null, _envTex = null;
   let _mounted = false, _built = false;
 
   /* ── loaded model state ── */
@@ -136,7 +147,7 @@ const HumanBodyExplorer = (function () {
   function _material(sysId, key, col) {
     const base = { color: col.clone(), transparent: false, opacity: 1, envMapIntensity: 0.7 };
     if (sysId === 'esqueletico')
-      return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.58, metalness: 0, sheen: 0.25, sheenColor: new THREE.Color(0xfff4e0), sheenRoughness: 0.6 });
+      return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.62, metalness: 0, sheen: 0.15, sheenColor: new THREE.Color(0xfff4e0), sheenRoughness: 0.6 });
     if (sysId === 'muscular')
       return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.5, metalness: 0, sheen: 0.55, sheenColor: new THREE.Color(0xff9a8a), sheenRoughness: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.6 });
     if (key === 'olhos')
@@ -145,11 +156,79 @@ const HumanBodyExplorer = (function () {
     return new THREE.MeshPhysicalMaterial({ ...base, roughness: 0.42, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.35 });
   }
 
+  /* ── relevo procedural ──────────────────────────────────────────
+     Os modelos não têm UVs nem texturas. O pormenor é calculado no próprio
+     shader, em coordenadas do modelo: fibras ao longo de cada músculo (com o
+     tendão claro nas pontas), poros e matiz nos ossos, granulado húmido nos
+     órgãos. Desvanece com a distância para não cintilar. */
+  const GRAIN_GLSL = `
+    varying vec3 vMP; uniform vec3 uFa, uFb, uFc; uniform vec4 uF;  /* eixo, 2 transversais, (t0, 1/comprimento, tendão, freq) */
+    float gh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float gn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(gh(i), gh(i + vec3(1,0,0)), f.x), mix(gh(i + vec3(0,1,0)), gh(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(gh(i + vec3(0,0,1)), gh(i + vec3(1,0,1)), f.x), mix(gh(i + vec3(0,1,1)), gh(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+  const GRAIN_BODY = {
+    muscle: `vec3 q = vec3(dot(vMP, uFb), dot(vMP, uFc), dot(vMP, uFa));
+      float px = length(fwidth(vMP)), k1 = 1.0 - smoothstep(0.15, 0.6, px * uF.w), k2 = 1.0 - smoothstep(0.15, 0.6, px * uF.w * 3.1);
+      vec3 w = vec3(q.xy + (gn(vec3(q.xy * 3.0, q.z * 1.3)) - 0.5) * 0.05, q.z);
+      float f1 = gn(vec3(w.xy * uF.w, w.z * 0.8)), f2 = gn(vec3(w.xy * uF.w * 3.1, w.z * 3.0));
+      gH = ((f1 - 0.5) * 0.36 * k1 + (f2 - 0.5) * 0.30 * k2) / uF.w;
+      float t = (q.z - uF.x) * uF.y, e = min(t, 1.0 - t);
+      float td = uF.z * (1.0 - smoothstep(0.03, 0.17, e + (f1 - 0.5) * 0.07));
+      diffuseColor.rgb *= 1.0 + ((f1 - 0.5) * 0.55 * k1 + (f2 - 0.5) * 0.35 * k2) * (1.0 - td * 0.6);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.71, 0.60), td * 0.85);`,
+    bone: `float px = length(fwidth(vMP)), k1 = 1.0 - smoothstep(0.15, 0.6, px * 26.0), k2 = 1.0 - smoothstep(0.15, 0.6, px * 80.0);
+      float f0 = gn(vMP * 2.2), f1 = gn(vMP * 26.0), f2 = gn(vMP * 80.0);
+      gH = ((f1 - 0.5) * 0.006 * k1 + (f2 - 0.5) * 0.0028 * k2) * uF.z;
+      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.86, 0.76, 0.60), vec3(1.05, 1.03, 1.0), smoothstep(0.2, 0.75, f0 * 0.75 + f1 * 0.25)), 0.75 * uF.z);
+      diffuseColor.rgb *= 1.0 - smoothstep(0.66, 0.86, f2) * 0.22 * k2 * uF.z;`,
+    organ: `float px = length(fwidth(vMP)), k1 = 1.0 - smoothstep(0.15, 0.6, px * 14.0), k2 = 1.0 - smoothstep(0.15, 0.6, px * 46.0);
+      float f0 = gn(vMP * 3.0), f1 = gn(vMP * 14.0), f2 = gn(vMP * 46.0);
+      gH = (f1 - 0.5) * 0.008 * k1 + (f2 - 0.5) * 0.0022 * k2;
+      diffuseColor.rgb *= 0.86 + 0.22 * f0 + (f1 - 0.5) * 0.16 * k1;`,
+  };
+  function _grain(mat, type, amt, u) {
+    const U = u || { a: _V(0, 1, 0), b: _V(1, 0, 0), c: _V(0, 0, 1), f: new THREE.Vector4(0, 1, amt, 1) };
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uFa = { value: U.a }; sh.uniforms.uFb = { value: U.b }; sh.uniforms.uFc = { value: U.c }; sh.uniforms.uF = { value: U.f };
+      sh.vertexShader = 'varying vec3 vMP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMP = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = GRAIN_GLSL + '\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n float gH = 0.0; {' + GRAIN_BODY[type] + '}')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 R1 = cross(sy, normal), R2 = cross(normal, sx); float dt = dot(sx, R1);
+            vec3 gr = sign(dt) * (dFdx(gH) * R1 + dFdy(gH) * R2); normal = normalize(abs(dt) * normal - gr); }`);
+    };
+    mat.customProgramCacheKey = () => 'hb-' + type;
+  }
+  /* eixo das fibras: a direção principal de cada músculo (PCA). Os que são leques ou lâminas têm a direção à mão. */
+  const SHEET = { obliquos: 1, trapezio: 1, grandedorsal: 1, peitoral: 1, serratil: 1, intercostais: 1, mimica: 1, temporal: 1, abdominal: 1, coifa: 1, romboides: 1, gluteo: 1, gluteo_medio: 1 };
+  function _fibres(o, key) {
+    const pos = o.geometry.attributes.position, v = new THREE.Vector3(), pts = [];
+    o.updateWorldMatrix(true, false);
+    const st = Math.max(1, Math.floor(pos.count / 700));
+    for (let i = 0; i < pos.count; i += st) pts.push(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).clone());
+    const part = o.userData.part || '', sx = /left/i.test(part) ? 1 : -1;
+    let ax = _axis(pts); if (!ax) return;
+    let d = ax.dir.clone(), tendon = SHEET[key] ? 0 : 1;
+    if (key === 'peitoral' || key === 'grandedorsal') d = _V(sx, key === 'peitoral' ? 0.25 : 0.75, 0).normalize();
+    else if (/ascending|superior part of.*trap|descending/i.test(part)) d = _V(sx, /ascending/i.test(part) ? 0.8 : -0.8, 0).normalize();
+    else if (/external oblique/.test(part)) d = _V(-sx * 0.75, -1, 0.35).normalize();
+    else if (/internal oblique/.test(part)) d = _V(-sx * 0.75, 1, 0.35).normalize();
+    else if (/transversus/.test(part)) d = _V(1, 0, 0.3).normalize();
+    else if (key === 'intercostais') d = _V(sx * 0.4, 1, 0).normalize();
+    const b = _V(0, 0, 1).cross(d); if (b.lengthSq() < 1e-3) b.set(1, 0, 0); b.normalize();
+    const c = d.clone().cross(b).normalize();
+    let lo = Infinity, hi = -Infinity; pts.forEach(p => { const t = p.dot(d); if (t < lo) lo = t; if (t > hi) hi = t; });
+    if (ax.len < ax.r * 5) tendon = 0;
+    const F = new THREE.Vector4(lo, 1 / Math.max(1e-3, hi - lo), tendon, Math.min(60, 26 / Math.max(0.35, Math.min(1.4, ax.r * 3))));
+    _grain(o.material, 'muscle', 1, { a: d, b, c, f: F });
+  }
+
   function _colorFor(sysId, key) {
     if (sysId === 'muscular') {
       const c = new THREE.Color(REAL.muscular);
-      const k = MUSCLE_TINT[key] || 0;
-      c.offsetHSL(k * 0.25, k * 0.8, k * 0.9);
+      const k = MUSCLE_TINT[key] != null ? MUSCLE_TINT[key] : ((key.charCodeAt(0) * 7 + key.charCodeAt(key.length - 1) * 13 + key.length * 5) % 11 - 5) / 60;
+      c.offsetHSL(k * 0.12, k * 0.5, k * 0.9);
       return c;
     }
     const hex = REAL[key] ?? REAL[sysId];
@@ -176,11 +255,15 @@ const HumanBodyExplorer = (function () {
         grp.name = sysId;
         root.traverse(o => {
           if (!o.isMesh) return;
+          if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();   /* o GLB vem sem normais (metade do peso) */
           const key = _structureKeyOf(o);
           const kind = sysId === 'circulatorio' ? _vesselKind(o.userData.part || '') : null;
           const col = key === 'coronarias' && kind ? new THREE.Color(kind === 'V' ? REAL.veias : REAL.arterias) : _colorFor(sysId, key);
           _register(o, sysId, key, col);
           if (kind) o.userData.kind = kind;
+          if (sysId === 'muscular') { o.userData.layer = _layerOf(o); _fibres(o, key); }
+          else if (sysId === 'esqueletico') _grain(o.material, 'bone', key === 'cartilagem_costal' ? 0.4 : 1);
+          else if (sysId === 'digestivo' || sysId === 'respiratorio' || sysId === 'urinario' || key === 'coracao') _grain(o.material, 'organ', 1);
           /* the orbicularis is a thin sheet round the eye: translucent, so the eyeball and its muscles stay readable */
           if (key === 'palpebras') o.userData.alpha = 0.42;
         });
@@ -222,6 +305,7 @@ const HumanBodyExplorer = (function () {
       const mat = _shellMaterial();
       root.traverse(o => {
         if (!o.isMesh) return;
+        if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
         o.material = mat; o.renderOrder = 10;
         o.userData.key = 'tato'; o.userData.sys = 'sentidos'; o.userData.pickable = false; o.userData.shell = true;
         _shellMeshes.push(o);
@@ -1773,6 +1857,7 @@ const HumanBodyExplorer = (function () {
     _renderer.toneMapping = THREE.ACESFilmicToneMapping;
     _renderer.toneMappingExposure = 1.05;
     _vp.appendChild(_renderer.domElement);
+    try { if (window.GLCinema) _cine = GLCinema.create(THREE, _renderer); } catch (e) { _cine = null; }
 
     _scene = new THREE.Scene();
     /* soft studio reflections (no HDR download — generated room environment) */
@@ -1787,10 +1872,12 @@ const HumanBodyExplorer = (function () {
     _focus = _V(0, 8, 0);
     _focusT = _focus.clone();
 
-    _scene.add(new THREE.HemisphereLight(0xe4ecff, 0x2a1d1a, 0.55));
-    const key = new THREE.DirectionalLight(0xfff3e8, 1.6); key.position.set(9, 20, 18); _scene.add(key);
+    _scene.add(new THREE.HemisphereLight(0xe4ecff, 0x2a1d1a, 0.38));
+    const key = new THREE.DirectionalLight(0xfff3e8, 2.1); key.position.set(12, 21, 14); _scene.add(key);
     const fill = new THREE.DirectionalLight(0xa9c4ff, 0.5); fill.position.set(-16, 8, 10); _scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffd2c4, 0.9); rim.position.set(-4, 14, -18); _scene.add(rim);
+    const rim = new THREE.DirectionalLight(0xffd2c4, 1.3); rim.position.set(-4, 14, -18); _scene.add(rim);
+    /* as luzes acompanham a câmara: as costas ficam tão bem iluminadas como a frente */
+    _lights = [key, fill, rim].map(l => ({ l, r: Math.hypot(l.position.x, l.position.z), a: Math.atan2(l.position.x, l.position.z) }));
 
     _shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: _shadowTexture(), transparent: true, depthWrite: false }));
     _shadow.rotation.x = -Math.PI / 2; _shadow.position.y = 0.01; _shadow.scale.set(6, 3.2, 1);
@@ -1870,6 +1957,11 @@ const HumanBodyExplorer = (function () {
         if (!o.isMesh) return;
         const key = o.userData.key;
         const mat = o.material;
+        if (ghost && _curSys === 'muscular' && _peel) {   /* músculos descascados: o esqueleto aparece por baixo, sólido */
+          o.visible = !(_isolate && _selKey); o.userData.pickable = false; _setTransp(mat, false, 1, true);
+          if (mat.emissive) mat.emissive.setRGB(0, 0, 0);
+          return;
+        }
         if (ghost) {
           o.visible = _curSys !== 'muscular'; o.userData.pickable = false;
           _setTransp(mat, true, 0.075, false);
@@ -1880,6 +1972,7 @@ const HumanBodyExplorer = (function () {
         const selected = _selKey && key === _selKey;
         const hovered = !selected && _hoverKey && key === _hoverKey;
         let visible = sysActive;
+        if (sysId === 'muscular' && !all && o.userData.layer < _peel && !selected) visible = false;
         if (_isolate && _selKey) visible = selected;
         if (sysId === 'circulatorio' && _vesselFilter !== 'all' && o.userData.kind && o.userData.kind !== _vesselFilter) visible = false;
         o.visible = visible;
@@ -1915,6 +2008,7 @@ const HumanBodyExplorer = (function () {
     const tok = ++_selToken;
     _curSys = sysId; _selKey = null; _isolate = false; _xray = false; _autoX = false;
     if (sysId !== 'circulatorio') _vesselFilter = 'all';
+    _peel = 0;
     _highlightRail();
     _renderPanelSystem(sysId);
     _updateCrumb();
@@ -1929,7 +2023,7 @@ const HumanBodyExplorer = (function () {
     _setBusy(false);
     _applyView();
     _frameSystem(sysId, instant);
-    _anchors = {};
+    _anchors = {}; _occ = {};
     _renderPanelSystem(sysId);
   }
 
@@ -2138,6 +2232,11 @@ const HumanBodyExplorer = (function () {
       const on = b.dataset.tool === 'isolate' ? _isolate : _xray;
       b.disabled = !_selKey; b.classList.toggle('on', on && !!_selKey); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    const pl = _host.querySelector('[data-tool="peel"]');
+    if (pl) {
+      pl.hidden = _curSys !== 'muscular'; pl.classList.toggle('on', _peel > 0); pl.setAttribute('aria-pressed', _peel ? 'true' : 'false');
+      pl.querySelector('span').textContent = [_t('Peel layers', 'Descascar'), _t('Middle layer', 'Camada média'), _t('Deep layer', 'Camada funda')][_peel];
+    }
     const lb = _host.querySelector('[data-tool="labels"]');
     if (lb) { lb.classList.toggle('on', _labelsOn); lb.setAttribute('aria-pressed', _labelsOn ? 'true' : 'false'); }
   }
@@ -2160,6 +2259,48 @@ const HumanBodyExplorer = (function () {
     const a = pts.reduce((m, p) => p.distanceToSquared(target) < m.distanceToSquared(target) ? p : m, pts[0]);
     const size = box.getSize(new THREE.Vector3()).length();
     return (_anchors[key] = { p: a, size });
+  }
+  /* Etiquetas só do que se vê: desenha-se uma miniatura em que cada estrutura tem a
+     sua cor e lê-se que píxeis lhe pertencem. A âncora é o vértice visível mais perto
+     do centro da mancha, e só muda quando deixa de se ver, para a etiqueta não saltar. */
+  let _occSelf = false, _occ = {}, _occT = 0, _idRT = null;
+  const _cands = {}, _idMat = {}, ID_W = 256;
+  const _labelled = () => _curSys === 'muscular' || _curSys === 'esqueletico';
+  function _candsFor(key) {
+    if (_cands[key]) return _cands[key];
+    const ms = (_meshByKey[key] || []).filter(m => !m.userData.iris), out = [], v = new THREE.Vector3(), per = Math.max(6, Math.ceil(160 / Math.max(1, ms.length)));
+    ms.forEach(m => { const pos = m.geometry.attributes.position; m.updateWorldMatrix(true, false);
+      for (let i = 0; i < per; i++) out.push(v.fromBufferAttribute(pos, Math.floor(pos.count * (i + 0.5) / per)).applyMatrix4(m.matrixWorld).clone()); });
+    return (_cands[key] = out);
+  }
+  function _visibility() {
+    const keys = STRUCT.filter(s => s.system === _curSys && s.key !== 'tato').map(s => s.key); if (!keys.length) return;
+    const w = ID_W, h = Math.max(64, Math.round(ID_W / _camera.aspect));
+    if (!_idRT || _idRT.height !== h) { _idRT?.dispose(); _idRT = new THREE.WebGLRenderTarget(w, h); }
+    const swap = [];
+    Object.values(_sysGroup).forEach(g => { if (g.visible) g.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      const id = o.material.opacity > 0.5 ? keys.indexOf(o.userData.key) + 1 : -1;
+      if (id < 0) { swap.push([o, null]); o.visible = false; return; }
+      swap.push([o, o.material]);
+      o.material = _idMat[id] || (_idMat[id] = new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(id / 255, 0, 0, THREE.LinearSRGBColorSpace), toneMapped: false }));
+    }); });
+    const sh = _shell && _shell.visible, sd = _shadow.visible; if (_shell) _shell.visible = false; _shadow.visible = false;
+    _renderer.setRenderTarget(_idRT); _renderer.clear(); _renderer.render(_scene, _camera);
+    const buf = new Uint8Array(w * h * 4); _renderer.readRenderTargetPixels(_idRT, 0, 0, w, h, buf); _renderer.setRenderTarget(null);
+    swap.forEach(([o, m]) => { if (m) o.material = m; else o.visible = true; }); if (_shell) _shell.visible = sh; _shadow.visible = sd;
+    const n = new Array(keys.length + 1).fill(0), sx = n.slice(), sy = n.slice();
+    for (let y = 0, k = 0; y < h; y++) for (let x = 0; x < w; x++, k += 4) { const id = buf[k]; if (id) { n[id]++; sx[id] += x; sy[id] += y; } }
+    const v = new THREE.Vector3(), at = p => { v.copy(p).project(_camera); const x = (v.x * 0.5 + 0.5) * w, y = (v.y * 0.5 + 0.5) * h; return v.z < 1 && x >= 1 && y >= 1 && x < w - 1 && y < h - 1 ? [x, y, buf[((y | 0) * w + (x | 0)) * 4]] : null; };
+    keys.forEach((key, i) => {
+      const id = i + 1, was = _occ[key];
+      if (n[id] < 14) { _occ[key] = { p: null }; return; }
+      if (was && was.p) { const q = at(was.p); if (q && q[2] === id) return; }
+      const cx = sx[id] / n[id], cy = sy[id] / n[id]; let best = null, bd = Infinity;
+      for (const p of _candsFor(key)) { const q = at(p); if (!q || q[2] !== id) continue; const d = (q[0] - cx) ** 2 + (q[1] - cy) ** 2; if (d < bd) { bd = d; best = p; } }
+      _occ[key] = { p: best };
+    });
+    _labelsStale = true;
   }
   function _layoutLabels(force) {
     if (!_labelsEl) return;
@@ -2188,12 +2329,13 @@ const HumanBodyExplorer = (function () {
         el.addEventListener('click', e => { e.stopPropagation(); selectStructure(s.key); });
         _labelsEl.appendChild(el); made[s.key] = el;
       }
-      v.copy(a.p).project(_camera);
+      const oc = _labelled() ? _occ[s.key] : null, hid = oc !== null && !(oc && oc.p) && s.key !== _selKey;
+      v.copy(oc && oc.p ? oc.p : a.p).project(_camera);
       const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
       const left = x < W / 2;
       const lw = _nm(s).length * 6.6 + 30, lh = 22;
       const bx0 = left ? x - lw - 34 : x + 34, by0 = y - 34 - lh / 2;
-      let ok = v.z < 1 && x > 0 && x < W && y > 0 && y < H && bx0 > 2 && bx0 + lw < W - 2 && by0 > 2;
+      let ok = !hid && v.z < 1 && x > 0 && x < W && y > 0 && y < H && bx0 > 2 && bx0 + lw < W - 2 && by0 > 2;
       if (ok) for (const r of placed) if (bx0 < r[2] + 4 && bx0 + lw > r[0] - 4 && by0 < r[3] + 3 && by0 + lh > r[1] - 3) { ok = false; break; }
       if (ok) placed.push([bx0, by0, bx0 + lw, by0 + lh]);
       el.classList.toggle('off', !ok);
@@ -2321,7 +2463,9 @@ const HumanBodyExplorer = (function () {
   }
 
   /* ════════════════════════════ ANIMATION ══════════════════════════ */
+  let _lights = [];
   function _updateCamera() {
+    _lights.forEach(o => { o.l.position.x = Math.sin(o.a + _az) * o.r; o.l.position.z = Math.cos(o.a + _az) * o.r; });
     const sp = Math.sin(_pol), cp = Math.cos(_pol);
     _camera.position.set(_focus.x + _dist * sp * Math.sin(_az), _focus.y + _dist * cp, _focus.z + _dist * sp * Math.cos(_az));
     _camera.lookAt(_focus);
@@ -2335,7 +2479,7 @@ const HumanBodyExplorer = (function () {
     _dirty = true; _labelsStale = true;
   }
 
-  let _t0 = 0;
+  let _t0 = 0, _restN = 0;
   function _tick(ts) {
     _raf = requestAnimationFrame(_tick);
     const t = ts * 0.001; if (!_t0) _t0 = t; const dt = Math.min(0.05, t - _t0); _t0 = t;
@@ -2346,10 +2490,15 @@ const HumanBodyExplorer = (function () {
     _dist += (_distT - _dist) * lf;
     _focus.lerp(_focusT, lf);
     const moving = Math.abs(before - (_az + _pol + _dist + _focus.x + _focus.y + _focus.z)) > 1e-5;
+    /* visibilidade das etiquetas: 3×/s enquanto a câmara mexe e uma última vez quando para */
+    if (_labelsOn && _labelled() && _loaded.has(_curSys)) {
+      if (moving || (_dirty && !_occSelf) || _autoSpin) _restN = 1; _occSelf = false;
+      if (_restN && ts - _occT > 330) { _updateCamera(); _camera.updateMatrixWorld(); _visibility(); _occT = ts; _restN = 0; _dirty = true; _occSelf = true; }
+    }
     /* render on demand: only while something moves or changed */
     if (moving || _dirty || _autoSpin) {
       _updateCamera();
-      _renderer.render(_scene, _camera);
+      if (_cine) _cine.render(_scene, _camera, { ao: 1.25, aoR: 0.03, bloom: 0.12, thr: 0.9, vig: 0, sat: 1.04, con: 1.05 }); else _renderer.render(_scene, _camera);
       _layoutLabels(_dirty);
       _dirty = false;
     }
@@ -2363,6 +2512,7 @@ const HumanBodyExplorer = (function () {
     labels: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9l3 3-3 3H4z"/><path d="M8 17h12"/></svg>',
     xray: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 7v10M9 9h6M9 12h6M9 15h6"/></svg>',
     isolate: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
+    peel: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg>',
     reset: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
   };
 
@@ -2408,6 +2558,7 @@ const HumanBodyExplorer = (function () {
               </div>
               <div class="hb-tool-grp">
                 <button class="hb-tool" data-tool="labels" title="${_t('Labels', 'Etiquetas')}">${ICON.labels}<span>${_t('Labels', 'Etiquetas')}</span></button>
+                <button class="hb-tool" data-tool="peel" title="${_t('Remove the outer muscles, layer by layer', 'Tirar os músculos de fora, camada a camada')}" hidden>${ICON.peel}<span></span></button>
                 <button class="hb-tool" data-tool="xray" title="${_t('X-ray (select a part first)', 'Raio-X (escolhe uma parte)')}" disabled>${ICON.xray}<span>${_t('X-ray', 'Raio-X')}</span></button>
                 <button class="hb-tool" data-tool="isolate" title="${_t('Isolate (select a part first)', 'Isolar (escolhe uma parte)')}" disabled>${ICON.isolate}<span>${_t('Isolate', 'Isolar')}</span></button>
                 <button class="hb-tool" data-tool="reset" title="${_t('Reset view', 'Repor vista')}">${ICON.reset}</button>
@@ -2439,6 +2590,7 @@ const HumanBodyExplorer = (function () {
       if (b.dataset.view != null) { _setView(parseFloat(b.dataset.view)); return; }
       const t = b.dataset.tool;
       if (t === 'labels') { _labelsOn = !_labelsOn; try { localStorage.setItem('hb-labels', _labelsOn ? '1' : '0'); } catch (er) {} _labelsStale = true; _dirty = true; _syncToolbar(); }
+      else if (t === 'peel') { _peel = (_peel + 1) % 3; if (_selKey) _clearSelection(); _occ = {}; _applyView(); _syncToolbar(); }
       else if (t === 'xray' || t === 'isolate') _toggleMode(t);
       else if (t === 'reset') { _azT = 0.35; if (_selKey) _frameStructure(_selKey); else _frameSystem(_curSys); _autoSpin = !_selKey; }
     });

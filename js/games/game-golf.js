@@ -246,6 +246,7 @@ const GolfGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#f0fdf4', ground: '#14532d', hemi: 1.05, sunI: 2.5, normalBias: .6 });
+    scene.userData.fx = { ao: 1.15, bloom: .15, thr: .92 };
     scene.background = new THREE.Color('#1d4a2a');
     scene.fog = new THREE.Fog('#1d4a2a', 900, 1700);
     const cam = new THREE.PerspectiveCamera(38, 1, 10, 3000);

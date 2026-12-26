@@ -203,6 +203,7 @@ const SkyAceGame = (function () {
     const renderer = Arcade3D.attach(api.stage);
     renderer.toneMappingExposure = sky.exp;
     const scene = new THREE.Scene();
+    scene.userData.fx = { ao: .8, bloom: .5, thr: .86 };
     const env = Wd.skyEnv(renderer, sky);
     scene.environment = env;
     scene.fog = new THREE.Fog(sky.fog, sky.fogNear, sky.fogFar);

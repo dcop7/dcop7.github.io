@@ -6,7 +6,7 @@ const NeonShooterGame = (function () {
 
   /* UI strings live in games/neon-shooter/i18n.json (offline fallback below). */
   const FB_I18N = {
-    pt: { record:'Recorde', pts:'pts', play:'▶ Jogar', tip:'Move o rato / arrasta o dedo para voar<br>A tua nave dispara automaticamente', gameOver:'Fim de Jogo', wave:'Vaga', reached:'alcançada', enemies:'inimigos', maxCombo:'combo máx.', retry:'🔄 Jogar de Novo', menu:'Menu', paused:'Pausa', resume:'▶ Continuar' },
+    pt: { record:'Recorde', pts:'pts', play:'▶ Jogar', tip:'Move o rato / arrasta o dedo para voar<br>A tua nave dispara automaticamente<br>Rasar balas carrega a descarga: clica, Espaço ou segundo dedo', gameOver:'Fim de Jogo', wave:'Vaga', reached:'alcançada', enemies:'inimigos', maxCombo:'combo máx.', retry:'🔄 Jogar de Novo', menu:'Menu', paused:'Pausa', resume:'▶ Continuar' },
     en: { record:'Best', pts:'pts', play:'▶ Play', tip:'Move the mouse / drag to fly<br>Your ship fires automatically', gameOver:'Game Over', wave:'Wave', reached:'reached', enemies:'enemies', maxCombo:'max combo', retry:'🔄 Play Again', menu:'Menu', paused:'Paused', resume:'▶ Resume' },
   };
   const _has = typeof GameData !== 'undefined';
@@ -163,7 +163,24 @@ const NeonShooterGame = (function () {
     raf = requestAnimationFrame(loop);
   }
 
+  /* sacudir e parar um instante nos impactos: o golpe sente-se */
+  function kick(a, stop) { G.shk = Math.max(G.shk || 0, a); G.stop = Math.max(G.stop || 0, stop || 0); }
+  /* descarga: rasar balas e abater inimigos enche a barra; clique / Espaço / segundo dedo limpa o ecrã */
+  function charge(v) { const was = G.nova; G.nova = Math.min(1, (G.nova || 0) + v); if (was < 1 && G.nova >= 1) floatScore(G.px, G.py - 40, 'Descarga pronta!'); }
+  function fireNova() {
+    if (!G || !G.running || G.paused || !(G.nova >= 1)) return;
+    G.nova = 0; G.wavefx = { x: G.px, y: G.py, r: 0 }; G.invTimer = Math.max(G.invTimer, .8); kick(14, .08);
+    G.score += G.eBullets.length * 5;
+    G.eBullets.forEach(b => spawnHit(b.x, b.y, '#a5f3fc')); G.eBullets = [];
+    G.enemies.forEach(e => { if (e._dead || e.y < -10) return; e.hp -= 6; if (e.hp <= 0) killEnemy(e, true); else spawnHit(e.x, e.y, e.color); });
+    if (G.boss && G.bossActive) { G.boss.hp -= 14; if (G.boss.hp <= 0) killBoss(); }
+  }
+
   function update(dt) {
+    G.shk = Math.max(0, (G.shk || 0) - dt * 40);
+    if (G.wavefx) { G.wavefx.r += dt * 1500; if (G.wavefx.r > Math.hypot(W, H)) G.wavefx = null; }
+    if (G.stop > 0) { G.stop -= dt; return; }
+    G.drone = Math.max(0, (G.drone || 0) - dt);
     G.invTimer = Math.max(0, G.invTimer - dt);
     G.fireTimer = Math.max(0, G.fireTimer - dt);
     if (G.weaponTimer > 0) { G.weaponTimer -= dt; if (G.weaponTimer <= 0) G.weapon = 'normal'; }
@@ -197,6 +214,7 @@ const NeonShooterGame = (function () {
       if (G.invTimer <= 0 && dist(b.x, b.y, G.px, G.py) < 14) {
         hitPlayer(); return false;
       }
+      if (!b.graze && dist(b.x, b.y, G.px, G.py) < 34) { b.graze = true; charge(.05); G.score += 5; G.parts.push({ x: (b.x + G.px) / 2, y: (b.y + G.py) / 2, vx: 0, vy: 0, life: .2, color: '#a5f3fc', size: 5 }); }
       return true;
     });
 
@@ -261,8 +279,9 @@ const NeonShooterGame = (function () {
 
   function spawnBullet() {
     const spd = -620;
+    if (G.drone > 0) [-34, 34].forEach(o => G.bullets.push({ x: G.px + o, y: G.py + 6, vx: 0, vy: spd, dmg: 1, color: '#a5f3fc' }));
     if (G.weapon === 'spread') {
-      [-12,0,12].forEach(dx => G.bullets.push({x:G.px+dx, y:G.py-10, vx:dx*8, vy:spd, dmg:1, color:'#00ffff'}));
+      (G.wlv > 1 ? [-20,-10,0,10,20] : [-12,0,12]).forEach(dx => G.bullets.push({x:G.px+dx, y:G.py-10, vx:dx*8, vy:spd, dmg:1, color:'#00ffff'}));
     } else {
       G.bullets.push({x:G.px, y:G.py-10, vx:0, vy:spd, dmg:1, color:'#00ffff'});
     }
@@ -276,9 +295,20 @@ const NeonShooterGame = (function () {
       return;
     }
     G.spawnTimer = (0.6 - Math.min(0.45, G.wave * 0.04)) * DF().spawn;
+    const types = ['basic', 'zigzag', 'fast', 'circle'], t = types[Math.floor(Math.random() * Math.min(G.wave, types.length))];
+    /* esquadrilhas: em V, em linha ou em serpente; valem um bónus se caírem todas */
+    if (Math.random() < .42 && t !== 'circle' && G.spawnMax - G.spawnCount >= 4) {
+      const shape = ['v', 'fila', 'cobra'][Math.floor(Math.random() * 3)], n = Math.min(5, G.spawnMax - G.spawnCount), sq = { n, left: n }, gap = Math.min(46, (W - 80) / n);
+      const cx0 = 40 + gap * n / 2 + Math.random() * Math.max(0, W - 80 - gap * n);
+      for (let i = 0; i < n; i++) {
+        const k = i - (n - 1) / 2; spawnEnemy(shape === 'cobra' ? 'basic' : t);
+        const e = G.enemies[G.enemies.length - 1]; e.sq = sq;
+        e.x = e.origX = shape === 'cobra' ? cx0 : cx0 + k * gap; e.y = shape === 'v' ? -20 - Math.abs(k) * 26 : shape === 'fila' ? -20 : -20 - i * 38;
+        if (shape === 'cobra') e.snake = 60 + Math.min(70, W * .12);
+      }
+      G.spawnCount += n; G.spawnTimer *= 2.6; return;
+    }
     G.spawnCount++;
-    const types = ['basic','basic','zigzag','circle','fast'];
-    const t = G.wave < 3 ? 'basic' : types[Math.floor(Math.random()*Math.min(G.wave+1, types.length))];
     spawnEnemy(t);
   }
 
@@ -297,6 +327,7 @@ const NeonShooterGame = (function () {
     e.timer += dt;
     if (e.type === 'basic' || e.type === 'fast') {
       e.y += e.vy * dt;
+      if (e.snake) e.x = Math.max(16, Math.min(W - 16, e.origX + Math.sin(e.y / 70) * e.snake));
     } else if (e.type === 'zigzag') {
       e.x += Math.sin(e.timer * 2.5) * 90 * dt;
       e.y += e.vy * dt;
@@ -320,8 +351,10 @@ const NeonShooterGame = (function () {
     G.eBullets.push({ x:e.x, y:e.y, vx:dx/l*spd, vy:dy/l*spd, color:'#ff4444' });
   }
 
-  function killEnemy(e) {
-    e._dead = true;
+  function killEnemy(e, nova) {
+    if (e._dead) return;
+    e._dead = true; if (nova !== true) charge(.035);
+    if (e.sq && --e.sq.left === 0) { const b = e.sq.n * 20 * G.wave; G.score += b; floatScore(e.x, e.y - 22, 'Esquadrilha +' + b); spawnPower(e.x, e.y); }
     G.killCount++;
     const now = performance.now();
     if (now - G.lastKillTime < 1200) G.combo = Math.min(16, G.combo + 1);
@@ -338,7 +371,7 @@ const NeonShooterGame = (function () {
   function hitPlayer() {
     if (G.invTimer > 0) return;
     if (G.shield > 0) { G.shield = 0; G.invTimer = 1.5; spawnExplosion(G.px, G.py, '#00ffff'); return; }
-    G.lives--; G.invTimer = 2; G.combo = 1;
+    G.lives--; G.invTimer = 2; G.combo = 1; kick(16, .09); G.eBullets = G.eBullets.filter(b => dist(b.x, b.y, G.px, G.py) > 130);
     spawnExplosion(G.px, G.py, '#ffffff');
     if (G.lives <= 0) { setTimeout(gameOver, 400); }
   }
@@ -346,7 +379,8 @@ const NeonShooterGame = (function () {
   function applyPower(type) {
     showPowerBadge(type);
     if (type === 'shield') { G.shield = 1; }
-    if (type === 'spread') { G.weapon = 'spread'; G.weaponTimer = 8; }
+    if (type === 'spread') { G.wlv = G.weapon === 'spread' ? 2 : 1; G.weapon = 'spread'; G.weaponTimer = 8; }
+    if (type === 'drone') { G.drone = 12; }
     if (type === 'rapid')  { G.weapon = 'rapid';  G.weaponTimer = 6; }
     if (type === 'bomb')   { G.enemies.forEach(e => killEnemy(e)); }
   }
@@ -355,7 +389,7 @@ const NeonShooterGame = (function () {
     const el = root.querySelector('.ns-ui');
     const old = el?.querySelector('.ns-power-badge');
     if (old) old.remove();
-    const map = {shield:'🛡️ Escudo ativo', spread:'💥 Tiro triplo', rapid:'⚡ Tiro rápido', bomb:'💣 Bomba!'};
+    const map = {shield:'🛡️ Escudo ativo', spread:'💥 Tiro triplo', rapid:'⚡ Tiro rápido', bomb:'💣 Bomba!', drone:'🛰️ Dois ajudantes'};
     if (!el) return;
     const d = document.createElement('div'); d.className = 'ns-power-badge';
     d.textContent = map[type] || type;
@@ -363,7 +397,7 @@ const NeonShooterGame = (function () {
   }
 
   function spawnPower(x, y) {
-    const types = ['shield','spread','rapid','bomb'];
+    const types = ['shield','spread','rapid','bomb','drone'];
     G.powerups.push({ x, y, type: types[Math.floor(Math.random()*types.length)], rot: 0 });
   }
 
@@ -408,6 +442,7 @@ const NeonShooterGame = (function () {
     b.ft -= dt;
     if (b.ft <= 0) {
       // Boss fire pattern
+      if (b.hp < b.maxHp * .75 && b.phase < 1) b.phase = 1;
       if (b.phase === 0) { for (let i=0;i<3;i++) { const a = Math.PI/2 + (i-1)*0.3; G.eBullets.push({x:b.x,y:b.y+b.r,vx:Math.cos(a)*140,vy:Math.sin(a)*140,color:'#ff3333'}); } b.ft = 1.2; }
       if (b.phase === 1) { for (let i=0;i<6;i++) { const a = (i/6)*Math.PI*2; G.eBullets.push({x:b.x,y:b.y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,color:'#ff6600'}); } b.ft = 0.8; }
       if (b.hp < b.maxHp/2 && b.phase < 2) b.phase = 2;
@@ -422,6 +457,8 @@ const NeonShooterGame = (function () {
   }
 
   function killBoss() {
+    if (!G.boss) return;
+    kick(26, .22); G.eBullets = [];
     spawnExplosion(G.boss.x, G.boss.y, '#ff3333');
     spawnExplosion(G.boss.x-30, G.boss.y+20, '#ff6600');
     spawnExplosion(G.boss.x+30, G.boss.y-20, '#ffdd00');
@@ -480,6 +517,7 @@ const NeonShooterGame = (function () {
     const renderer = Arcade3D.attach(host);
     cv.style.position = 'relative'; cv.style.zIndex = '1';
     const { scene, sun } = Arcade3D.stdScene({ sky: '#c4b5fd', ground: '#0b0322', hemi: .85, sun: '#e0f2fe', sunI: 1.8, fillC: '#f0abfc', fillI: .6, shadow: false });
+    scene.userData.fx = { ao: .6, bloom: 1.15, thr: .42, vig: .28 };
     const cam = new THREE.PerspectiveCamera(50, 1, 10, 6000);
     /* estrelas em 3 camadas de profundidade */
     const layers = [0, 1, 2].map(k => {
@@ -593,8 +631,10 @@ const NeonShooterGame = (function () {
     }
     G.bullets.forEach(b => { const m = P.get('pb', () => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CapsuleGeometry(2.4, 12, 4, 8), new THREE.MeshBasicMaterial({ color: '#e0ffff' })); g.add(c); const s2 = new THREE.Sprite(Arcade3D.glowSprite('#00ffff')); s2.scale.set(22, 34, 1); g.add(s2); return g; }); m.position.set(X(b.x), Y(b.y), 2); m.rotation.z = Math.atan2(b.vx, -b.vy); });
     G.eBullets.forEach(b => { const m = P.get('eb:' + b.color, () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(4.5, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff1f2' }))); const s2 = new THREE.Sprite(Arcade3D.glowSprite(b.color)); s2.scale.set(26, 26, 1); g.add(s2); return g; }); m.position.set(X(b.x), Y(b.y), 1); });
-    G.powerups.forEach(p => { const m = P.get('pw:' + p.type, () => { const g = new THREE.Group(); const box = new THREE.Mesh(Arcade3D.roundBox(.3), new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#ca8a04', emissiveIntensity: .5, metalness: .4, roughness: .2, transparent: true, opacity: .55 })); box.scale.setScalar(24); g.add(box); const ic = new THREE.Sprite(new THREE.SpriteMaterial({ map: Arcade3D.emojiTex({ shield: '🛡️', spread: '💥', rapid: '⚡', bomb: '💣' }[p.type] || '⭐', 64), depthTest: false })); ic.scale.set(20, 20, 1); ic.position.z = 14; g.add(ic); return g; }); m.position.set(X(p.x), Y(p.y), 0); m.children[0].rotation.set(t * 1.5, t * 2, 0); });
+    G.powerups.forEach(p => { const m = P.get('pw:' + p.type, () => { const g = new THREE.Group(); const box = new THREE.Mesh(Arcade3D.roundBox(.3), new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#ca8a04', emissiveIntensity: .5, metalness: .4, roughness: .2, transparent: true, opacity: .55 })); box.scale.setScalar(24); g.add(box); const ic = new THREE.Sprite(new THREE.SpriteMaterial({ map: Arcade3D.emojiTex({ shield: '🛡️', spread: '💥', rapid: '⚡', bomb: '💣', drone: '🛰️' }[p.type] || '⭐', 64), depthTest: false })); ic.scale.set(20, 20, 1); ic.position.z = 14; g.add(ic); return g; }); m.position.set(X(p.x), Y(p.y), 0); m.children[0].rotation.set(t * 1.5, t * 2, 0); });
+    if (G.drone > 0) [-34, 34].forEach(o => { const m = P.get('drn', () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.OctahedronGeometry(7), new THREE.MeshStandardMaterial({ color: '#a5f3fc', emissive: '#0891b2', emissiveIntensity: .7, metalness: .6, roughness: .25, flatShading: true }))); const s2 = new THREE.Sprite(Arcade3D.glowSprite('#22d3ee')); s2.scale.set(34, 34, 1); s2.material.opacity = .5; g.add(s2); return g; }); m.position.set(X(G.px + o), Y(G.py + 8 + Math.sin(t * 5 + o) * 3), 0); m.rotation.y = t * 4; });
     P.end();
+    if (G.shk > 0) { R.cam.position.x += (Math.random() - .5) * G.shk; R.cam.position.y += (Math.random() - .5) * G.shk; }
     R.renderer.render(R.scene, R.cam);
   }
   function U_clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -603,7 +643,7 @@ const NeonShooterGame = (function () {
     if (R3) {
       cx.clearRect(0, 0, W, H);
       render3D();
-      drawParticles();
+      drawParticles(); drawNova();
       /* barras de vida dos inimigos por cima (2D) */
       G.enemies.forEach(e => { if (e.hp > 1) { const full = 1 + Math.floor(G.wave / 3) + (e.type === 'circle' ? 3 : e.type === 'zigzag' ? 2 : 0); cx.fillStyle = 'rgba(0,0,0,.5)'; cx.fillRect(e.x - e.r, e.y - e.r - 14, e.r * 2, 4); cx.fillStyle = e.color; cx.fillRect(e.x - e.r, e.y - e.r - 14, e.r * 2 * Math.min(1, e.hp / full), 4); } });
       return;
@@ -611,7 +651,14 @@ const NeonShooterGame = (function () {
     cx.clearRect(0, 0, W, H);
     cx.fillStyle = '#000011'; cx.fillRect(0, 0, W, H);
     drawStars(); drawPowerups(); drawBoss();
-    drawEnemies(); drawPlayer(); drawBullets(); drawParticles();
+    drawEnemies(); drawPlayer(); drawBullets(); drawParticles(); drawNova();
+  }
+
+  function drawNova() {
+    if (G.wavefx) { const f = G.wavefx, k = 1 - f.r / Math.hypot(W, H); cx.globalCompositeOperation = 'lighter'; cx.strokeStyle = `rgba(103,232,249,${k})`; cx.lineWidth = 6 + 30 * k; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.stroke(); cx.strokeStyle = `rgba(255,255,255,${k})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.stroke(); cx.globalCompositeOperation = 'source-over'; }
+    const w = 128, x = 14, y = H - 20, full = G.nova >= 1;
+    cx.fillStyle = 'rgba(255,255,255,.14)'; cx.fillRect(x, y, w, 6); cx.fillStyle = full ? '#fff' : '#22d3ee'; cx.fillRect(x, y, w * (G.nova || 0), 6);
+    cx.font = '700 12px system-ui'; cx.textAlign = 'left'; cx.fillStyle = full ? '#a5f3fc' : 'rgba(255,255,255,.7)'; cx.fillText(full ? (matchMedia('(pointer: coarse)').matches ? 'Descarga: toca com outro dedo' : 'Descarga: clica ou Espaço') : 'Descarga', x, y - 7);
   }
 
   function glow(color, blur) { cx.shadowColor = color; cx.shadowBlur = blur; }
@@ -704,7 +751,7 @@ const NeonShooterGame = (function () {
   function drawPowerups() {
     G.powerups.forEach(p => {
       cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot||0);
-      const map = {shield:'🛡️',spread:'💥',rapid:'⚡',bomb:'💣'};
+      const map = {shield:'🛡️',spread:'💥',rapid:'⚡',bomb:'💣',drone:'🛰️'};
       cx.font = '20px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
       glow('#ffdd00', 16); cx.fillText(map[p.type]||'⭐', 0, 0);
       noGlow(); cx.restore();
@@ -736,14 +783,16 @@ const NeonShooterGame = (function () {
     cx.globalCompositeOperation = 'source-over';
   }
 
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && G && G.running && root && root.isConnected && root.getClientRects().length) { e.preventDefault(); fireNova(); } });
   function setupControls() {
     const host = root.querySelector('.ns-host');
     host.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
     /* toque: arrasto relativo — a nave mexe-se como o dedo, sem ficar tapada por ele */
     let t0 = null;
+    host.addEventListener('mousedown', e => { if (!e.target.closest('button')) fireNova(); });
     host.addEventListener('touchstart', e => {
       if (e.target.closest('button')) return;
-      e.preventDefault(); touching = true; const t = e.touches[0];
+      e.preventDefault(); if (e.touches.length > 1) { fireNova(); return; } touching = true; const t = e.touches[0];
       t0 = { x: t.clientX, y: t.clientY, sx: G ? G.px : mx, sy: G ? G.py : my };
     }, {passive:false});
     host.addEventListener('touchmove',  e => {

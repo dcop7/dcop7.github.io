@@ -39,6 +39,7 @@ const MilkyWayExplorer = (function () {
   function starBaseR(o) { return Math.max(0.85, Math.min(4.6, 0.85 + Math.log10(1 + (o.radiusSun || 1)) * 1.15)); }
 
   /* ── State ── */
+  let _cine = null;   /* brilho do núcleo e das nebulosas (js/core/gl-cinema.js) */
   let _renderer = null, _scene = null, _camera = null, _raf = null;
   let _mounted = false, _container = null, _glowTex = null;
   let _markers = [];          /* {mesh, data, cat, tier, labelEl, halo, detail} */
@@ -179,6 +180,7 @@ const MilkyWayExplorer = (function () {
     _q = _quality();
     _renderer = new THREE.WebGLRenderer({ antialias: _q >= 0.7, alpha: false });
     _renderer.setPixelRatio(_pixelRatio());
+    _cine = window.GLCinema ? GLCinema.create(THREE, _renderer) : null;
     _renderer.setSize(W, H);
     _renderer.setClearColor(0x070912, 1);
     viewport.appendChild(_renderer.domElement);
@@ -566,7 +568,7 @@ const MilkyWayExplorer = (function () {
       _fx += (_fxT - _fx) * lf; _fy += (_fyT - _fy) * lf; _fz += (_fzT - _fz) * lf;
       _updateCamera();
       if ((_labelFrame++ % 3) === 0) _layoutLabels();
-      _renderer.render(_scene, _camera);
+      if (_cine) _cine.render(_scene, _camera, { ao: 0, bloom: .45, thr: .7, vig: .14, sat: 1.08, con: 1.03 }); else _renderer.render(_scene, _camera);
     }
     _raf = requestAnimationFrame(tick);
   }

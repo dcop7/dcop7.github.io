@@ -9,6 +9,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/airbnb.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/alfaromeo.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -414,6 +423,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/dropbox.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/drupal.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -424,6 +442,24 @@
   },
   {
     "file": "quizzes/assets/icons/ducati.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/duolingo.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/ebay.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -451,6 +487,15 @@
   },
   {
     "file": "quizzes/assets/icons/elixir.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/epicgames.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -676,6 +721,24 @@
   },
   {
     "file": "quizzes/assets/icons/googlechrome.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/googlemaps.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/googleplay.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1098,6 +1161,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/mcdonalds.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/mclaren.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -1171,6 +1243,15 @@
   },
   {
     "file": "quizzes/assets/icons/neovim.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/netflix.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1341,6 +1422,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/paypal.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/perl.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -1360,6 +1450,24 @@
   },
   {
     "file": "quizzes/assets/icons/php.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/pinterest.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/playstation.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1584,6 +1692,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/roblox.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/rollsroyce.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -1612,6 +1729,15 @@
   },
   {
     "file": "quizzes/assets/icons/rust.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/ryanair.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1656,6 +1782,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/shazam.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/signal.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -1683,7 +1818,25 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/snapchat.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/solid.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/soundcloud.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1720,6 +1873,15 @@
   },
   {
     "file": "quizzes/assets/icons/stackoverflow.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/starbucks.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1836,6 +1998,15 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/tiktok.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/torbrowser.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
@@ -1863,7 +2034,25 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/twitch.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/typescript.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/uber.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -1945,6 +2134,15 @@
   },
   {
     "file": "quizzes/assets/icons/vim.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/vimeo.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -2106,7 +2304,25 @@
     "classification": "SAFE"
   },
   {
+    "file": "quizzes/assets/icons/youtube.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "quizzes/assets/icons/zig.svg",
+    "type": "svg",
+    "source": "Simple Icons (simpleicons.org)",
+    "license": "CC0-1.0",
+    "attribution": "none required",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "quizzes/assets/icons/zoom.svg",
     "type": "svg",
     "source": "Simple Icons (simpleicons.org)",
     "license": "CC0-1.0",
@@ -4707,7 +4923,61 @@
     "classification": "SAFE"
   },
   {
+    "file": "assets/planets/earth-day-2k.jpg",
+    "type": "texture",
+    "source": "Solar System Scope (solarsystemscope.com)",
+    "license": "CC BY 4.0",
+    "attribution": "Solar System Scope",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/planets/earth-day-4k.jpg",
+    "type": "texture",
+    "source": "Solar System Scope (solarsystemscope.com)",
+    "license": "CC BY 4.0",
+    "attribution": "Solar System Scope",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/planets/earth-lights-2k.jpg",
+    "type": "texture",
+    "source": "Solar System Scope (solarsystemscope.com)",
+    "license": "CC BY 4.0",
+    "attribution": "Solar System Scope",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/planets/earth-lights-4k.jpg",
+    "type": "texture",
+    "source": "Solar System Scope (solarsystemscope.com)",
+    "license": "CC BY 4.0",
+    "attribution": "Solar System Scope",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
     "file": "assets/planets/earth-night.jpg",
+    "type": "texture",
+    "source": "Solar System Scope (solarsystemscope.com)",
+    "license": "CC BY 4.0",
+    "attribution": "Solar System Scope",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/planets/earth-relief-2k.jpg",
+    "type": "texture",
+    "source": "Solar System Scope (solarsystemscope.com)",
+    "license": "CC BY 4.0",
+    "attribution": "Solar System Scope",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/planets/earth-relief-4k.jpg",
     "type": "texture",
     "source": "Solar System Scope (solarsystemscope.com)",
     "license": "CC BY 4.0",
@@ -4851,7 +5121,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/subject.glb",
+    "file": "assets/models/studio/artur/subject.glb",
     "type": "model",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4860,7 +5130,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/brows.webp",
+    "file": "assets/models/studio/artur/tex/brows.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4869,7 +5139,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/clothes-ao.webp",
+    "file": "assets/models/studio/artur/tex/clothes-ao.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4878,7 +5148,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/clothes-n.webp",
+    "file": "assets/models/studio/artur/tex/clothes-n.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4887,7 +5157,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/clothes.webp",
+    "file": "assets/models/studio/artur/tex/clothes.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4896,7 +5166,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/eye.webp",
+    "file": "assets/models/studio/artur/tex/eye.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4905,7 +5175,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/hair.webp",
+    "file": "assets/models/studio/artur/tex/hair.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4914,7 +5184,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/lashes.webp",
+    "file": "assets/models/studio/artur/tex/lashes.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4923,7 +5193,7 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/shoes.webp",
+    "file": "assets/models/studio/artur/tex/shoes.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4932,7 +5202,214 @@
     "classification": "SAFE"
   },
   {
-    "file": "assets/models/studio/tex/skin.webp",
+    "file": "assets/models/studio/artur/tex/skin-n.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/artur/tex/skin.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/subject.glb",
+    "type": "model",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/brows.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/clothes-ao.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/clothes-n.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/clothes.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/eye.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/hair.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/lashes.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/shoes.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/skin-n.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/davi/tex/skin.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/subject.glb",
+    "type": "model",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/brows.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/clothes-ao.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/clothes-n.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/clothes.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/eye.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/hair.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/lashes.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/shoes.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/skin-n.webp",
+    "type": "texture",
+    "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
+    "license": "CC0-1.0",
+    "attribution": "none required (credited in CREDITS.md)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "file": "assets/models/studio/ines/tex/skin.webp",
     "type": "texture",
     "source": "MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/",
     "license": "CC0-1.0",
@@ -4960,10 +5437,28 @@
   },
   {
     "type": "remote",
-    "file": "{s}.basemaps.cartocdn.com/* (voyager/dark_matter/dark_all/light_all)",
-    "source": "CARTO + OpenStreetMap",
-    "license": "OSM ODbL data + CARTO Basemaps (free, attribution required)",
-    "attribution": "© OpenStreetMap © CARTO (shown on map)",
+    "file": "tile.openstreetmap.org/* + server.arcgisonline.com basemaps (js/core/basemaps.js)",
+    "source": "OpenStreetMap + Esri",
+    "license": "OSM ODbL tiles + Esri basemaps (free, attribution required)",
+    "attribution": "© OpenStreetMap / © Esri (shown on map)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "type": "remote",
+    "file": "assets/planets/earth-relief-*.jpg",
+    "source": "NOAA NCEI ETOPO1 (tools/earth/bake-relief.py)",
+    "license": "Public domain (NOAA)",
+    "attribution": "NOAA ETOPO1 (credited in the explorer)",
+    "verified": true,
+    "classification": "SAFE"
+  },
+  {
+    "type": "remote",
+    "file": "assets/planets/earth-day-*.jpg, earth-lights-*.jpg",
+    "source": "NASA GIBS (Blue Marble / VIIRS Black Marble)",
+    "license": "Public domain (NASA)",
+    "attribution": "NASA GIBS (credited in the explorer)",
     "verified": true,
     "classification": "SAFE"
   },
@@ -5015,43 +5510,5 @@
     "verified": false,
     "classification": "REMOVED",
     "note": "Removed in this audit — replaced by a solid colour + generated 3D starfield."
-  },
-  {
-    "file": "productivity/icon.svg",
-    "type": "svg",
-    "source": "original (this repository)",
-    "license": "project-owned / public-domain shapes",
-    "attribution": "none",
-    "verified": true,
-    "classification": "SAFE",
-    "note": "Diogo Productivity app icon: isometric 2×2×2 cube of blocks (the system) with the front block sliding out in coral (the action you take today); SVG generated by code (nov/2026, redesigned 15 nov)."
-  },
-  {
-    "file": "productivity/icon-192.png, productivity/icon-512.png, productivity/icon-maskable-512.png",
-    "type": "png",
-    "source": "original (this repository) — rasterised from productivity/icon.svg with sharp (tools/photogen/_prod-icons.mjs)",
-    "license": "project-owned",
-    "attribution": "none",
-    "verified": true,
-    "classification": "SAFE"
-  },
-  {
-    "file": "productivity/js/pr-mock.js + css/pr-mock.css (recreated app \"prints\": paper notebook, task app, Notion-, Obsidian- and calendar-style screens, drawn in HTML/CSS)",
-    "type": "svg-inline",
-    "source": "original (this repository), generated by code",
-    "license": "project-owned",
-    "attribution": "none",
-    "verified": true,
-    "classification": "SAFE",
-    "note": "No screenshots, third-party images, logos or icons; products are named in text only. Handwriting font Caveat (OFL, Google Fonts)."
-  },
-  {
-    "file": "js/core/icons.js (productivity)",
-    "type": "svg-inline",
-    "source": "original (this repository)",
-    "license": "project-owned / public-domain shapes",
-    "attribution": "none",
-    "verified": true,
-    "classification": "SAFE"
   }
 ]

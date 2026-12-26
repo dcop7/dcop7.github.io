@@ -141,6 +141,7 @@ const DangerwallGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const scene = new THREE.Scene();
+    scene.userData.fx = { bloom: .9, thr: .5 };
     /* fundo: nebulosa e estrelas (fora da boca do túnel já não é preto liso) */
     scene.background = (() => {
       const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const x = c.getContext('2d');

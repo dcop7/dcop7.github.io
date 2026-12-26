@@ -286,30 +286,90 @@ const SolarExplorer = (function () {
   let _satellites    = [];     /* Earth satellites: {mesh, data, angle, dist, inc, speed} */
   let _glowTex       = null;   /* shared soft radial-glow texture (coma, etc.) */
   let _sunCorona     = null;
-  let _sunHalo       = null;
+  let _cine          = null;
   let _kuiper        = null;
   let _sky           = null;   /* background sky: Milky Way glow + catalogue stars */
   let _maxAniso      = 8;       /* GPU max anisotropy → sharper planet textures */
 
   /* Earth day/night: blend day + night (city lights) textures by the angle to
      the Sun (at the origin). World-space normal so it works with tilt + spin. */
-  const EARTH_VERT = `
-    varying vec2 vUv; varying vec3 vWorldNormal;
-    void main() {
-      vUv = uv;
-      vWorldNormal = normalize(mat3(modelMatrix) * normal);
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  /* ── Materiais (dez/2026). O Sol está na origem: a direção da luz em cada
+     ponto é −posição. As cores vêm só das texturas (antes multiplicavam-se pela
+     cor do cartão: Marte ficava vermelho-vivo e Saturno mostarda). ── */
+  const WORLD_VERT = `
+    varying vec3 vN; varying vec3 vP; varying vec2 vUv;
+    void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  const PLANET_FRAG = `
+    uniform sampler2D map; uniform sampler2D ringMap; uniform vec3 base, air, centre, axis; uniform float hasMap, bump, hasRing, ringIn, ringOut, soft, hover, airPow;
+    uniform vec2 texel; varying vec3 vN; varying vec3 vP; varying vec2 vUv;
+    float lum(vec2 u){ vec3 c = texture2D(map, u).rgb; return dot(c, vec3(0.3, 0.59, 0.11)); }
+    void main(){
+      vec3 n = normalize(vN), L = normalize(-vP), V = normalize(cameraPosition - vP);
+      vec3 c = mix(base, texture2D(map, vUv).rgb, hasMap);
+      float ng = dot(n, L); vec3 nb = n;
+      if (bump > 0.0 && hasMap > 0.5) {                   /* crateras: a própria textura serve de relevo */
+        vec3 E = normalize(cross(axis, n) + vec3(1e-5)), N = cross(n, E);
+        nb = normalize(n - (E * (lum(vUv + vec2(texel.x, 0.0)) - lum(vUv - vec2(texel.x, 0.0))) + N * (lum(vUv + vec2(0.0, texel.y)) - lum(vUv - vec2(0.0, texel.y)))) * bump);
+      }
+      float d = smoothstep(-soft, 1.0, dot(nb, L)) * smoothstep(-soft, soft + 0.02, ng);
+      if (hasRing > 0.5) {                                 /* sombra dos anéis no planeta */
+        float t = dot(centre - vP, axis) / dot(L, axis);
+        float q = (length(vP + L * t - centre) - ringIn) / (ringOut - ringIn);
+        if (t > 0.0 && q > 0.0 && q < 1.0) d *= 1.0 - 0.8 * texture2D(ringMap, vec2(q, 0.5)).a;
+      }
+      float mu = max(dot(n, V), 0.0);
+      vec3 col = c * (d * 1.12 * mix(0.62, 1.0, pow(mu, 0.45)) + 0.045 + hover * 0.25);
+      col += air * pow(1.0 - mu, airPow) * (0.04 + smoothstep(-0.25, 0.5, ng)) * 0.9;   /* atmosfera no limbo */
+      gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
     }`;
-  const EARTH_FRAG = `
-    uniform sampler2D dayTex; uniform sampler2D nightTex; uniform vec3 sunDir;
-    varying vec2 vUv; varying vec3 vWorldNormal;
-    void main() {
-      float intensity = dot(normalize(vWorldNormal), normalize(sunDir));
-      float blend = smoothstep(-0.10, 0.18, intensity);
-      vec3 day   = texture2D(dayTex, vUv).rgb;
-      vec3 night = texture2D(nightTex, vUv).rgb * 1.5;   /* boost city lights */
-      gl_FragColor = vec4(mix(night, day, blend), 1.0);
+  /* anéis: iluminados pelo Sol, com a sombra do planeta, e translúcidos contra a luz */
+  const RING_FRAG = `
+    uniform sampler2D map; uniform vec3 centre, axis; uniform float R; varying vec3 vN; varying vec3 vP; varying vec2 vUv;
+    void main(){
+      vec4 t = texture2D(map, vUv); vec3 L = normalize(-vP), V = normalize(cameraPosition - vP);
+      vec3 q = centre - vP; float along = dot(q, L), off = length(q - L * along);
+      float sh = along > 0.0 ? smoothstep(R * 0.97, R * 1.03, off) : 1.0;
+      float same = step(0.0, dot(axis, L) * dot(axis, V));
+      vec3 c = pow(t.rgb, vec3(0.75)) * vec3(1.55, 1.42, 1.22) * mix(0.55, 1.0, same);
+      gl_FragColor = vec4(c * (0.05 + sh * 1.15), min(1.0, t.a * 1.15));
+      #include <colorspace_fragment>
     }`;
+  /* superfície do Sol: a textura a ferver devagar e o bordo mais escuro e alaranjado */
+  const SUN_FRAG = `
+    uniform sampler2D map; uniform float time, hasMap; varying vec3 vN; varying vec3 vP; varying vec2 vUv;
+    void main(){
+      vec2 w = vec2(sin(vUv.y * 34.0 + time * 0.35), cos(vUv.x * 42.0 - time * 0.30)) * 0.0035;
+      vec3 a = texture2D(map, vUv + w + vec2(time * 0.0007, 0.0)).rgb, b = texture2D(map, vUv * vec2(2.0, 1.0) - w.yx - vec2(time * 0.0011, 0.0)).rgb;
+      vec3 c = mix(vec3(1.0, 0.72, 0.25), a * 0.75 + a * b * 1.1, hasMap);
+      float mu = max(dot(normalize(vN), normalize(cameraPosition - vP)), 0.0);
+      gl_FragColor = vec4(c * mix(vec3(0.62, 0.30, 0.10), vec3(1.65, 1.5, 1.25), pow(mu, 0.55)), 1.0);
+      #include <colorspace_fragment>
+    }`;
+  /* coroa: um plano virado para a câmara, com raios que mudam devagar */
+  const CORONA_FRAG = `
+    uniform float time; varying vec2 vUv;
+    float h(float n){ return fract(sin(n) * 43758.5453); }
+    float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f); return mix(h(mod(i, 64.0)), h(mod(i + 1.0, 64.0)), f); }
+    void main(){
+      vec2 p = (vUv - 0.5) * 2.0; float r = length(p) / 0.16;       /* 1 = superfície do Sol */
+      if (r < 0.9) discard;
+      float a = (atan(p.y, p.x) / 6.2831853 + 0.5) * 64.0;
+      float ray = 0.55 + 0.45 * n1(a + time * 0.10) + 0.30 * (n1(a * 2.0 - time * 0.16) - 0.5);
+      float g = pow(1.0 / r, 3.2) * 0.85 + pow(1.0 / r, 1.7) * 0.20 * ray;
+      g *= smoothstep(6.2, 2.0, r);
+      gl_FragColor = vec4(mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.86, 0.55), smoothstep(2.6, 1.0, r)), g);
+      #include <colorspace_fragment>
+    }`;
+  /* limbo de cada mundo: cor da atmosfera e quão fina é */
+  const AIR = { mercury: [0x000000, 3], venus: [0xffdf9e, 2.2], mars: [0xff9a66, 3.4], jupiter: [0xffcf9a, 3], saturn: [0xffe6b0, 3], uranus: [0x9ff4ff, 2.4], neptune: [0x5f93ff, 2.4] };
+  function _planetMat(p) {
+    const a = AIR[p.id] || [0, 3], px = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); px.needsUpdate = true;
+    return new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: PLANET_FRAG, uniforms: {
+      map: { value: px }, ringMap: { value: px }, base: { value: new THREE.Color(p.color) }, air: { value: new THREE.Color(a[0]) }, airPow: { value: a[1] },
+      centre: { value: new THREE.Vector3() }, axis: { value: new THREE.Vector3(0, 1, 0) }, hasMap: { value: 0 }, bump: { value: 0 }, hasRing: { value: 0 },
+      ringIn: { value: 1 }, ringOut: { value: 2 }, soft: { value: p.rocky ? .03 : .14 }, hover: { value: 0 }, texel: { value: new THREE.Vector2(1 / 1024, 1 / 512) } } });
+  }
 
   /* Respect the user's reduced-motion preference (app setting or OS).
      When reduced, planets hold position/spin but the scene still renders
@@ -449,6 +509,7 @@ const SolarExplorer = (function () {
     _renderer.setPixelRatio(_pixelRatio());
     _renderer.setSize(W, H);
     _renderer.setClearColor(0x000005, 1);
+    _cine = window.GLCinema ? GLCinema.create(THREE, _renderer) : null;   /* brilho do Sol, cometas e estrelas */
     try { _maxAniso = _renderer.capabilities.getMaxAnisotropy() || 8; } catch (_) {}
     viewport.appendChild(_renderer.domElement);
 
@@ -464,7 +525,7 @@ const SolarExplorer = (function () {
 
     /* Lighting — neutral mid-ambient + non-decaying point sun so outer planets stay legible */
     _scene.add(new THREE.AmbientLight(0x404050, 1.4));
-    const sunLight = new THREE.PointLight(0xfff5e0, 4.5, 0, 0);
+    const sunLight = new THREE.PointLight(0xfff5e0, 2.9, 0, 0);
     sunLight.position.set(0, 0, 0);
     _scene.add(sunLight);
 
@@ -474,21 +535,13 @@ const SolarExplorer = (function () {
 
     /* Sun — textured surface (CC BY 4.0); falls back to flat gold if it fails. */
     const sunGeo  = new THREE.SphereGeometry(8, 48, 48);
-    const sunMat  = new THREE.MeshBasicMaterial({ color: 0xfff2cc });
+    const sunMat = new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: SUN_FRAG, uniforms: { map: { value: null }, time: { value: 0 }, hasMap: { value: 0 } } });
     new THREE.TextureLoader().load(SUN_TEX, tex => {
       if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = _maxAniso; sunMat.map = tex; sunMat.color.set(0xffffff); sunMat.needsUpdate = true;
-    }, undefined, () => { sunMat.color.set(0xffd700); });
+      tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = _maxAniso; sunMat.uniforms.map.value = tex; sunMat.uniforms.hasMap.value = 1;
+    }, undefined, () => {});
     _sunMesh = new THREE.Mesh(sunGeo, sunMat);
     _scene.add(_sunMesh);
-
-    /* Brilho do Sol: dois sprites aditivos (halo quente largo + núcleo claro) */
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: _glowTexture(), color: 0xff8a1f, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-    halo.scale.setScalar(70);
-    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: _glowTexture(), color: 0xfff1c4, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
-    core.scale.setScalar(30);
-    _scene.add(halo); _scene.add(core);
-    _sunHalo = halo;
 
     /* Orbit lines */
     const orbitMat = new THREE.LineBasicMaterial({ color: 0x334466, transparent: true, opacity: 0.4 });
@@ -515,20 +568,15 @@ const SolarExplorer = (function () {
     /* Planet meshes */
     const loader = new THREE.TextureLoader();
     _planetMeshes = PLANETS.map(p => {
-      const geo = new THREE.SphereGeometry(p.displayR, 48, 48);
-      /* Baseline emissive in the planet's own colour keeps it visible even on the dark side. */
-      const baseEmissive = new THREE.Color(p.color).multiplyScalar(0.18);
-      const mat = new THREE.MeshPhongMaterial({ color: new THREE.Color(p.color), emissive: baseEmissive, shininess: 15 });
+      const geo = new THREE.SphereGeometry(p.displayR, 72, 48);
+      const mat = _planetMat(p);
       loader.load(
         TEX_BASE + p.textureFile,
         tex => {
           if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = _maxAniso; mat.map = tex;
-          /* Surface relief for the cratered rocky worlds — reuse the colour map
-             as a bump map so craters/ridges catch the sunlight near the
-             terminator (gas giants stay smooth). */
-          if (p.rocky) { mat.bumpMap = tex; mat.bumpScale = 0.06; }
-          mat.needsUpdate = true;
+          tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = _maxAniso;
+          const u = mat.uniforms; u.map.value = tex; u.hasMap.value = 1; u.texel.value.set(1 / tex.image.width, 1 / tex.image.height);
+          if (p.rocky) u.bump.value = 2.6;
         },
         undefined,
         () => {}
@@ -537,16 +585,14 @@ const SolarExplorer = (function () {
       /* Apply axial tilt about the Z axis so rotation + rings look correct. */
       mesh.rotation.z = (AXIAL_TILT[p.id] || 0) * Math.PI / 180;
       _scene.add(mesh);
+      mat.uniforms.axis.value.set(0, 1, 0).applyQuaternion(mesh.quaternion);
+      mat.uniforms.centre.value = mesh.position;   /* a mesma referência: acompanha a órbita */
 
       /* Earth gets a soft blue atmosphere shell + a toggleable cloud layer. */
       if (p.id === 'earth') {
-        const atmGeo = new THREE.SphereGeometry(p.displayR * 1.07, 48, 48);
-        const atmMat = new THREE.MeshBasicMaterial({ color: 0x4a93ff, transparent: true, opacity: 0.16, side: THREE.BackSide, depthWrite: false });
-        mesh.add(new THREE.Mesh(atmGeo, atmMat));
-
         /* Clouds: white-on-black texture used as map + alphaMap so only the
            clouds show. Hidden until the texture loads (avoids a white shell). */
-        const cloudMat = new THREE.MeshPhongMaterial({ transparent: true, opacity: 0.9, depthWrite: false });
+        const cloudMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.92, depthWrite: false });
         _earthClouds = new THREE.Mesh(new THREE.SphereGeometry(p.displayR * 1.025, 48, 48), cloudMat);
         _earthClouds.visible = false;
         new THREE.TextureLoader().load('assets/planets/earth-clouds.jpg', tex => {
@@ -556,17 +602,14 @@ const SolarExplorer = (function () {
         }, undefined, () => {});
         mesh.add(_earthClouds);
 
-        /* Day/night shader — swaps in once BOTH day + night maps have loaded. */
-        const uniforms = { dayTex: { value: null }, nightTex: { value: null }, sunDir: { value: new THREE.Vector3(1, 0, 0) } };
-        const tl = new THREE.TextureLoader();
-        let loaded = 0;
-        const onLoad = () => {
-          if (++loaded < 2) return;
-          mesh.material = new THREE.ShaderMaterial({ uniforms, vertexShader: EARTH_VERT, fragmentShader: EARTH_FRAG });
-          _earthDN = uniforms; _earthMesh = mesh;
-        };
-        tl.load('assets/planets/earth_atmos_2048.jpg', t => { if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = _maxAniso; uniforms.dayTex.value = t; onLoad(); }, undefined, () => {});
-        tl.load('assets/planets/earth-night.jpg',     t => { if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = _maxAniso; uniforms.nightTex.value = t; onLoad(); }, undefined, () => {});
+        /* Terra: a mesma superfície dos globos (relevo, mar, luzes das cidades) */
+        const em = EarthSurface.material(THREE, { dayNight: 1 }), u = em.uniforms;
+        u.axis.value.set(0, 1, 0).applyQuaternion(mesh.quaternion);
+        EarthSurface.load(THREE, false, _maxAniso).then(t => {
+          if (!t.day) return;
+          u.dayTexture.value = u.prevDayTexture.value = t.day; if (t.lights) u.nightTexture.value = t.lights; if (t.relief) u.reliefTexture.value = t.relief;
+          mesh.material = em; _earthDN = { sunDir: u.sunDirection }; _earthMesh = mesh;
+        });
       }
 
       /* Saturn rings — tilt with the planet so they read as a 3D ring system. */
@@ -580,11 +623,14 @@ const SolarExplorer = (function () {
           v3.fromBufferAttribute(pos, i);
           uv.setXY(i, (v3.length() - inner) / (outer - inner), 0.5);
         }
-        const ringMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false });
+        const u = mat.uniforms;
+        const ringMat = new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: RING_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+          uniforms: { map: { value: u.ringMap.value }, centre: { value: mesh.position }, axis: u.axis, R: { value: p.displayR } } });
+        u.ringIn.value = inner; u.ringOut.value = outer;
         new THREE.TextureLoader().load(RING_TEX, tex => {
           if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = _maxAniso; ringMat.map = tex; ringMat.alphaMap = tex; ringMat.needsUpdate = true;
-        }, undefined, () => { ringMat.color = new THREE.Color(0xd8b878); ringMat.opacity = 0.7; });
+          tex.anisotropy = _maxAniso; ringMat.uniforms.map.value = u.ringMap.value = tex; u.hasRing.value = 1;
+        }, undefined, () => {});
         const ring = new THREE.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI / 2;   /* lie in the planet's equatorial plane */
         mesh.add(ring);                   /* inherits the planet's axial tilt */
@@ -930,9 +976,10 @@ const SolarExplorer = (function () {
 
   /* Soft additive corona around the Sun — gently pulses (subtle solar activity). */
   function _buildSunCorona() {
-    const geo = new THREE.SphereGeometry(10.5, 32, 32);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffaa33, transparent: true, opacity: 0.18, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false });
-    _sunCorona = new THREE.Mesh(geo, mat);
+    /* 100 de lado: o raio 8 do Sol é 0,16 do meio-lado (ver CORONA_FRAG) */
+    _sunCorona = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: CORONA_FRAG, uniforms: { time: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    _sunCorona.raycast = () => {};
     _scene.add(_sunCorona);
   }
 
@@ -991,6 +1038,10 @@ const SolarExplorer = (function () {
     _camFocusYT = 0;
     _camFocusZT = mesh.position.z;
     _camDistT   = p.displayR * 8;
+    /* chega pelo lado do dia, com a noite a espreitar: ~55° do Sol, pelo lado mais perto da vista atual */
+    const sun = Math.atan2(-mesh.position.x, -mesh.position.z), turn = a => Math.atan2(Math.sin(a - _camTheta), Math.cos(a - _camTheta));
+    const a1 = turn(sun + .95), a2 = turn(sun - .95);
+    _camThetaT = _camTheta + (Math.abs(a1) < Math.abs(a2) ? a1 : a2);
   }
 
   function _focusSun() {
@@ -1106,15 +1157,13 @@ const SolarExplorer = (function () {
 
       /* Subtle solar activity: corona gently breathes in scale + opacity. */
       if (_sunCorona) {
-        const pulse = 1 + Math.sin(t * 1.3) * 0.04;
-        _sunCorona.scale.setScalar(pulse);
-        _sunCorona.material.opacity = 0.15 + Math.sin(t * 1.3) * 0.05;
+        _sunCorona.quaternion.copy(_camera.quaternion);
+        _sunCorona.material.uniforms.time.value = _sunMesh.material.uniforms.time.value = _reducedMotion() ? 0 : t;
       }
 
       /* Asteroid belt slowly precesses (visible only when animating). */
       if (_beltPoints && animate) _beltPoints.rotation.y += 0.00012 * _vs;
       if (_kuiper && animate) _kuiper.rotation.y += 0.00002 * _vs;
-      if (_sunHalo) _sunHalo.material.opacity = 0.5 + Math.sin(t * 0.9) * 0.06;
 
       /* Named asteroids orbit within the belt. */
       for (const as of _asteroids) {
@@ -1203,7 +1252,7 @@ const SolarExplorer = (function () {
       _updateLabels();
       if (_sky) _sky.position.copy(_camera.position);
 
-      _renderer.render(_scene, _camera);
+      if (_cine) _cine.render(_scene, _camera, { ao: 0, bloom: .5, thr: .86, vig: .1, sat: 1.04, con: 1.02 }); else _renderer.render(_scene, _camera);
     }
     _raf = requestAnimationFrame(tick);
   }
@@ -1308,9 +1357,8 @@ const SolarExplorer = (function () {
       /* Apply/remove emissive glow */
       if (prevHov !== _hovered) {
         _planetMeshes.forEach((m, i) => {
-          m.material.emissive?.set(new THREE.Color(PLANETS[i].color).multiplyScalar(_hovered === i ? 0.45 : 0.18));
+          if (m.material.uniforms.hover) m.material.uniforms.hover.value = _hovered === i ? 1 : 0;
         });
-        if (_sunMesh) _sunMesh.material.color?.set(_hovered === 'sun' ? 0xffee44 : 0xffd700);
       }
     });
   }

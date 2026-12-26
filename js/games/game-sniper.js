@@ -1618,7 +1618,7 @@ const SniperGame = (function () {
     const ren = r3.renderer;
     ren.autoClear = false;
     if (G.scope && !dcam && !G.dbgCam) dofRender(G, ren, cam);
-    else { ren.clear(); ren.render(r3.scene, cam); }
+    else { const cine = !dcam && Arcade3D.warmed(r3.scene) && Arcade3D.cinema(); ren.clear(); if (cine) { ren.autoClear = true; cine.render(r3.scene, cam, { ao: .9, aoR: .03, aoFar: 500, bloom: .22, thr: .9, vig: .1 }); ren.autoClear = false; ren.setRenderTarget(null); } else ren.render(r3.scene, cam); }
     if (G.pip && !dcam && !G.dbgCam) pipRender(G, ren);
     /* espingarda (só sem mira) */
     if (!G.scope && !G.bino && !dcam && !G.dbgCam) {

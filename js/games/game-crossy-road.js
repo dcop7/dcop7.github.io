@@ -148,7 +148,11 @@ const CrossyRoadGame = (function () {
         G.hop = null; G.z = h.tz; G.zf = G.z; G.px = h.tx;
         const row = G.rows[G.z], c = Math.round((G.px - X0 - CELL / 2) / CELL);
         if (row.coins.has(c)) { row.coins.delete(c); G.coins++; api.sfx.arp([988, 1319], .04, .07, 'sine', .07); }
-        if (G.z > G.best) { G.best = G.z; if (G.best % 50 === 0) { api.banner(G.best + ' casas!', ''); api.sfx.arp([523, 659, 784], .06, .1, 'triangle', .06); } }
+        if (G.z > G.best) {
+          /* sprint: 10 casas novas sem hesitar valem uma moeda */
+          G.run10 = G.t - (G.lastFwd || -9) < .55 ? (G.run10 || 0) + 1 : 1; G.lastFwd = G.t;
+          if (G.run10 % 10 === 0) { G.coins++; api.float(api.W / 2, api.H * .4, 'Sprint! +1 moeda', '#fde047', 20); api.sfx.arp([784, 988, 1319], .04, .08, 'sine', .07); }
+          G.best = G.z; if (G.best % 50 === 0) { api.banner(G.best + ' casas!', ''); api.sfx.arp([523, 659, 784], .06, .1, 'triangle', .06); } }
         /* aterrar num tronco: acerta a coluna à posição real */
         if (row.t === 'river') { const on = row.objs.find(o => G.px > o.x - 4 && G.px < o.x + o.w + 4); if (!on) { die(G, api, 'Splash! Caíste ao rio', 'water'); return; } }
         if (G.queue) { const q = G.queue; G.queue = null; tryMove(G, api, q[0], q[1]); }
@@ -185,6 +189,7 @@ const CrossyRoadGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#f0f9ff', ground: '#4d7c0f', hemi: 1.15, sunI: 2.5, normalBias: .03 });
+    scene.userData.fx = { ao: 1.15, aoR: .045, bloom: .15, thr: .92 };
     sun.shadow.bias = -.0006;
     scene.background = new THREE.Color('#65a30d');
     const cam = new THREE.PerspectiveCamera(34, 1, .5, 120);
@@ -572,7 +577,7 @@ const CrossyRoadGame = (function () {
     how: [
       '<b>Toque:</b> toca para saltar em frente; desliza para a esquerda, direita ou para trás. <b>Rato:</b> clica para a frente, clica nas margens para os lados, ou arrasta. Setas também.',
       'Foge aos carros e aos comboios (o sinal pisca antes de passar). No rio só podes pisar troncos e nenúfares — e a corrente leva-te.',
-      'A câmara avança sozinha: se ficares para trás, acabou. Apanha moedas para desbloquear personagens.',
+      'A câmara avança sozinha: se ficares para trás, acabou. Apanha moedas para desbloquear personagens; 10 casas seguidas sem parar dão uma moeda extra.',
     ],
     controls: ['🖱️ Clique / arrastar', '👆 Tocar / deslizar', '⌨️ Setas'],
     ready: { title: 'Toca para começar', hint: 'Cada toque é um salto em frente.' },

@@ -362,6 +362,7 @@ const BrickBreakerGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#c7d2fe', ground: '#0b1026', hemi: .7, sunI: 2.8, fillC: '#f472b6', fillI: .5, normalBias: .5 });
+    scene.userData.fx = { bloom: .75, thr: .55 };
     const cam = new THREE.PerspectiveCamera(52, 1, 10, 4000);
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
     x.fillStyle = '#070b1d'; x.fillRect(0, 0, 64, 64); x.strokeStyle = 'rgba(96,165,250,.18)'; x.lineWidth = 2; x.strokeRect(0, 0, 64, 64);

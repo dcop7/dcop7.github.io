@@ -102,7 +102,8 @@ const BallracerGame = (function () {
     G.vTop = Math.max(G.vTop || 0, v);
     G.x = U.lerp(G.x, U.clamp(G.tx, -2.9, 2.9), Math.min(1, dt * 11));
     G.z += v * dt; G.roll += v * dt / BR;
-    G.score = Math.floor(G.z) + G.gems * 10;
+    G.gemT = Math.max(0, (G.gemT || 0) - dt); if (!G.gemT) G.chain = 0;
+    G.score = Math.floor(G.z) + (G.bonus || 0);
     const th = Math.floor(G.z / 300);
     if (th !== G.theme) { if (G.theme != null) { api.banner(Math.floor(G.z / 100) * 100 + ' m', 'Novo céu'); api.sfx.arp([523, 659, 784], .06, .1, 'triangle', .06); } G.theme = th; }
 
@@ -122,13 +123,16 @@ const BallracerGame = (function () {
       if (t === E || onEdge) { G.fall = .001; G.vy = 0; api.sfx.tone(600, .5, 'sine', .06, 0, 120); }
       else if (t === J) { G.air = true; G.vy = 4.6 * GRAV / (2 * v);   /* salto sempre de ~4,6 filas, a qualquer velocidade */ api.sfx.tone(300, .25, 'square', .06, 0, 900); }
       else if (t === BO && G.boost <= 0) { G.boost = 1.3; api.sfx.noise(.3, .08, 0, 2400, 'highpass'); }
-      else if (t === GEM) { G.rows[Math.floor(G.z)][Math.round(G.x) + 2] = F; G.gems++; api.float(api.W / 2, api.H * .55, '+10 💎', '#a5f3fc', 18); api.sfx.tone(1320, .08, 'sine', .07); api.sfx.tone(1760, .1, 'sine', .05, .05); }
+      else if (t === GEM) { G.rows[Math.floor(G.z)][Math.round(G.x) + 2] = F; G.gems++; G.chain = Math.min(5, (G.chain || 0) + 1); G.gemT = 3.5; const p = 10 * G.chain; G.bonus = (G.bonus || 0) + p; api.float(api.W / 2, api.H * .55, '+' + p + ' 💎' + (G.chain > 1 ? ' ×' + G.chain : ''), '#a5f3fc', 17 + G.chain * 2); const f = 1 + (G.chain - 1) * .12; api.sfx.tone(1320 * f, .08, 'sine', .07); api.sfx.tone(1760 * f, .1, 'sine', .05, .05); }
     }
     /* blocos (só a rasar o chão) */
     if (G.y < .75 && G.fall === 0 && G.inv <= 0) {
       const zAhead = G.z + BR * .8;
       for (const dx of [-BR * .8, 0, BR * .8]) {
-        if (tileAt(G, G.x + dx, zAhead) === B) { G.inv = 1; loseLife(G, api, 'Bateste num bloco!'); break; }
+        if (tileAt(G, G.x + dx, zAhead) === B) {
+          /* em turbo a bola parte os blocos */
+          if (G.boost > 0) { G.rows[Math.floor(zAhead)][Math.round(G.x + dx) + 2] = F; G.bonus = (G.bonus || 0) + 15; api.float(api.W / 2, api.H * .5, 'Partido! +15', '#fca5a5', 20); api.shake(6, .15); api.vibe(25); api.sfx.noise(.2, .12, 0, 700, 'lowpass'); for (let i = 0; i < 16; i++) api.spark({ x: api.W / 2 + U.rand(-20, 20), y: api.H * .62, vx: U.rand(-260, 260), vy: U.rand(-320, -40), color: U.pick(['#ef4444', '#f87171', '#fff']), size: U.rand(3, 6), life: U.rand(.35, .7), gravity: 700 }); break; }
+          G.inv = 1; loseLife(G, api, 'Bateste num bloco!'); break; }
       }
     }
     while (G.genZ < G.z + FAR + 4) genSegment(G);
@@ -163,6 +167,7 @@ const BallracerGame = (function () {
   function build3D(G, api) {
     const renderer = Arcade3D.attach(api.stage);
     const { scene, sun } = Arcade3D.stdScene({ sky: '#fff7ed', ground: '#64748b', hemi: 1.25, sunI: 2.4, normalBias: .02 });
+    scene.userData.fx = { bloom: .1, thr: .97, sat: 1.02 };
     sun.shadow.bias = -.0008;
     const cam = new THREE.PerspectiveCamera(62, 1, .1, 200);
     const tileMat = new THREE.MeshStandardMaterial({ roughness: .5, metalness: .02 });
@@ -387,7 +392,8 @@ const BallracerGame = (function () {
     how: [
       '<b>Rato:</b> a bola vai para onde está o cursor. <b>Toque:</b> arrasta o dedo para a esquerda ou para a direita (em qualquer lado). Também há ← →.',
       'Não caias nos buracos nem batas nos blocos vermelhos. As rampas <b style="color:#ca8a04">amarelas</b> saltam os fossos; as setas <b style="color:#0891b2">azuis</b> dão velocidade.',
-      'Apanha diamantes (+10). A velocidade vai subindo e a pista fica cada vez mais estreita.',
+      'Apanha diamantes: seguidos valem cada vez mais (até ×5). Em <b>turbo</b> a bola parte os blocos vermelhos (+15).',
+      'A velocidade vai subindo e a pista fica cada vez mais estreita.',
     ],
     controls: ['🖱️ Mover o rato', '👆 Arrastar', '⌨️ ← →'],
     ready: { title: 'Toca para rolar', hint: 'Guia a bola para a esquerda e para a direita.' },

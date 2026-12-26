@@ -71,7 +71,8 @@ add({ file: 'index.html / *.js (inline UI/nav SVG icons)', type: 'svg-inline', s
 /* 4b) Estúdio virtual da Fotografia — sujeito 3D montado a partir de assets
    MakeHuman (CC0 1.0) por tools/studio/ (ver assets/models/studio/CREDITS.md) */
 const studioDir = join(ROOT, 'assets', 'models', 'studio');
-for (const f of (existsSync(studioDir) ? [...await readdir(studioDir), ...(existsSync(join(studioDir, 'tex')) ? (await readdir(join(studioDir, 'tex'))).map(x => 'tex/' + x) : [])] : []).filter(x => /\.(glb|webp)$/i.test(x))) {
+const walkStudio = async (d, pre = '') => { const out = []; for (const e of existsSync(d) ? await readdir(d, { withFileTypes: true }) : []) e.isDirectory() ? out.push(...await walkStudio(join(d, e.name), pre + e.name + '/')) : out.push(pre + e.name); return out; };
+for (const f of (await walkStudio(studioDir)).filter(x => /\.(glb|webp)$/i.test(x))) {
   add({ file: `assets/models/studio/${f}`, type: f.endsWith('.glb') ? 'model' : 'texture', source: 'MakeHuman system assets + base mesh (makehumancommunity.org), assembled by tools/studio/',
     license: 'CC0-1.0', attribution: 'none required (credited in CREDITS.md)', verified: true, classification: 'SAFE' });
 }
@@ -90,6 +91,7 @@ const remote = [
      scanned in section 2c). The former NASA three-globe CDN textures are no
      longer referenced at runtime, so they are not listed here. */
   { file: 'tile.openstreetmap.org/* + server.arcgisonline.com basemaps (js/core/basemaps.js)', source: 'OpenStreetMap + Esri', license: 'OSM ODbL tiles + Esri basemaps (free, attribution required)', attribution: '© OpenStreetMap / © Esri (shown on map)', verified: true, classification: 'SAFE' },
+  { file: 'assets/planets/earth-relief-*.jpg', source: 'NOAA NCEI ETOPO1 (tools/earth/bake-relief.py)', license: 'Public domain (NOAA)', attribution: 'NOAA ETOPO1 (credited in the explorer)', verified: true, classification: 'SAFE' },
   { file: 'assets/planets/earth-day-*.jpg, earth-lights-*.jpg', source: 'NASA GIBS (Blue Marble / VIIRS Black Marble)', license: 'Public domain (NASA)', attribution: 'NASA GIBS (credited in the explorer)', verified: true, classification: 'SAFE' },
   { file: 'server.arcgisonline.com/.../World_Imagery|World_Topo_Map|World_Boundaries_and_Places', source: 'Esri ArcGIS Online', license: 'Esri Terms of Use — free with attribution', attribution: '© Esri, Maxar (shown on map)', verified: true, classification: 'REVIEW', note: 'Attribution present; Esri terms have nuance for heavy/commercial use — acceptable for a personal educational site.' },
   { file: 'fonts.googleapis.com / fonts.gstatic.com (Space Grotesk, Inter, JetBrains Mono)', source: 'Google Fonts', license: 'SIL OFL 1.1 / Apache 2.0', attribution: 'none required', verified: true, classification: 'SAFE' },

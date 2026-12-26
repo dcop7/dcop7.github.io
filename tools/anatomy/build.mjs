@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import yauzl from 'yauzl';
 import { Document, NodeIO } from '@gltf-transform/core';
-import { EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { weld, dedup, prune, simplify } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
@@ -34,6 +34,9 @@ const { PROCEDURAL = [] } = await import('./procedural.mjs');
 /* long-form copy for the info panel (how it works, parts, numbers, health,
    related structures) — kept apart so curation.mjs stays about the meshes */
 const { DETAILS = {} } = await import('./details.mjs').catch(() => ({}));
+const { EXTRA_DETAILS } = await import('./muscles-extra.mjs');
+for (const k in EXTRA_DETAILS) if (EXTRA_DETAILS[k]) DETAILS[k] = EXTRA_DETAILS[k];
+if (!DETAILS.cartilagem_costal) DETAILS.cartilagem_costal = { how: ['Os sete primeiros pares ligam-se diretamente ao esterno; o oitavo, o nono e o décimo juntam-se à cartilagem de cima; os dois últimos ficam soltos. Com a idade endurecem e o peito perde elasticidade.', 'The first seven pairs join the sternum directly; the eighth, ninth and tenth join the cartilage above; the last two float free. With age they stiffen and the chest loses its spring.'], related: ['costelas', 'esterno', 'pulmoes'] };
 const copyOf = s => ({
   key: s.key, system: s.system, node: s.key,
   pt: s.pt, en: s.en, fn_pt: s.fn_pt, fn_en: s.fn_en,
@@ -124,6 +127,14 @@ function unionBounds(parts) {
   return { lo, hi, size: [hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]] };
 }
 
+/* Posições em int16 (1/2000 de unidade ≈ 0,05 mm no corpo real), sem normais: o
+   visualizador calcula-as (computeVertexNormals) e o ficheiro fica com cerca de
+   metade do tamanho — esse espaço é gasto em triângulos. */
+const Q = 2000;
+const quant = pos => { const o = new Int16Array(pos.length); for (let i = 0; i < pos.length; i++) o[i] = Math.max(-32767, Math.min(32767, Math.round(pos[i] * Q))); return o; };
+/* triângulos guardados por sistema (fração do original) e erro máximo relativo */
+const DETAIL = { muscular: [0.34, 0.0022], esqueletico: [0.45, 0.003], circulatorio: [0.35, 0.004], nervoso: [0.5, 0.003] };
+
 async function main() {
   const mode = process.argv.includes('--index') ? 'index'
             : process.argv.includes('--check') ? 'check' : 'build';
@@ -204,6 +215,8 @@ async function main() {
     const doc = new Document();
     const buffer = doc.createBuffer();
     const scene = doc.createScene();
+    const root = doc.createNode('q').setScale([1 / Q, 1 / Q, 1 / Q]); scene.addChild(root);
+    doc.createExtension(KHRMeshQuantization).setRequired(true);
     const mat = doc.createMaterial(sys.id)
       .setBaseColorFactor([...hexRGB(sys.color), 1])
       .setRoughnessFactor(0.6).setMetallicFactor(0.0);
@@ -219,11 +232,9 @@ async function main() {
           pos[i] = x; pos[i + 1] = y; pos[i + 2] = z;
         }
         const tri = flipIdx(g.indices);
-        const nrm = computeNormals(pos, tri);
         const prim = doc.createPrimitive()
           .setMaterial(mat)
-          .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(pos).setBuffer(buffer))
-          .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(nrm).setBuffer(buffer))
+          .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(quant(pos)).setBuffer(buffer))
           .setIndices(doc.createAccessor().setType('SCALAR').setArray(tri).setBuffer(buffer));
         const mesh = doc.createMesh(`${s.key}_${k}`).addPrimitive(prim);
         /* the source part name travels as extras → three userData.part, so the
@@ -233,19 +244,18 @@ async function main() {
         if (k === 0) node.setMesh(mesh).setExtras({ part });
         else { const sub = doc.createNode(`${s.key}_${k}`).setMesh(mesh).setExtras({ part }); node.addChild(sub); }
       });
-      scene.addChild(node);
+      root.addChild(node);
       manifest.structures.push(copyOf(s));
     }
 
     await doc.transform(
       weld(),
-      /* muscles are the heaviest set and read fine a bit coarser */
-      simplify({ simplifier: MeshoptSimplifier, ratio: sys.id === 'muscular' ? 0.16 : 0.25, error: sys.id === 'muscular' ? 0.012 : 0.008, lockBorder: false }),
+simplify({ simplifier: MeshoptSimplifier, ratio: (DETAIL[sys.id] || [0.5])[0], error: (DETAIL[sys.id] || [0, 0.003])[1], lockBorder: false }),
       dedup(), prune()
     );
     doc.createExtension(EXTMeshoptCompression).setRequired(true)
       .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
-    const io = new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+    const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
     const glb = await io.writeBinary(doc);
     writeFileSync(join(OUT_MODELS, `${sys.id}.glb`), glb);
     console.log(`✓ ${sys.id}.glb  (${members.length} structures, ${(glb.byteLength/1024).toFixed(0)} KB)`);
@@ -258,6 +268,8 @@ async function main() {
     const doc = new Document();
     const buffer = doc.createBuffer();
     const scene = doc.createScene();
+    const root = doc.createNode('q').setScale([1 / Q, 1 / Q, 1 / Q]); scene.addChild(root);
+    doc.createExtension(KHRMeshQuantization).setRequired(true);
     const mat = doc.createMaterial(c.key).setBaseColorFactor([0.8, 0.7, 0.65, 1]).setRoughnessFactor(0.7).setMetallicFactor(0);
     const node = doc.createNode(c.key);
     c._ids.forEach((id, k) => {
@@ -266,13 +278,12 @@ async function main() {
       for (let i = 0; i < g.positions.length; i += 3) { const [x, y, z] = toScene(g.positions, i); pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; }
       const tri = flipIdx(g.indices);
       const prim = doc.createPrimitive().setMaterial(mat)
-        .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(pos).setBuffer(buffer))
-        .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(computeNormals(pos, tri)).setBuffer(buffer))
+        .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(quant(pos)).setBuffer(buffer))
         .setIndices(doc.createAccessor().setType('SCALAR').setArray(tri).setBuffer(buffer));
       const mesh = doc.createMesh(`${c.key}_${k}`).addPrimitive(prim);
       if (k === 0) node.setMesh(mesh); else node.addChild(doc.createNode(`${c.key}_${k}`).setMesh(mesh));
     });
-    scene.addChild(node);
+    root.addChild(node);
     await doc.transform(
       weld(),
       simplify({ simplifier: MeshoptSimplifier, ratio: c.ratio || 0.1, error: c.error || 0.02, lockBorder: false }),
@@ -280,7 +291,7 @@ async function main() {
     );
     doc.createExtension(EXTMeshoptCompression).setRequired(true)
       .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
-    const io = new NodeIO().registerExtensions([EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+    const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
     const glb = await io.writeBinary(doc);
     writeFileSync(join(OUT_MODELS, `${c.key}.glb`), glb);
     manifest.context.push(c.key);

@@ -1,4 +1,4 @@
-const CACHE = 'dcop7-v373';
+const CACHE = 'dcop7-v375';
 const STATIC = [
   '/',
   '/index.html',
@@ -47,6 +47,7 @@ const STATIC = [
   '/js/vendor/anime.min.js',
   '/js/core/motion.js',
   /* Explorer */
+  '/js/explorer/earth-surface.js',
   '/js/explorer/explorer.js',
   '/js/explorer/pt-concelhos-info.js',
   '/js/explorer/explorer-portugal.js',
@@ -162,6 +163,7 @@ const STATIC = [
   '/src/games/engine/canvas.js',
   '/src/games/engine/particles.js',
   '/js/games/arcade-kit.js',
+  '/js/core/gl-cinema.js',
   '/js/games/arcade-3d.js',
   '/js/games/game-knife-throw.js',
   '/js/games/game-stack.js',

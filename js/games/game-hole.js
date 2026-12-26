@@ -1466,7 +1466,9 @@ const HoleGame = (function () {
     const ext = d * 1.6;
     r.sun.position.set(G.cam.x + d * .8, d * 2.6 + 200, G.cam.y + d * .5); r.sun.target.position.set(G.cam.x, 0, G.cam.y);
     const sc = r.sun.shadow.camera; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 10; sc.far = d * 6 + 900; sc.updateProjectionMatrix();
-    renderer.render(r.scene, r.cam);
+    /* acabamento comum (js/core/gl-cinema.js): oclusão nos edifícios e cor */
+    if (R3.cine === undefined) R3.cine = window.GLCinema && !coarse() ? GLCinema.create(THREE, renderer, null, { stencil: true }) : null;
+    if (R3.cine) R3.cine.render(r.scene, r.cam, { ao: 1.1, aoR: .03, bloom: .16, thr: .9, vig: .12, sat: 1.06 }); else renderer.render(r.scene, r.cam);
   }
 
   function destroy(G) {

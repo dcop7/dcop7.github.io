@@ -14,7 +14,7 @@ const RealtimeEarth = (function () {
   /* Bump on every meaningful change — logged on mount so we can confirm from the
      browser console exactly which build is actually running (rules out stale
      cached JS, the usual reason a fix "doesn't show up"). */
-  const BUILD = 'v70 (2026-10-14 baked NASA textures · single reveal (no swap) · sRGB-correct shader · ocean glint · stars · live feed)';
+  const BUILD = 'v71 (2026-12-26 relevo ETOPO1, mar com ondas, atmosfera que segue o Sol)';
 
   const THREE_CDN = 'https://unpkg.com/three@0.160.0/build/three.min.js';
   const GLOBE_CDN = 'https://unpkg.com/globe.gl@2.27.2/dist/globe.gl.min.js';
@@ -28,11 +28,6 @@ const RealtimeEarth = (function () {
      Both are baked offline by tools/earth/bake-day.py from NASA GIBS (public
      domain): Blue Marble shaded-relief land + a natural depth-shaded ocean,
      and VIIRS Black Marble city lights isolated into a luminance mask. */
-  const TEX = {
-    day:    { hi: 'assets/planets/earth-day-4k.jpg',    lo: 'assets/planets/earth-day-2k.jpg' },
-    lights: { hi: 'assets/planets/earth-lights-4k.jpg', lo: 'assets/planets/earth-lights-2k.jpg' },
-  };
-
   /* NASA GIBS WMS — one equirectangular image per date (EPSG:4326, 2:1).
      `px` = output width (height = px/2). Large for the static base imagery,
      smaller for the date-aware overlays that change often. */
@@ -127,62 +122,8 @@ const RealtimeEarth = (function () {
   let _idleT = null;            /* timer that resumes the idle auto-rotate */
   const _texCache = new Map();  /* GIBS url → validated THREE.Texture (instant re-use) */
 
-  /* ── Day/night shader. Lit by the dot of the WORLD-space surface normal with a
-     WORLD-space sun direction (both from globe.gl's own getCoords/model frame —
-     the same mapping the markers use). The normal comes from modelMatrix, not the
-     camera, so the terminator is camera-independent and stays geographically
-     correct under any zoom / drag / rotation. `dayNight` 0 = full daylight. */
-  const VERT = `
-    varying vec3 vWorldNormal; varying vec3 vWorldPos; varying vec2 vUv;
-    void main(){ vWorldNormal = normalize(mat3(modelMatrix) * normal); vUv = uv;
-      vec4 wp = modelMatrix * vec4(position, 1.0); vWorldPos = wp.xyz;
-      gl_Position = projectionMatrix * viewMatrix * wp; }`;
-  /* Textures are sampled RAW (no sRGB decode) and written raw, so the image
-     appears exactly as baked. (The old shader decoded sRGB→linear on sample
-     but never re-encoded on output — a hidden ~2.2 gamma darkening that was
-     being "fixed" by hand with gamma 0.55. That was the real "fica escuro".)
-     On top: soft day-side shading, a warm twilight band, a sun glint on open
-     water, VIIRS city lights on the night side and a Fresnel atmosphere rim. */
-  const FRAG = `
-    uniform sampler2D dayTexture; uniform sampler2D prevDayTexture;
-    uniform sampler2D nightTexture;
-    uniform vec3 sunDirection; uniform float dayNight;
-    uniform float dayGamma; uniform float prevGamma; uniform float texMix;
-    varying vec3 vWorldNormal; varying vec3 vWorldPos; varying vec2 vUv;
-    void main(){
-      vec3 n = normalize(vWorldNormal);
-      vec3 L = normalize(sunDirection);
-      vec3 V = normalize(cameraPosition - vWorldPos);
-      float i = dot(n, L);
-      vec3 dayNew = pow(texture2D(dayTexture, vUv).rgb, vec3(dayGamma));
-      vec3 dayOld = pow(texture2D(prevDayTexture, vUv).rgb, vec3(prevGamma));
-      /* Imagery swaps (clouds toggle / date change) CROSSFADE, never pop. */
-      vec3 day = mix(dayOld, dayNew, texMix);
-
-      /* Open water = blue-dominant pixels → specular sun glint there only. */
-      float water = smoothstep(0.015, 0.09, day.b - max(day.r, day.g * 0.9));
-      vec3 H = normalize(L + V);
-      float nh = max(dot(n, H), 0.0);
-      float glint = pow(nh, 220.0) * 0.38 + pow(nh, 40.0) * 0.05;
-      float shade = mix(0.80, 1.06, smoothstep(-0.05, 0.75, i));       /* soft volume */
-      float twilight = 1.0 - smoothstep(0.0, 0.30, abs(i + 0.03));     /* dusk band */
-      vec3 dayLit = day * mix(1.0, shade, dayNight)
-                  + vec3(1.0, 0.94, 0.82) * glint * water * step(0.0, i) * dayNight
-                  + vec3(0.22, 0.09, 0.0) * twilight * dayNight * 0.55;
-
-      /* Night: moonlit Earth (cool, dim but readable) + warm city lights. */
-      float lights = texture2D(nightTexture, vUv).r;
-      vec3 night = day * vec3(0.24, 0.30, 0.46) + vec3(1.0, 0.76, 0.45) * pow(lights, 0.85) * 1.55
-                 + vec3(0.010, 0.016, 0.034);
-
-      float blend = mix(1.0, smoothstep(-0.16, 0.22, i), dayNight);
-      vec3 col = mix(night, dayLit, blend);
-
-      /* Fresnel atmosphere rim — brighter on the lit limb, faint on the night side. */
-      float fres = pow(1.0 - max(dot(n, V), 0.0), 2.6);
-      col += vec3(0.32, 0.58, 1.0) * fres * 0.42 * mix(1.0, mix(0.22, 1.0, blend), dayNight);
-      gl_FragColor = vec4(col, 1.0);
-    }`;
+  /* Superfície, atmosfera e estrelas: js/explorer/earth-surface.js (partilhado
+     com o Globo 3D). `dayNight` 0 = dia em todo o lado. */
 
   /* Subsolar point (lat/lon where the Sun is overhead) — low-precision NOAA
      formula. Returns the Sun's geocentric declination + the longitude under it
@@ -452,7 +393,7 @@ const RealtimeEarth = (function () {
     _globe = Globe({ animateIn: false })(el)
       .width(W).height(H)
       .backgroundColor('rgba(0,0,0,0)')
-      .showAtmosphere(true).atmosphereColor('#7fb2ff').atmosphereAltitude(0.16)
+      .showAtmosphere(false)
       .ringsData([]).ringColor(d => d.color).ringMaxRadius(d => d.maxR)
       .ringPropagationSpeed(d => d.speed).ringRepeatPeriod(d => d.repeat)
       .ringAltitude(0.008);
@@ -472,18 +413,9 @@ const RealtimeEarth = (function () {
     /* Day/night shader material. Until the baked textures are decoded the
        globe stays hidden behind the loader (see _reveal), so no placeholder
        surface is ever visible and nothing swaps afterwards. */
-    const blank = new THREE.DataTexture(new Uint8Array([6, 12, 26, 255]), 1, 1);
-    blank.needsUpdate = true;
-    _matUniforms = {
-      dayTexture: { value: blank }, nightTexture: { value: blank },
-      prevDayTexture: { value: blank }, prevGamma: { value: 1.0 },
-      texMix: { value: 1.0 },          /* 1 = fully on the current texture */
-      sunDirection: { value: new THREE.Vector3(1, 0, 0) },
-      dayNight: { value: _on.daynight ? 1 : 0 },
-      dayGamma: { value: 1.0 },
-    };
+    _shaderMat = EarthSurface.material(THREE, { dayNight: _on.daynight ? 1 : 0 });
+    _matUniforms = _shaderMat.uniforms;
     const ready = _loadSurface();
-    _shaderMat = new THREE.ShaderMaterial({ uniforms: _matUniforms, vertexShader: VERT, fragmentShader: FRAG });
     try { _globe.globeMaterial(_shaderMat); } catch (_) {}
     _updateSun();   /* set the initial sun direction */
     _addStars();
@@ -534,15 +466,13 @@ const RealtimeEarth = (function () {
   /* Load the baked day + city-lights textures (hi → lo → legacy fallback). */
   async function _loadSurface() {
     const hi = _useHiTex();
-    let [day, lights] = await Promise.all([
-      _loadTex(hi ? TEX.day.hi : TEX.day.lo), _loadTex(hi ? TEX.lights.hi : TEX.lights.lo)]);
-    if (!day && hi) day = await _loadTex(TEX.day.lo);
+    let { day, lights, relief } = await EarthSurface.load(THREE, hi, _maxAniso);
     if (!day) day = await _loadTex('assets/planets/earth_atmos_2048.jpg');
-    if (!lights && hi) lights = await _loadTex(TEX.lights.lo);
     if (!_matUniforms) return;
     if (lights) _matUniforms.nightTexture.value = lights;
+    if (relief) _matUniforms.reliefTexture.value = relief;
     if (day) {
-      _baseDayTex = day;
+      _baseDayTex = day; _matUniforms.baseTexture.value = day;
       /* Clouds may already be on (re-mount): let the cloud imagery win. */
       if (!_on.clouds || _matUniforms.dayTexture.value.isDataTexture) {
         _matUniforms.dayTexture.value = day; _matUniforms.prevDayTexture.value = day;
@@ -562,30 +492,9 @@ const RealtimeEarth = (function () {
      count / increasing size, tinted blue-white to warm. Never pickable. */
   function _addStars() {
     if (_stars || !_globe) return;
-    const grp = new THREE.Group();
-    const tiers = [[_q < 0.6 ? 900 : 2000, 1.2, 0.55], [_q < 0.6 ? 260 : 520, 1.9, 0.8], [_q < 0.6 ? 50 : 110, 2.8, 1]];
-    for (const [N, size, alpha] of tiers) {
-      const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) {
-        let x, y, z, d;
-        do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1; d = x * x + y * y + z * z; } while (d > 1 || d < 0.01);
-        const r = (3200 + Math.random() * 2400) / Math.sqrt(d);
-        pos[i * 3] = x * r; pos[i * 3 + 1] = y * r; pos[i * 3 + 2] = z * r;
-        const t = Math.random(), b = 0.45 + Math.random() * 0.55;
-        col[i * 3]     = b * (t < 0.2 ? 0.75 : t > 0.85 ? 1.0 : 0.92);
-        col[i * 3 + 1] = b * (t < 0.2 ? 0.85 : t > 0.85 ? 0.88 : 0.95);
-        col[i * 3 + 2] = b * (t < 0.2 ? 1.0 : t > 0.85 ? 0.7 : 1.0);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      const pts = new THREE.Points(g, new THREE.PointsMaterial({
-        size, sizeAttenuation: false, vertexColors: true, map: _glowTexture(),
-        transparent: true, opacity: alpha, depthWrite: false }));
-      pts.raycast = _noRay;
-      grp.add(pts);
-    }
+    const grp = EarthSurface.stars(THREE, _q, _glowTexture());
     _stars = grp;
+    _scene().add(EarthSurface.atmosphere(THREE, _matUniforms, _globe.getGlobeRadius()));
     _scene().add(grp);
   }
 
@@ -1017,6 +926,7 @@ const RealtimeEarth = (function () {
     _matUniforms.dayTexture.value = tex;
     _matUniforms.dayGamma.value = gamma;
     _matUniforms.texMix.value = 0;
+    _matUniforms.clouds.value = tex === _baseDayTex ? 0 : 1;
   }
 
   function _cloudsUrl() { return _gibsUrl(CLOUDS_LAYER, _imageryDate(), 'image/jpeg', Math.min(4096, _maxTexSize)); }

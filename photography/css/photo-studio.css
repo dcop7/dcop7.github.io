@@ -135,6 +135,18 @@
 .sts input[type=range]:focus-visible { outline: none; }
 .sts input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(var(--st-acc-rgb), .35); }
 
+.sts-who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sts-person { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 8px 4px; border-radius: 3px; border: 1px solid var(--st-line); background: rgba(255,255,255,.03); color: var(--st-text); font: inherit; cursor: pointer; transition: background .12s, border-color .12s; }
+.sts-person i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 50% 62%, var(--k) 0 9px, transparent 9.6px), var(--h); }
+.sts-person b { font-size: 12px; font-weight: 700; }
+.sts-person small { font-size: 11px; line-height: 1.25; text-align: center; color: var(--st-muted); }
+.sts-person:hover { background: rgba(255,255,255,.07); }
+.sts-person.on { border-color: rgba(var(--st-acc-rgb), .65); background: rgba(var(--st-acc-rgb), .12); }
+.sts-person.on b { color: var(--st-acc); }
+.sts-person.busy i { animation: sts-busy .8s ease-in-out infinite alternate; }
+@keyframes sts-busy { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sts-person.busy i { animation: none; opacity: .5; } }
+.sts-who-tip { margin: 8px 0 0; }
 .sts-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .sts-chip { appearance: none; padding: 4px 9px; border-radius: 3px; border: 1px solid var(--st-line); background: rgba(255,255,255,.03); color: #d6ccba; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
 .sts-chip:hover { background: rgba(255,255,255,.07); color: var(--st-text); }
@@ -195,7 +207,7 @@
   .sts-left { display: contents; }
   .sts-sec { order: 3; border: 0; }
   .sts-sec, .sts-right { display: none; }
-  .sts[data-mtab="presets"] .sts-presets-sec, .sts[data-mtab="lights"] .sts-sec[data-mpanel="lights"], .sts[data-mtab="inspector"] .sts-right { display: block; }
+  .sts[data-mtab="presets"] .sts-presets-sec, .sts[data-mtab="presets"] .sts-who-sec, .sts[data-mtab="lights"] .sts-sec[data-mpanel="lights"], .sts[data-mtab="inspector"] .sts-right { display: block; }
   .sts-presets { grid-template-columns: repeat(4, 1fr); }
   .sts-plan-wrap, .sts[data-plan] .sts-plan-wrap, .sts-plan-tog, .sts-plan-x { display: none; }
   .sts[data-mtab="plan"][data-plan] .sts-plan-wrap { display: block; left: 8px; bottom: 8px; width: min(62%, 300px); }

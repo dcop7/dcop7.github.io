@@ -100,7 +100,7 @@ const PhInstruments = (function () {
       fields: [['f', 'Focal real', 'num', 2, 800, 'mm', true], ['s', 'Sensor', 'sensor']],
       calc(v) {
         const crop = sensor(v.s)[2], eq = v.f * crop, h = 2 * Math.atan(18 / eq) * 180 / Math.PI, dg = 2 * Math.atan(21.63 / eq) * 180 / Math.PI;
-        return { big: Math.round(eq) + ' mm', sum: Math.round(eq) + ' mm eq.', text: `Equivalente em Full Frame (crop ${num(crop, 1)}×). Ângulo de visão: ${Math.round(h)}° na horizontal, ${Math.round(dg)}° na diagonal.`, vis: fan(h) };
+        return { big: Math.round(eq) + ' mm', sum: Math.round(eq) + ' mm eq.', text: `Equivalente em Full Frame (crop ${num(crop, 1)}×). Ângulo de visão: ${Math.round(h)}° na horizontal, ${Math.round(dg)}° na diagonal.`, vis: PhFov.crop(eq, `A rua do comparador vista com ${Math.round(eq)} mm equivalentes`) + fan(h) };
       } },
     { id: 'hf', icon: 'infinity', name: 'Hiperfocal', sub: 'A distância a que deves focar para ter nítido da metade dela até ao infinito. É a base da paisagem e do zone focusing.',
       init: c => ({ f: 24, N: 8, s: c.sensor }),

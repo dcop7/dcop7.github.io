@@ -11,6 +11,8 @@
    Names authored by us → no licensing tie to the meshes.
    ────────────────────────────────────────────────────────────────────────── */
 
+import { EXTRA_MUSCLES } from './muscles-extra.mjs';
+
 export const SYSTEMS = [
   { id:'esqueletico',  emoji:'🦴', color:'#e6e8ee', pt:'Sistema Esquelético', en:'Skeletal system',
     desc_pt:'A estrutura de 206 ossos que te sustenta, protege os órgãos, permite o movimento e fabrica sangue na medula.',
@@ -104,7 +106,7 @@ export const STRUCTURES = [
   S('muscular','isquiotibiais','Isquiotibiais','Hamstrings','Dobram o joelho e estendem a anca.','Bend the knee and extend the hip.','Trás da coxa','Back of thigh',
     { match:'(biceps femoris|semitendinosus|semimembranosus)' }),
   S('muscular','gemeos','Gémeos','Gastrocnemius','Levanta o calcanhar; impulsiona cada passo e salto.','Lifts the heel; powers each step and jump.','Barriga da perna','Calf',
-    { match:'(gastrocnemius|soleus)' }),
+    { match:'(gastrocnemius|soleus|calcaneal tendon)' }),
   S('muscular','sartorio','Sartório','Sartorius','O músculo mais longo do corpo; cruza a perna.','The longest muscle in the body; crosses the leg.','Coxa','Thigh',
     { match:'sartorius', facts_pt:['É o músculo mais comprido do corpo humano.'], facts_en:['It is the longest muscle in the human body.'] }),
   S('muscular','masseter','Masséter','Masseter','O músculo da mastigação; um dos mais fortes pelo seu tamanho.','The chewing muscle; one of the strongest for its size.','Bochecha','Cheek',
@@ -180,6 +182,12 @@ export const STRUCTURES = [
   S('sentidos','nariz','Nariz','Nose','Deteta milhares de cheiros e aquece o ar que respiras.','Detects thousands of smells and warms the air you breathe.','Centro da cara','Centre of the face',
     { match:'nasal cartilage', facts_pt:['O olfato está ligado à memória e à emoção.'], facts_en:['Smell is wired to memory and emotion.'] }),
 ];
+
+/* o resto da musculatura (cara, tronco fundo, antebraço, mão, anca, perna, pé) */
+STRUCTURES.splice(STRUCTURES.findIndex(s => s.key === 'masseter') + 1, 0, ...EXTRA_MUSCLES);
+STRUCTURES.splice(STRUCTURES.findIndex(s => s.key === 'esterno') + 1, 0,
+  S('esqueletico','cartilagem_costal','Cartilagens costais','Costal cartilages','Ligam as costelas ao esterno e deixam o peito abrir ao respirar.','Join the ribs to the sternum and let the chest open as you breathe.','Frente do tórax','Front of the chest',
+    { match:'costal cartilage$', facts_pt:['São de cartilagem, não de osso: por isso o peito é elástico.'], facts_en:['They are cartilage, not bone, which is why the chest is springy.'] }));
 
 /* ── Richer educational copy (out/2026 premium pass) ───────────────────────
    Extra facts per structure (appended to any inline ones) and headline

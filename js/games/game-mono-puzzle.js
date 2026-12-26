@@ -211,6 +211,7 @@ const MonoPuzzleGame = (function () {
     const renderer = Arcade3D.attach(api.stage);
     renderer.shadowMap.enabled = false;
     const scene = new THREE.Scene();
+    scene.userData.fx = { ao: 1, bloom: .2, thr: .9 };
     const cam = new THREE.OrthographicCamera(-5, 5, 5, -5, -100, 200);
     const R3 = { renderer, scene, cam, partObj: [], handles: [], deco: [], clouds: [] };
     G.r3 = R3;

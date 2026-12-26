@@ -1853,7 +1853,7 @@ const PhotographyPage = (function () {
     phone: 'eq-sensors', apsc: 'eq-sensors', ff: 'eq-sensors', mft: 'eq-sensors',
     compact: 'eq-sensors', bridge: 'eq-focal-fov',
     uwa: 'eq-focal-fov', wide: 'eq-focal-fov', normal: 'eq-focal-fov',
-    portrait: 'eq-focal-fov', tele: 'eq-focal-fov', supertele: 'eq-focal-fov', macro: 'eq-focal-fov',
+    portrait: 'eq-focal-fov', tele: 'eq-focal-fov', supertele: 'eq-focal-fov', macro: 'eq-macro',
     cpl: 'eq-cpl', nd: 'eq-nd', ndvar: 'eq-nd', ndgrad: 'eq-nd', uv: 'eq-cpl',
     tripod: 'eq-tripod', monopod: 'eq-tripod', remote: 'eq-tripod', ois: 'eq-tripod', ibis: 'eq-tripod',
     popup: 'eq-flash', speedlight: 'eq-flash', diffuser: 'eq-flash', reflector: 'eq-flash', continuous: 'eq-flash',
@@ -1865,6 +1865,8 @@ const PhotographyPage = (function () {
   /* Qual dos sensores da comparação é o do item aberto. Sem isto a mesma
      ilustração aparecia em cinco fichas sem dizer qual delas era. */
   const EQ_SENSOR_HL = { phone: 'phone', 'phone-hdr': 'phone', apsc: 'apsc', ff: 'ff', mft: 'mft', compact: 'one' };
+  /* focal com que o comparador abre em cada ficha */
+  const EQ_FOCAL = { uwa: 14, wide: 24, normal: 50, portrait: 85, tele: 200, supertele: 400, bridge: 24, 'phone-lenses': 24 };
   const eqIllus = it => {
     const id = EQ_ILLUS[it.id] || ('eq-' + it.id);
     if (typeof PhotoIllus === 'undefined' || !PhotoIllus.has(id)) return null;
@@ -1874,7 +1876,7 @@ const PhotographyPage = (function () {
     const sec = (t, cls, arr) => (arr && arr.length)
       ? `<div class="ph-eq-sec ${cls}"><b>${t}</b><ul>${arr.map(li).join('')}</ul></div>` : '';
     const vid = eqIllus(it);
-    const vis = vid ? `<div class="ph-detail-art">${PhotoIllus.svg(vid.id, vid.opts)}</div>` : '';
+    const vis = EQ_FOCAL[it.id] ? `<div class="ph-detail-art has-fov"><ph-fov focal="${EQ_FOCAL[it.id]}"></ph-fov></div>` : vid ? `<div class="ph-detail-art">${PhotoIllus.svg(vid.id, vid.opts)}</div>` : '';
     return `<button class="ph-detail-close" aria-label="Fechar">✕</button>
       <div class="ph-detail-head"><span class="ph-detail-ico">${it.icon || '📷'}</span>
         <h3 class="ph-detail-title">${it.name}</h3><span class="ph-eq-tag">${it.tag || ''}</span></div>
@@ -1920,7 +1922,7 @@ const PhotographyPage = (function () {
             ${cats.map(c => `<a class="ph-secnav-btn${c.id === cat.id ? ' active' : ''}" href="#aprender/equipamento/${c.id}"${c.id === cat.id ? ' aria-current="page"' : ''} data-eqcat="${c.id}">${c.name}</a>`).join('')}
           </nav>
           <p class="ph-eq-intro">${cat.intro}</p>
-          ${assetPath('eqi-' + cat.id)
+          ${cat.id === 'lenses' ? '<ph-fov focal="35"></ph-fov>' : assetPath('eqi-' + cat.id)
             ? `<div class="ph-eq-hero ph-eq-hero-img"><img loading="lazy" decoding="async" alt="" src="${assetPath('eqi-' + cat.id)}"></div>`
             : (typeof PhotoIllus !== 'undefined' && PhotoIllus.has(cat.visual))
               ? `<div class="ph-eq-hero">${PhotoIllus.svg(cat.visual)}</div>` : ''}
