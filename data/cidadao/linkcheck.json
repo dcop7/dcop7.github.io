@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-27T18:49:40.915Z",
+ "generated": "2026-12-28T05:54:17.747Z",
  "total": 84,
- "broken": 1,
- "unknown": 38,
+ "broken": 4,
+ "unknown": 33,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -13,14 +13,14 @@
   {
    "id": "apoios:porta65",
    "url": "https://www.portaldahabitacao.pt/porta-65-jovem",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:garantia-1casa",
    "url": "https://www.portaldahabitacao.pt/",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:isencao-imt-jovem",
@@ -31,8 +31,8 @@
   {
    "id": "apoios:apoio-renda",
    "url": "https://www.portaldahabitacao.pt/",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "apoios:elar",
@@ -127,14 +127,14 @@
   {
    "id": "apoios:cartao-jovem",
    "url": "https://cartaojovem.pt/",
-   "status": 500,
-   "ok": false
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:bolsa-merito-secundario",
    "url": "https://eportugal.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:transporte-doentes",
@@ -175,8 +175,8 @@
   {
    "id": "apoios:ase-escolar",
    "url": "https://eportugal.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:passe-ferroviario-verde",
@@ -187,8 +187,8 @@
   {
    "id": "apoios:passes-jovens-gratis",
    "url": "https://eportugal.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:rsi",
@@ -271,8 +271,8 @@
   {
    "id": "apoios:trabalhador-estudante",
    "url": "https://eportugal.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "apoios:cartao-europeu-saude",
@@ -403,8 +403,8 @@
   {
    "id": "calendario:passe-sub23",
    "url": "https://eportugal.gov.pt/",
-   "status": 0,
-   "ok": null
+   "status": 200,
+   "ok": true
   },
   {
    "id": "calendario:gripe-vacina",
@@ -445,8 +445,8 @@
   {
    "id": "calendario:porta65-janelas",
    "url": "https://www.portaldahabitacao.pt/porta-65-jovem",
-   "status": 200,
-   "ok": true
+   "status": 503,
+   "ok": false
   },
   {
    "id": "municipio:leiria",
