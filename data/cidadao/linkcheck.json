@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T09:24:03.949Z",
+ "generated": "2026-12-29T17:52:21.273Z",
  "total": 84,
  "broken": 1,
  "unknown": 33,
@@ -127,7 +127,7 @@
   {
    "id": "apoios:cartao-jovem",
    "url": "https://cartaojovem.pt/",
-   "status": 404,
+   "status": 500,
    "ok": false
   },
   {
