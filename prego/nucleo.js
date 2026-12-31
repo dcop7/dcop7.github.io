@@ -58,6 +58,14 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
   const FX={a:0,b:0,q:null};
   st.bordas=(q,g)=>{const k=Math.min(1,.4+g/16),a=q.dc-q.w*k;if(q.tipo!=='loop')return[a,q.dc+q.w*k,99];const u=cl((g-14)/(q.gl-26),0,1),d=g>q.gl+4?0:u*u*(3-2*u);return[a,lerp(q.dc+q.w*k,LE-2.5,d),lerp(q.hw,LE+2.5,g>q.gl+4?0:cl((g-34)/(q.gl-46),0,1))]};
   const faixa=(s,d)=>{const h=M.hw(s);FX.a=-h;FX.b=h;FX.q=null;for(const q of st.bifs){const g=rel(s,q.s);if(g<0||g>q.l)continue;const b=st.bordas(q,g);FX.q=q;if(d>=q.dc){FX.a=b[1];FX.b=Math.min(h,b[2])}else FX.b=b[0]}return FX};
+  /* fim da rampa a passo lento: a barriga assenta na aresta e o nariz desce até ao chão; devolve a altura e a inclinação que a chapa impõe.
+     As rampas de camião e os saltos sobre o vazio lançam sempre com força e não precisam disto */
+  const apoio=(e,r)=>{if(!r||r.dono||r.tipo==='salto')return null;const g=rel(e.s,r.s),x=g-r.l;if(g<0||x>e.cp+.1)return null;const k=r.tipo==='fina'&&!e.mota?.705:1;
+    if(x<=0)return{y:subida(r,g)*k,a:-Math.atan((subida(r,g)-subida(r,g-1))*k),x};return{y:r.h*k-x*Math.tan(cl(e.pitch,-.6,.6)),a:Math.atan(r.h*k/(e.cp+x)),x}};
+  /* roda à volta da aresta e escorrega com o peso */
+  const assenta=(e,ap,dt)=>{e.pitch=damp(e.pitch,ap.a,ap.x>0?9:20,dt);e.y=apoio(e,e.sobe).y;e.vy=Math.min(0,-e.v*Math.tan(e.pitch))};
+  /* chão de quem se levanta depois de capotar: pode ter parado em cima de uma rampa */
+  const depe=e=>{const a=e.sobe&&(apoio(e,e.sobe)||{y:chao(e,e.s)});return a?Math.max(0,a.y):0};
   /* há um muro de ilha entre os dois? */
   const separa=(s,a,b)=>{for(const q of st.bifs){const g=rel(s,q.s);if(g>-2&&g<q.l+2&&(a>=q.dc)!==(b>=q.dc))return true}return false};
   const dentro=(e,x,m=1.1)=>{faixa(e.s,e.d);return cl(x,FX.a+m,FX.b-m)};
@@ -110,8 +118,9 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
      Quem sobe fica entre as abas; quem passa ao lado encosta ao lado; ninguém entra por trás nem atravessa a chapa ─ */
   const vivoAqui=e=>st.conta<=0&&Math.abs(rel(e.s,P.s))<30;
   const rampa=(e,dt)=>{const lk=e.rl||(e.rl=new Map());if(e.sA!==undefined&&Math.abs(rel(e.s,e.sA))>9){lk.clear();e.sobe=null}e.sA=e.s;
-    for(const r of RP){if(r.dono===e||Math.abs(rel(e.s,r.s))<90&&separa(r.ilha?r.s:e.s,e.d,r.d))continue;const g=rel(e.s,r.s),c=comp(e),fim=(r.dono?12.4:r.l)+c;if(g<-c-(e.rp?70:r.dono?18:14)||g>fim||r.dono&&(r.dono.voo||r.dono.off)){if(lk.delete(r)&&e.sobe===r)e.sobe=null;continue}
-      const m=r.w/2,lg=larg(e)+Math.min(e.giro?1.25:.95,Math.abs(Math.sin(e.h+(e.yaw||0)+(e.ky||0)+(e.giro||0)))*comp(e)*.85),o=e.d-r.d,den=m-e.lg-.05,fo=m+lg+.07+(r.dono?Math.min(.5,Math.abs(Math.sin(r.dono.h+(r.dono.ky||0)))*5):0);let q=lk.get(r),ja=0;
+    /* a rampa a que já se está encostado tem a última palavra: o desvio para a seguinte não empurra para dentro dela */
+    for(const r of lk.size?RP.filter(r=>!lk.has(r)).concat([...lk.keys()]):RP){if(r.dono===e||!lk.has(r)&&Math.abs(rel(e.s,r.s))<90&&separa(r.ilha?r.s:e.s,e.d,r.d))continue;const g=rel(e.s,r.s),c=comp(e),fim=(r.dono?12.4:r.l)+c;if(g<-c-(e.rp?70:r.dono?18:14)||g>fim||r.dono&&(r.dono.voo||r.dono.off)){if(lk.delete(r)&&e.sobe===r)e.sobe=null;continue}
+      const m=r.w/2,an=e.h+(e.yaw||0)+(e.ky||0)+(e.giro||0),/* largura que o veículo ocupa, mesmo atravessado */lg=larg(e)*Math.abs(Math.cos(an))+comp(e)*Math.abs(Math.sin(an)),o=e.d-r.d,den=m-e.lg-.05,fo=m+lg+.07+(r.dono?Math.min(.5,Math.abs(Math.sin(r.dono.h+(r.dono.ky||0)))*5):0);let q=lk.get(r),ja=0;
       if(!q){const tras=g>-c+3||e.sent<0;if(tras&&e.y>r.h+.25)continue;const O=[];faixa(e.s,e.d);for(const k of[1,-1])if(o*k>=fo||r.d+k*fo<=FX.b-1.08&&r.d+k*fo>=FX.a+1.08)O.push({t:k,d:o*k>=fo?o:k*fo});
         if(r.tipo==='fina'){if(!tras&&e.eu){if(e.mota)O.push({t:0,d:cl(o,-.15,.15)});else for(const k of[1,-1])O.push({t:0,k,d:k*.86})}}else if((!tras||g>=0&&g<=r.l&&e.y>.3&&e.y>subida(r,g)-.15&&Math.abs(o)<m)&&(den>=0||e.mota)&&!e.rp)O.push({t:0,d:cl(o,-Math.max(0,den),Math.max(0,den))});
         if(!O.length&&e.rp)O.push({t:r.d>0?-1:1,d:r.d-Math.sign(r.d||1)*fo-r.d});if(!O.length)O.push({t:0,d:cl(o,-Math.max(0,den),Math.max(0,den))});O.sort((a,b)=>Math.abs(a.d-o)-Math.abs(b.d-o));q=O[0];if(g>=-c-1.5||tras||e.rp){lk.set(r,q);ja=tras&&(!vivoAqui(e));if(q.t===0){e.sobe=r;e.meiaL=q.k?-q.k:0}}}
@@ -195,7 +204,7 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
   /* carros que não são o jogador: seguem as rampas e voam quando elas acabam */
   const salta=(e,r)=>r.dono?7.4:r.tipo==='salto'?7.8:Math.min(8.2,e.v*r.h*1.35/r.l*.85);
   const altura=(e,dt)=>{for(const q of M.lacunas){const g=rel(e.s,q.s);if(g>-130&&g<0&&e.v<50)e.v+=60*dt}rampa(e,dt);
-    if(e.ar){e.vy-=(GS+e.v*e.v*M.ydd(e.s))*dt;e.y+=e.vy*dt;e.pitch=damp(e.pitch,cl(-e.vy*.02,-.2,.15),3,dt);const h=chao(e,e.s);if(e.y<=h){e.y=h;e.ar=0;e.pitch=0;if(!h)e.sobe=null}else if(e.y<-9){const q=M.lacunas.find(q=>Math.abs(rel(e.s,q.s))<80);if(q)e.s=q.s+q.l+12;e.y=0;e.ar=0;e.pitch=0;e.v=45}return}
+    if(e.ar){e.vy-=(GS+e.v*e.v*M.ydd(e.s))*dt;e.y+=e.vy*dt;const ap=apoio(e,e.sobe);if(ap&&e.y<=ap.y){if(e.vy<=0){assenta(e,ap,dt);return}e.y=ap.y}e.pitch=damp(e.pitch,cl(-e.vy*.02,-.2,.15),3,dt);const h=chao(e,e.s);if(e.y<=h){e.y=h;e.ar=0;e.pitch=0;if(!h)e.sobe=null}else if(e.y<-9){const q=M.lacunas.find(q=>Math.abs(rel(e.s,q.s))<80);if(q)e.s=q.s+q.l+12;e.y=0;e.ar=0;e.pitch=0;e.v=45}return}
     const r=e.sobe,E=e.mota?.72:1.38;if(r&&r.tipo!=='fina'){const g=rel(e.s,r.s),f=subida(r,Math.min(r.l,g+E)),t=subida(r,g-E);if(g+E>r.l){e.ar=1;e.vy=salta(e,r);e.y=Math.max(e.y,r.h-.1);e.pitch=Math.min(e.pitch,-.17);return}e.y=(f+t)/2;e.pitch=-Math.atan((f-t)/(2*E));return}
     if(M.lacunas.length&&vazio(e.s)||e.v>30&&(e.sent||1)>0&&GS+e.v*e.v*M.ydd(e.s)<0){e.ar=1;e.vy=0;return}e.y=0;e.pitch=0};
 
@@ -256,6 +265,8 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
     }else{
       P.airT+=dt;P.vy-=(GS+P.v*P.v*M.ydd(P.s))*dt;P.y+=P.vy*dt;P.steer=damp(P.steer,I.dir,6,dt);P.h-=M.curv(P.s)*P.v*Math.cos(P.h)*dt;P.s+=P.v*Math.cos(P.h)*dt;P.v-=.00035*P.v*P.v*dt;P.d+=(Math.sin(P.h)*P.v+P.steer*3)*dt;{const x=dentro(P,P.d,MO?.55:1.1);if(x!==P.d){P.d=x;P.h*=.3}}
       rampa(P,dt);const ch=chao(P,P.s),alt=P.y-Math.max(ch,0),resta=(P.vy+Math.sqrt(Math.max(0,P.vy*P.vy+2*GS*Math.max(0,alt))))/GS;
+      const ap=!P.gir&&P.vy<=0&&apoio(P,P.sobe);if(ap&&P.y<=ap.y){/* ainda não saiu da chapa: escorrega pela aresta com as rodas de trás a empurrar */
+        assenta(P,ap,dt);P.v=Math.max(1.5,P.v+(GS*Math.sin(P.pitch)*.5+(P.v<14&&!I.trava?10:0))*dt);P.r=damp(P.r,0,4,dt);tAcr=I.acro;P.dist+=P.s-s0;return}
       if(I.acro&&!tAcr&&!P.gir&&resta>.35)P.gir={e:I.frente?[0,1]:I.trava?[0,-1]:[Math.abs(I.dir)>.2?Math.sign(I.dir):Math.sign(P.wr)||1,0],a:0,w:0,n:0};
       if(P.gir){const g=P.gir,falta=Math.ceil(g.a/TAU-.12)*TAU-g.a; /* largar perto do fim completa a volta; largar cedo volta para trás */
         if(I.acro)g.w=damp(g.w,9.6,9,dt);else{const v=(g.a/TAU)%1,al=v>.5?falta:-(g.a%TAU);g.w=damp(g.w,cl(al*9,-7,9.6),12,dt);if(Math.abs(al)<.05&&Math.abs(g.w)<1){g.w=0;g.a=Math.round(g.a/TAU)*TAU}}
@@ -269,7 +280,7 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
         if(torto>1.15){P.gir=0;P.y=.1;despiste();return}
         if(torto>.42){P.v*=.72;if(MO)P.wob=1.1;fere('F',.5,fuga?8:4);diz('ATERRAGEM TORTA','#ff8a7a')}
         else if(m>24&&P.airT>.35){diz((g&&P.giros?'ATERRAGEM LIMPA ':'SALTO ')+m+' m','#9df0a8');P.pts+=m*3*(1+P.giros);if(P.giros)risco(P.giros,'ACROBACIA');P.nitro=Math.min(100,P.nitro+6+P.giros*5)}
-        if(bate>14){P.v*=.93;fere('T',.2,fuga?3:1);if(MO)P.wob=Math.min(1.6,P.wob+.4)}P.gir=0;P.roll=cl(P.roll,-.2,.2);P.pitch=0;if(bate>3){fumo(ponto(P,0,.1,-1),6,.8);faisca(ponto(P,0,.1,-1.6),10,6)}}}
+        if(bate>14){P.v*=.93;fere('T',.2,fuga?3:1);if(MO)P.wob=Math.min(1.6,P.wob+.4)}P.gir=0;P.roll=cl(P.roll,-.2,.2);{const q=P.sobe,g=q&&ch>0?rel(P.s,q.s):0;P.pitch=g?-Math.atan((subida(q,Math.min(q.l,g+1))-subida(q,g-1))/2):0}if(bate>3){fumo(ponto(P,0,.1,-1),6,.8);faisca(ponto(P,0,.1,-1.6),10,6)}}}
     }tAcr=I.acro;
     const ds=P.s-s0;P.dist+=ds;
     if(!P.ar&&P.y<.3&&!st.fim){entraLoop(P,ds);if(!P.loop)ilha(P)}
@@ -279,7 +290,7 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
     P.pc=(P.pc||0)-dt;if(P.y<.4&&P.pc<=0)for(const q of st.placas)if(Math.abs(rel(P.s,q.s))<q.cp+.6&&Math.abs(P.d-q.d)<q.lg+P.lg*.6){P.pc=1;P.turbo=Math.max(P.turbo,1.1);P.v+=9;som('turbo',1);diz('PLACA DE TURBO','#5cc8ff');st.treme=.35}
     for(const q of st.arcos){q.t+=dt;if(q.t>4&&Math.abs(rel(P.s,q.s))<Math.max(1.5,ds)&&Math.abs(P.d-q.d)<2.7&&Math.abs(P.y+.7-q.y)<2.9){q.t=0;P.turbo=Math.max(P.turbo,1.3);P.v+=10;P.pts+=250;P.nitro=Math.min(100,P.nitro+12);som('turbo',2);diz('PELO ARCO','#ffae3a');risco(1.5,'ARCO');st.treme=.4}}
   };
-  const capota=dt=>{const o=P.voo,s0=P.s;rola(P,o,dt,16);rampa(P,dt);P.dist+=P.s-s0;P.v=o.v;if(o.t>(o.fatal?3:1.7)&&P.y<1.2&&!(st.fim&&fuga)){if(o.fatal){P.hp=55;P.zona=P.zona.map(z=>z*.4);st.golpes.push({id:P.id,limpa:.6})}if(o.lp!==undefined){P.s=o.lp+LOOP.saida+6;P.d=LE-LOOP.LS}{const q=vazio(P.s);if(q)P.s=q.s+q.l+10}P.voo=null;P.roll=P.pitch=P.yaw=P.h=P.r=P.rv=P.pv=P.lean=P.lv=P.cav=P.wob=0;P.y=0;P.w.fill(0);P.v=28;P.inv=2.2;P.ar=0}};
+  const capota=dt=>{const o=P.voo,s0=P.s;rola(P,o,dt,16);rampa(P,dt);P.dist+=P.s-s0;P.v=o.v;if(o.t>(o.fatal?3:1.7)&&P.y<1.2&&!(st.fim&&fuga)){if(o.fatal){P.hp=55;P.zona=P.zona.map(z=>z*.4);st.golpes.push({id:P.id,limpa:.6})}if(o.lp!==undefined){P.s=o.lp+LOOP.saida+6;P.d=LE-LOOP.LS}{const q=vazio(P.s);if(q)P.s=q.s+q.l+10}P.voo=null;P.roll=P.pitch=P.yaw=P.h=P.r=P.rv=P.pv=P.lean=P.lv=P.cav=P.wob=0;P.y=depe(P);P.w.fill(0);P.v=28;P.inv=2.2;P.ar=0}};
 
   const VP=M.perfil(({neve:.9}[M.mundo]||1)*(chuva?.8:1));
   const PO=fuga?policia({st,M,dif,meta,barreira,pregos,heli,VP,rel,faixa,dentro,desvia,segue,altura,piao,diz,som,acaba,longe,esc,at}):null;
@@ -287,14 +298,16 @@ export function jogo(M,{modo='corrida',dif=1,vei='carro',voltas=2,meta=0,e:EL={r
     const vivo=st.conta<=0,pg=(P.volta-1)*L+P.s;P.vac=0;
     for(const e of st.carros){if(e.eu||e.off)continue;let g=rel(e.s,P.s);
       if(e.voo){const o=e.voo;rola(e,o,dt,8);rampa(e,dt);e.v=o.v;if(Math.random()<.3)fumo(e.p,1,.8,[.2,.2,.22]);
-        if(o.t>2.5&&e.y<1.5){e.voo=null;e.roll=e.pitch=e.y=e.yaw=e.kx=e.ky=e.kw=0;e.piao=null;e.giro=0;e.ar=0;st.golpes.push({id:e.id,limpa:1});if(e.cop||e.bl){e.off=true;e.vis=false;e.esp=5.5-dif}else if(e.riv){e.s-=60;e.v=40;e.d=e.alvo;for(const q of M.lacunas){const g=rel(e.s,q.s);if(g>-100&&g<q.l+4)e.s=q.s+q.l+12}}else{e.s=P.s+L*.5;e.d=e.sent<0?-5.5:2.2;e.v=e.v0||18}}}
+        if(o.t>2.5&&e.y<1.5&&!(e.traf&&o.t<9&&g>-6&&g<250)){/* um destroço de trânsito à vista espera que o jogador passe */e.voo=null;e.roll=e.pitch=e.y=e.yaw=e.kx=e.ky=e.kw=0;e.piao=null;e.giro=0;e.ar=0;st.golpes.push({id:e.id,limpa:1});if(e.cop||e.bl){e.off=true;e.vis=false;e.esp=5.5-dif}else if(e.riv){e.s-=60;e.v=40;e.d=e.alvo;for(const q of M.lacunas){const g=rel(e.s,q.s);if(g>-100&&g<q.l+4)e.s=q.s+q.l+12}}else{e.s=P.s+L*.5;e.d=e.sent<0?-5.5:2.2;e.v=e.v0||18;e.sobe=null}if(!e.off&&!e.traf)e.y=depe(e)}}
       else if(e.bl){e.v=0;if(g<-60){e.off=true;e.vis=false}}
       else if(e.loop)noLoop(e,dt,0,0);
       else if(!vivo)e.v=e.traf?e.v:0;
-      else if(e.riv){const df=e.vr*L+e.s-pg,kv=Math.abs(M.curv(e.s+25)),vm=Math.min((e.ritmo+cl(-df*.055,-14+dq*4.2,5+dq*3.4))*(chuva?.975:1),VP(e.s+4)*(.93+dq*.06)*(e.passo||1))*rit;e.trava=vm<e.v-1.2?1:0;e.v=vm<e.v?Math.max(vm,e.v-30*dt):damp(e.v,vm,1.3,dt);if(Math.random()<dt*.35)e.alvo=[-2,1,2.5,5,5.5][Math.floor(Math.random()*5)]*esc(e.s);const a=desvia(e,e.alvo,dt);segue(e,dt);const dd=e.piao?0:cl((a-e.d)*1.4,-7,7);e.vl=dd;e.d+=dd*dt;e.steer=dd/6;e.h=damp(e.h,dd/Math.max(18,e.v),6,dt);e.yaw=damp(e.yaw,kv>1/200?Math.sign(M.curv(e.s))*.16:0,3,dt);e.s+=e.v*dt;altura(e,dt)}
+      else if(e.riv){const df=e.vr*L+e.s-pg,kv=Math.abs(M.curv(e.s+25)),vm=Math.min((e.ritmo+cl(-df*.055,-14+dq*4.2,5+dq*3.4))*(chuva?.975:1),VP(e.s+4)*(.93+dq*.06)*(e.passo||1))*rit*(AB&&e.fim?0:1)+(AB&&e.fim?cl((L-16-e.s)*.5,0,60):0);/* em estrada aberta, quem já cortou a meta trava antes do fim da estrada */e.trava=vm<e.v-1.2?1:0;e.v=vm<e.v?Math.max(vm,e.v-30*dt):damp(e.v,vm,1.3,dt);if(Math.random()<dt*.35)e.alvo=[-2,1,2.5,5,5.5][Math.floor(Math.random()*5)]*esc(e.s);const a=desvia(e,e.alvo,dt);segue(e,dt);const dd=e.piao?0:cl((a-e.d)*1.4,-7,7);e.vl=dd;e.d+=dd*dt;e.steer=dd/6;e.h=damp(e.h,dd/Math.max(18,e.v),6,dt);e.yaw=damp(e.yaw,kv>1/200?Math.sign(M.curv(e.s))*.16:0,3,dt);e.s+=e.v*dt;altura(e,dt)}
       else if(e.cop)PO.guia(e,dt);
       else{e.v0=e.v0||e.v;e.trava=0;e.v+=cl(e.v0-e.v,-20*dt,6*dt);const a=desvia(e,(e.faixa??(e.faixa=e.d))*esc(e.s),dt);segue(e,dt);const mv=e.rp?1.6:3.5,dd=cl((a-e.d)*1.2,-mv,mv)*Math.min(1,e.v/8)*(e.piao?0:1);e.vl=dd;e.d+=dd*dt;e.steer=dd/5*e.sent;e.s+=e.v*e.sent*dt;e.h=(e.sent<0?Math.PI:0)+dd/22*e.sent;altura(e,dt);/* trânsito perto de uma barreira: trava e fica parado; só sai de cena quando já ninguém o vê */
-        if(PO&&PO.barr!==false){const b=rel(PO.barr,e.s)*e.sent;if(b>0&&b<60)e.v=Math.max(0,Math.min(e.v,(b-14)*.6))}}
+        if(PO&&PO.barr!==false){const b=rel(PO.barr,e.s)*e.sent;if(b>0&&b<60)e.v=Math.max(0,Math.min(e.v,(b-14)*.6))}
+        /* estrada aberta: quem chega à ponta só volta à outra se ninguém vir nenhuma das duas; senão encosta à berma e fica parado */
+        if(AB){const b=e.sent>0?L-e.s:e.s;if(b<130){const ve=Math.abs(e.s-P.s)<900||Math.abs((e.sent>0?0:L)-P.s)<(e.sent>0?300:900);if(ve){e.faixa=(M.hw(e.s)-1.5)*e.sent/esc(e.s);e.v=Math.max(0,Math.min(e.v,(b-12)*.5));e.ponta=1}else if(e.ponta){e.ponta=0;e.s=e.sent>0?0:L-.1;e.faixa=null;e.d=e.sent<0?-5.5:2.2;e.v=e.v0}}}}
       if(e.s>=L){e.s-=L;if(e.riv)e.vr++}else if(e.s<0&&vivo&&!e.riv)e.s+=L;
       e.spin+=e.v/(e.mota?.32:.37)*dt;if(!e.voo&&!e.bl&&!e.loop&&vivo){if(e.sent!==-1)entraLoop(e,e.v*dt);if(!e.loop)ilha(e);if(e.riv&&!e.ar)for(const q of st.placas)if(Math.abs(rel(e.s,q.s))<q.cp&&Math.abs(e.d-q.d)<q.lg+.6)e.v=Math.min(86,e.v+22*dt)}
       if(e.riv&&AB&&e.s>=M.chegada&&!e.fim)e.fim=st.t;if(vivo&&!P.voo&&!e.voo&&!e.loop&&!P.loop){g=rel(e.s,P.s);const ag=Math.abs(g),aw=Math.abs(e.d-P.d),sg=e.sent||1;if(e.traf&&!e.rp&&ag<3&&aw>P.lg+e.lg&&aw<P.lg+e.lg+1.4&&!e.ras&&P.v>40){e.ras=1;P.pts+=100;P.nitro=Math.min(100,P.nitro+9);som('vento');diz(e.sent<0?'RASANTE DE FRENTE':'RASANTE','#8af0c0');risco(e.sent<0?1.5:1,'RASANTE')}if(ag>30)e.ras=0;if(sg>0&&g>5&&g<27&&aw<1.4&&P.v>45&&!e.cop&&!e.bl)P.vac=1}
