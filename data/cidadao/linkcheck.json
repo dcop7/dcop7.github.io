@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-31T19:48:14.319Z",
+ "generated": "2027-01-01T01:22:34.464Z",
  "total": 84,
  "broken": 0,
- "unknown": 38,
+ "unknown": 30,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -193,20 +193,20 @@
   {
    "id": "apoios:rsi",
    "url": "https://www.seg-social.pt/rendimento-social-de-insercao",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:protecao-juridica",
    "url": "https://www.seg-social.pt/protecao-juridica",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:adse-isencoes-taxas",
    "url": "https://www.seg-social.pt/subsidio-de-doenca",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:pensao-velhice",
@@ -235,8 +235,8 @@
   {
    "id": "apoios:pensao-sobrevivencia",
    "url": "https://www.seg-social.pt/pensao-de-sobrevivencia",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:subsidio-morte",
@@ -253,20 +253,20 @@
   {
    "id": "apoios:complemento-dependencia",
    "url": "https://www.seg-social.pt/complemento-por-dependencia",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:abono-prenatal",
    "url": "https://www.seg-social.pt/abono-de-familia-pre-natal",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:assistencia-filho",
    "url": "https://www.seg-social.pt/subsidio-para-assistencia-a-filho",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:trabalhador-estudante",
@@ -277,8 +277,8 @@
   {
    "id": "apoios:cartao-europeu-saude",
    "url": "https://www.seg-social.pt/cartao-europeu-de-seguro-de-doenca",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:bupi",
