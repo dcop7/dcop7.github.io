@@ -15,7 +15,9 @@ const cl = (x, a, b) => x < a ? a : x > b ? b : x, damp = (a, b, k, dt) => a + (
 /* luzes de emergência: três clarões vermelhos, três azuis. Devolve [vermelho, azul] de 0 a 1 */
 export const clarao = (t, id = 0) => { const u = ((t * 1.45 + id * .37) % 1 + 1) % 1, f = x => x > 0 && x < .42 && (x * 1000 % 140) < 78 ? 1 : 0; return [f(u), f(u - .5)]; };
 
-export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, faixa, dentro, desvia, segue, altura, piao, diz, som, acaba, longe, esc, at, fumo }) {
+export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, faixa, dentro, desvia, segue, altura, piao, diz, som, acaba, longe, esc, at, fumo, J, estilo = 'mista' }) {
+  /* três maneiras de caçar, cada uma com o seu ponto fraco: a patrulha abalroa (e falha), as motas largam pregos (e caem), o cerco fecha a estrada (e perde-te nos saltos e túneis) */
+  const PA = estilo === 'patrulha', MT = estilo === 'motas', CE = estilo === 'cerco';
   const P = st.P, L = M.L, MO = !!P.mota, mem = [], todos = st.carros.filter(e => e.cop), cops = todos.filter(e => !e.tec), tec = todos.find(e => e.tec), muros = st.carros.filter(e => e.bl), degrau = 29 - dif * 6, em = s => ((s % L) + L) % L;
   let press = 0, nivel = 1, tNivel = 0, perdidas = 0, tPensa = 0, tAtaque = 5, tCerco = 12, cerco = 0, tBarr = 9, tPreg = 6, longeT = 0, contacto = false, folga = 0;
   const F = { barr: false, cerco: 0 };
@@ -59,7 +61,7 @@ export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, fai
       if (e.est === 'ataca' || e.est === 'prepara') { if (e.papel === 'flanco') fl++; continue; }
       let p;
       if (cerco > 0) p = !bl && !e.mota ? 'bloqueio' : fl < 2 ? 'flanco' : 'cauda';
-      else if (e.mota) p = max >= 3 && !ba && !MO && pregos !== 0 ? 'batedor' : 'flanco';
+      else if (e.mota) p = max >= (MT ? 2 : 3) && !ba && !MO && pregos !== 0 ? 'batedor' : 'flanco';
       else p = !ca ? 'cauda' : fl < (max > 3 ? 2 : 1) ? 'flanco' : max >= 3 && !bl ? 'bloqueio' : 'cauda';
       /* troca de papéis de vez em quando: não se decora o que cada um vai fazer */
       if (e.papel !== p && (e.tP || 0) <= 0) { e.papel = p; e.tP = rnd(7, 4); e.tB = 0; }
@@ -70,7 +72,7 @@ export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, fai
     /* autorização para atacar: um de cada vez, dois só com quatro estrelas */
     if (tAtaque <= 0 && !P.ar && !P.loop && !P.voo && P.inv <= 0 && P.v > 20 && perto.filter(e => e.est === 'ataca' || e.est === 'prepara').length < (max > 3 && !MO ? 2 : 1)) {
       const C = perto.filter(e => e.est === 'posto' && !e.piao && (e.papel === 'flanco' ? Math.abs(rel(e.s, P.s)) < 3.4 : e.papel === 'cauda' && !MO && rel(e.s, P.s) > -13 && rel(e.s, P.s) < 0));
-      if (C.length) { const e = C[Math.floor(Math.random() * C.length)]; e.jeito = e.papel === 'flanco' ? 'lado' : Math.random() < .5 ? 'canto' : 'empurra'; muda(e, 'prepara'); if (e.jeito === 'canto') e.lado = P.d > 0 ? -1 : 1; tAtaque = (4.9 - max * .7 - dif * .5) * rnd(1.3, .75) * (MO ? 1.4 : 1) * (max < 2 ? 1.7 : 1); }
+      if (C.length) { const e = C[Math.floor(Math.random() * C.length)]; e.jeito = e.papel === 'flanco' ? 'lado' : Math.random() < .5 ? 'canto' : 'empurra'; muda(e, 'prepara'); if (e.jeito === 'canto') e.lado = P.d > 0 ? -1 : 1; tAtaque = (4.9 - max * .7 - dif * .5) * rnd(1.3, .75) * (MO ? 1.4 : 1) * (max < 2 ? 1.7 : 1) * (PA ? .75 : 1); }
       else tAtaque = .4;
     }
   };
@@ -102,7 +104,7 @@ export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, fai
       if (e.jeito === 'empurra') { G = 6; D = e.dA; topo += 6; } else { G = e.jeito === 'canto' ? -2.7 : -.3; D = e.dA; vl = 8 + dif; k = 5; }
       const tocou = e.toq !== undefined; if (tocou || e.tE > (e.jeito === 'empurra' ? 1.3 : .8) || sai) {
         /* passou ao lado: a força toda vai contra o rail */
-        if (!tocou && !sai && e.jeito !== 'empurra' && dentro(e, e.d + e.vl * .16) !== e.d + e.vl * .16 && Math.abs(e.vl) > 4) { piao(e, Math.sign(e.vl)); P.pts += 300; P.nitro = Math.min(100, P.nitro + 12); diz('FALHARAM-TE', '#8af0c0'); som('bate', .6); }
+        if (!tocou && !sai && e.jeito !== 'empurra' && dentro(e, e.d + e.vl * (PA ? .5 : .16)) !== e.d + e.vl * (PA ? .5 : .16) && Math.abs(e.vl) > 4) { piao(e, Math.sign(e.vl)); J('finta'); som('bate', .6); }
         muda(e, 'recua'); e.tR = rnd(4.2, 2.2) - dif * .4;
       }
     }
@@ -116,14 +118,14 @@ export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, fai
     if (!livre) D = desvia(e, dentro(e, D), dt); segue(e, dt);
     const dd = e.piao ? 0 : cl((dentro(e, D) - e.d) * k, -vl, vl) * Math.min(1, e.v / 9); e.vl = damp(e.vl, dd, livre ? 14 : 9, dt); e.d += e.vl * dt;
     /* entrou depressa de mais: escorrega para fora e pode acabar no rail */
-    const exc = e.v / Math.max(12, VP(e.s)) - 1.05; if (exc > 0 && e.v > 25 && !e.ar) { const f = -Math.sign(curva(e.s)); e.d += f * Math.min(5, exc * 45) * dt; e.yaw = damp(e.yaw, -f * .3, 5, dt); const x = dentro(e, e.d); if (x !== e.d) { e.d = x; e.v *= 1 - 1.4 * dt; if (exc > .09 && Math.random() < dt * 5) { piao(e, f); if (Math.abs(g) < 60) { P.pts += 200; diz('DESPISTOU-SE', '#8af0c0'); } } } } else e.yaw = damp(e.yaw, 0, 4, dt);
+    const exc = e.v / Math.max(12, VP(e.s)) - 1.05; if (exc > 0 && e.v > 25 && !e.ar) { const f = -Math.sign(curva(e.s)); e.d += f * Math.min(5, exc * 45) * dt; e.yaw = damp(e.yaw, -f * .3, 5, dt); const x = dentro(e, e.d); if (x !== e.d) { e.d = x; e.v *= 1 - 1.4 * dt; if (exc > .09 && Math.random() < dt * 5) { piao(e, f); if (Math.abs(g) < 60) { J('finta', .7, 'DESPISTOU-SE'); } } } } else e.yaw = damp(e.yaw, 0, 4, dt);
     e.steer = e.vl / 7; e.h = damp(e.h, e.vl / Math.max(18, e.v), 8, dt); e.s += e.v * dt; altura(e, dt);
   };
 
   /* ─ barreiras: os carros vêm do outro lado, travam e atravessam-se. Fica sempre um terço da estrada livre ─ */
   const armaBarreira = max => {
     const B = muros; if (F.barr !== false && B.every(b => b.off)) F.barr = false;
-    if (F.barr !== false || tBarr > 0 || max < (barreira ? 2 : 3) || meta && dif <= .9 && !barreira || B.some(b => !b.off)) return;
+    if (F.barr !== false || tBarr > 0 || PA || MT || max < (barreira || CE ? 2 : 3) || meta && dif <= .9 && !barreira && !CE || B.some(b => !b.off)) return;
     const s = lugar(Math.max(470, P.v * 7.6), 30, 5, s => sitio(s, { ant: 210, k: 75, raio: 1 / 260 })); if (s === null) { tBarr = .6; return; }
     tBarr = 24 - dif * 3; F.barr = s; F.dita = 0; const livre = Math.floor(Math.random() * 3), pos = [-5.1, 0, 5.1].map(x => x * esc(s)).filter((_, i) => i !== livre); F.livre = livre;
     B.forEach((b, i) => Object.assign(b, limpa({ s: em(s + 62 + i * 17), d: -M.hw(s) * .55, v: 25, h: 0, yaw: 0, giro: Math.PI, sent: -1, est: 'vem', a: em(s + i * 1.5), dA: pos[i], q: i ? 1 : -1 })));
@@ -143,20 +145,23 @@ export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, fai
     if (!e.fez && g < 12 + Math.max(170, P.v * 3.6)) { e.fez = 1; e.sir = 1; /* às vezes atrapalha-se e já não vai a tempo */ if (Math.random() < .86 - .08 * (2 - dif) && sitio(em(e.s - 12))) estende(e.s - 12, Math.sign(e.d)); }
     if (g < -4) { muda(e, 'chega'); e.sir = 1; } };
   const armadilhas = (dt, max) => {
-    st.tiras = st.tiras.filter(q => rel(q.s, P.s) > -60); for (const q of st.tiras) if (q.l < q.L) { q.l = Math.min(q.L, q.l + q.L * 1.7 * dt); if (q.lado) q.d = q.lado * (q.h * .88 - q.l); } tPreg -= dt; const H = st.heli, ativo = max >= (pregos ? 2 : meta ? 9 : 4);
+    st.tiras = st.tiras.filter(q => rel(q.s, P.s) > -60); for (const q of st.tiras) if (q.l < q.L) { q.l = Math.min(q.L, q.l + q.L * 1.7 * dt); if (q.lado) q.d = q.lado * (q.h * .88 - q.l); } tPreg -= dt; const H = st.heli, ativo = !PA && (!CE || pregos) && max >= (pregos ? 2 : meta ? 9 : 4);
     if (ativo && tPreg <= 0 && !st.tiras.length && tec.est !== 'pregos') {
       const junto = s => F.barr !== false && Math.abs(rel(F.barr, s)) < 190;
       if (H.on && Math.random() < .5) { H.l = 1; tPreg = Math.max(9, 19 - dif * 3.4) * rnd(1.2, .85); }
       else if (tec.off && tec.esp <= 0) { const s = lugar(Math.max(330, P.v * 5), 30, 6, s => sitio(em(s - 12)) && !junto(s)); if (s !== null) { const l = P.d > 0 ? 1 : -1; Object.assign(tec, limpa({ s, d: l * (M.hw(s) - 1.3), est: 'pregos', sir: 1, fez: 0 })); tPreg = Math.max(9, 19 - dif * 3.4) * rnd(1.2, .85); } else tPreg = .5; }
       else tPreg = .5;
     }
-    for (const q of st.tiras) for (const e of cops) if (!e.off && !e.voo && !e.mota && e.sent > 0 && !q.u && Math.abs(rel(e.s, q.s)) < 2 && Math.abs(e.d - q.d) < q.l && e.y < .3) { q.u = 1; e.emp = 1; piao(e, Math.random() < .5 ? -1 : 1); P.pts += 300; diz('CAIU NA PRÓPRIA ARMADILHA', '#8af0c0'); }
-    const qh = heli !== false && (heli || !meta) && max >= (meta ? 2 : 3) && !M.em(M.tuneis, P.s, 70, 60) && !M.cruz.some(q => Math.abs(rel(P.s, q.b)) < 110) && !st.loops.some(q => Math.abs(rel(P.s, q)) < 120); if (qh && !H.on) { H.on = 1; H.t = 0; H.g = -90; H.d = 0; som('alerta'); diz('HELICÓPTERO', '#7ab8ff'); }
+    for (const q of st.tiras) for (const e of cops) if (!e.off && !e.voo && !e.mota && e.sent > 0 && !q.u && Math.abs(rel(e.s, q.s)) < 2 && Math.abs(e.d - q.d) < q.l && e.y < .3) { q.u = 1; e.emp = 1; piao(e, Math.random() < .5 ? -1 : 1); J('armadilha', .8, 'CAIU NA PRÓPRIA ARMADILHA'); }
+    const qh = !PA && !MT && heli !== false && (heli || !meta) && max >= (meta ? 2 : 3) && !M.em(M.tuneis, P.s, 70, 60) && !M.cruz.some(q => Math.abs(rel(P.s, q.b)) < 110) && !st.loops.some(q => Math.abs(rel(P.s, q)) < 120); if (!qh && H.on && !H.perd && M.em(M.tuneis, P.s, 70, 60)) { H.perd = 1; J('sumico', .4, 'HELICÓPTERO ÀS CEGAS'); } if (qh) H.perd = 0; if (qh && !H.on) { H.on = 1; H.t = 0; H.g = -90; H.d = 0; som('alerta'); diz('HELICÓPTERO', '#7ab8ff'); }
     if (H.on) { H.t += dt; H.g = damp(H.g, !qh ? -160 : H.l ? 44 : 16 + Math.sin(H.t * .5) * 10, 1.1, dt); H.d = damp(H.d, P.d + Math.sin(H.t * .7) * 3, 1.3, dt); const e = at(P.s + H.g, H.d); H.p = [e.x, e.y + (qh ? 11.5 : 26) + Math.sin(H.t * 1.3) * .5, e.z]; H.yaw = Math.PI / 2 - e.a; H.inc = .2; const c = at(P.s + Math.max(6, P.v * .25), P.d * .8); H.f = [c.x, c.y + .05, c.z]; if (!qh && H.g < -120) H.on = 0; if (H.l && H.g > 36) { const s = P.s + Math.max(170, P.v * 3); if (sitio(em(s))) { H.l = 0; estende(s, P.d > 1 ? 1 : -1); } else if ((H.l += dt) > 6) H.l = 0; } }
   };
 
   F.guia = guia;
   F.derrube = () => { press = Math.min(3.99, press + .22); tAtaque = Math.max(tAtaque, 1.6); };
+  F.aperta = () => { press = Math.min(3.99, Math.max(press, nivel) + .35); tNivel = 99; };
+  /* um salto limpo fura o cerco: quem ia colado perde o jogador de vista por uns segundos */
+  F.salto = () => { const C = ativos().filter(e => e.est !== 'espera' && Math.abs(rel(e.s, P.s)) < 45); if (!(cerco > 0 || CE && C.length > 1)) return; cerco = 0; tCerco = rnd(30, 20); for (const e of C) { muda(e, 'recua'); e.tR = rnd(5, 3.5); } J('sumico', .5, 'FURASTE O CERCO'); };
   F.passo = dt => {
     mem.push({ t: st.t, d: P.d, v: P.v }); while (mem.length > 2 && st.t - mem[1].t > .7) mem.shift();
     tAtaque -= dt; tCerco -= dt; tBarr -= dt; folga -= dt; cerco -= dt; tNivel += dt; F.cerco = cerco; for (const e of todos) if (e.off) e.esp -= dt;
@@ -172,7 +177,7 @@ export function policia({ st, M, dif, meta, barreira, pregos, heli, VP, rel, fai
     /* despistar: longe de todos durante uns segundos, a polícia perde uma estrela */
     if (mp < 45) contacto = true;
     longeT = contacto && mp > 95 && !st.heli.on ? longeT + dt : Math.max(0, longeT - 2 * dt); st.escapa = contacto ? cl(longeT / 4, 0, 1) : 0;
-    if (longeT > 4) { longeT = 0; contacto = false; press = Math.max(0, press - 1); perdidas = 0; folga = 6; P.pts += 1000; P.nitro = Math.min(100, P.nitro + 30); diz('DESPISTASTE-OS', '#8af0a0'); som('nivel', 2); }
+    if (longeT > 4) { longeT = 0; contacto = false; press = Math.max(0, press - 1); perdidas = 0; folga = 6; J('sumico'); som('nivel', 2); }
     const perto = ativos().some(e => Math.abs(rel(e.s, P.s)) < 10); st.cap = cl(st.cap + (P.v < 14 && perto && !P.voo ? dt / 2.8 : -dt * .7), 0, 1); if (st.cap >= 1) acaba('Apanhado!', 1); P.pts += dt * P.v * .2;
   };
   return F;

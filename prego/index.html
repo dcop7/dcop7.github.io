@@ -24,16 +24,17 @@
 <main class="inicio" id="s-inicio">
   <h1 tabindex="-1">Prego a Fundo</h1>
   <nav class="modos" aria-label="Escolhe um modo">
-    <a class="modo" href="#corrida"><img src="menu/m_corrida.webp" alt="" width="1100" height="1100"><span><strong>Corrida</strong><small>Contra cinco rivais</small></span></a>
-    <a class="modo" href="#fuga"><img src="menu/m_fuga.webp" alt="" width="1100" height="1100"><span><strong>Fuga à polícia</strong><small>Foge o mais longe que conseguires</small></span></a>
-    <a class="modo" href="#relogio"><img src="menu/m_relogio.webp" alt="" width="1100" height="1100"><span><strong>Contra-relógio</strong><small>Cada posto dá-te mais segundos</small></span></a>
+    <a class="modo" href="#corrida"><img src="menu/m_corrida.webp" alt="" width="1100" height="1100"><span><strong>Corrida</strong><small>Arrisca, acelera, derruba</small></span></a>
+    <a class="modo" href="#fuga"><img src="menu/m_fuga.webp" alt="" width="1100" height="1100"><span><strong>Fuga à polícia</strong><small>Escapa já ou arrisca por mais</small></span></a>
+    <a class="modo" href="#relogio"><img src="menu/m_relogio.webp" alt="" width="1100" height="1100"><span><strong>Contra-relógio</strong><small>Troca riscos por segundos</small></span></a>
     <a class="modo" href="#drift"><img src="menu/m_drift.webp" alt="" width="1100" height="1100"><span><strong>Drift</strong><small>100 segundos para juntar pontos</small></span></a>
   </nav>
   <section class="aventura" aria-labelledby="av-t">
     <img id="av-img" alt="" width="272" height="153">
     <div class="av-tx"><h2 id="av-t">Aventura</h2><p id="av-n"></p><div class="barra" id="av-b"><i></i></div><p class="fraco" id="av-p"></p></div>
     <a class="arranca" id="av-go">Jogar</a>
-    <a class="sec" href="#aventura">Ver os 30 níveis</a>
+    <a class="sec" href="#aventura">Ver níveis e duelos</a>
+    <a class="dia" id="dia" href="jogo.html?dia=1"><small>Desafio de hoje</small><strong id="dia-n"></strong><span id="dia-t"></span></a>
   </section>
 </main>
 
@@ -43,7 +44,9 @@
     <h1 tabindex="-1" id="m-t"></h1>
     <p id="m-d"></p>
     <fieldset class="linha"><legend>Veículo</legend><div class="seg"><label><input type="radio" name="vei" value="carro"><span>Carro</span></label><label><input type="radio" name="vei" value="mota"><span>Mota</span></label></div></fieldset>
-    <fieldset class="linha"><legend>Cor</legend><div class="cores" data-cores="cor"></div></fieldset>
+    <fieldset class="linha" id="f-mod"><legend>Carro</legend><div class="seg mods" data-mods="mod"></div></fieldset>
+    <p class="nota" id="m-mod" aria-live="polite"></p>
+    <fieldset class="linha" id="f-cor"><legend>Cor</legend><div class="cores" data-cores="cor"></div></fieldset>
     <fieldset class="linha"><legend>Dificuldade</legend><div class="seg"><label><input type="radio" name="dif" value="0"><span>Fácil</span></label><label><input type="radio" name="dif" value="1"><span>Normal</span></label><label><input type="radio" name="dif" value="2"><span>Difícil</span></label></div></fieldset>
     <p class="nota" id="m-dif" aria-live="polite"></p>
     <fieldset class="linha"><legend>Hora</legend><div class="seg"><label><input type="radio" name="hora" value="dia"><span>Dia</span></label><label><input type="radio" name="hora" value="tarde"><span>Fim de tarde</span></label><label><input type="radio" name="hora" value="noite"><span>Noite</span></label></div></fieldset>
@@ -59,8 +62,10 @@
     <h1 tabindex="-1">Aventura</h1>
     <p id="pg"></p>
     <fieldset class="niveis"><legend>Nível</legend><div class="grelha" id="nv"></div></fieldset>
+    <fieldset class="niveis"><legend class="vis">Duelos: ganha e ficas com o carro</legend><div class="grelha duelos" id="du"></div></fieldset>
+    <fieldset class="linha" id="f-mod2"><legend>Carro</legend><div class="seg mods" data-mods="mod2"></div></fieldset>
   </div>
-  <div class="sobre" aria-live="polite"><h2 id="n-n"></h2><p id="n-o"></p><p class="fraco" id="n-x"></p><p id="n-d"></p></div>
+  <div class="sobre" aria-live="polite"><h2 id="n-n"></h2><p id="n-o"></p><p class="fraco" id="n-x"></p><ul class="metas" id="n-m"></ul><p id="n-d"></p></div>
   <div class="partida"><p id="n-e"></p><a class="arranca" id="n-go">Jogar</a></div>
 </main>
 
@@ -77,7 +82,7 @@
 <main class="ajuda" id="s-ajuda">
   <h1 tabindex="-1">Como se joga</h1>
   <p>No telemóvel, usa os botões no ecrã em vez das teclas.</p>
-  <div class="cols"><section><h2>Conduzir</h2><ul><li><kbd>←</kbd> <kbd>→</kbd> viram, <kbd>↓</kbd> trava. O carro acelera sozinho.</li><li><b>Travar:</b> nas curvas apertadas, trava antes e vira depois. As placas e o aviso no ecrã têm uma a três setas: quantas mais, mais apertada é a curva.</li><li><b>Drift:</b> vira e mantém <kbd>Espaço</kbd>, ou dá um toque no travão a virar. Enche o nitro. Faíscas azuis, laranja e roxas dão um turbo cada vez maior quando largas. Drifts seguidos fazem uma cadeia que multiplica os pontos.</li><li><b>Nitro:</b> <kbd>Shift</kbd>. Outro toque com a barra a meio dá a onda de choque. Com nitro derrubas os outros carros.</li><li>Vai atrás de outro carro para aproveitar o cone de ar.</li></ul></section><section><h2>Saltos e acrobacias</h2><ul><li><b>Saltos:</b> no ar, mantém <kbd>Espaço</kbd> para rodar e larga antes de aterrar. Com <kbd>↑</kbd> ou <kbd>↓</kbd> fazes um mortal. Se aterrares torto perdes velocidade, e de lado bates.</li><li><b>Looping:</b> entra depressa e vira com a fita. Se fores devagar ou sempre em frente, cais.</li><li><b>Estrada partida:</b> as placas azuis dão a velocidade para saltar o vazio. Se caíres, voltas à estrada mas perdes tempo.</li><li><b>Estrada dividida:</b> escolhe um lado antes do muro. Um é seguro, o outro tem turbo, salto ou looping.</li></ul></section><section><h2>Perigos da estrada</h2><ul><li><b>Chuva:</b> o piso escorrega e as poças tiram-te a direção. A derrapar dentro da poça ainda consegues virar.</li><li><b>Rochas e gelo:</b> um aviso aparece antes de cada derrocada. No gelo, vira cedo e com calma.</li><li><b>Pregos:</b> furam um pneu durante 7 segundos. Salta-os, foge para o outro lado ou apanha a chave verde. Os polícias também os podem pisar.</li></ul></section><section><h2>Polícia, mota e danos</h2><ul><li><b>Polícia:</b> os faróis piscam antes de um ataque: trava ou desvia-te. Se te afastares o suficiente, despista-los.</li><li><b>Mota:</b> acelera mais e cabe entre os carros. Inclina-se antes de virar, trava melhor a direito e um choque forte deita-te ao chão.</li><li><b>Danos:</b> o desenho mostra onde bateste. A frente tira potência, a traseira tira aderência e os lados puxam a direção. A 100% ficas destruído: na fuga perdes, nos outros modos perdes tempo. A chave verde repara.</li></ul></section></div>
+  <div class="cols"><section><h2>Embalo e nitro</h2><ul><li><b>Embalo:</b> rasantes, contramão, drifts, saltos, piruetas, loopings e derrubes juntam-se num só embalo. Truques diferentes sobem o multiplicador. Repetir o mesmo vale cada vez menos.</li><li><b>Guardar:</b> <kbd>Shift</kbd> guarda o embalo e transforma-o em nitro. Se o tempo acabar, só guardas metade. Se bateres com força, perdes tudo.</li><li><b>PREGO A FUNDO:</b> com a barra cheia, o nitro é muito mais forte. Enche-a outra vez a arriscar e podes ligar outro.</li><li>Travar apaga o nitro e guarda o que sobra na barra. Com nitro derrubas os outros carros.</li><li><b>O que ganhas ao guardar:</b> nitro em todos os modos. Na fuga aumenta o prémio e, a partir de ×3, repara o carro. No contra-relógio dá segundos. No drift dá pontos, e uma pancada tira-te metade do embalo, ou mais se for grande.</li></ul></section><section><h2>Conduzir</h2><ul><li><kbd>←</kbd> <kbd>→</kbd> viram, <kbd>↓</kbd> trava. O carro acelera sozinho.</li><li><b>Travar:</b> nas curvas apertadas, trava antes e vira depois. As placas e o aviso no ecrã têm uma a três setas: quantas mais, mais apertada é a curva.</li><li><b>Drift:</b> vira e mantém <kbd>Espaço</kbd>, ou dá um toque no travão a virar. Faíscas azuis, laranja e roxas dão um turbo cada vez maior quando largas.</li><li><kbd>R</kbd> recomeça na hora. <kbd>P</kbd> faz pausa.</li><li>Vai atrás de outro carro para aproveitar o cone de ar.</li></ul></section><section><h2>Saltos e acrobacias</h2><ul><li><b>Saltos:</b> no ar, mantém <kbd>Espaço</kbd> para rodar e larga antes de aterrar. Com <kbd>↑</kbd> ou <kbd>↓</kbd> fazes um mortal. Se aterrares torto perdes velocidade, e de lado bates.</li><li><b>Looping:</b> entra depressa e vira com a fita. Se fores devagar ou sempre em frente, cais.</li><li><b>Estrada partida:</b> as placas azuis dão a velocidade para saltar o vazio. Se caíres, voltas à estrada mas perdes tempo.</li><li><b>Estrada dividida:</b> escolhe um lado antes do muro. Um é seguro, o outro tem turbo, salto ou looping.</li></ul></section><section><h2>Perigos da estrada</h2><ul><li><b>Chuva:</b> o piso escorrega e as poças tiram-te a direção. A derrapar dentro da poça ainda consegues virar.</li><li><b>Rochas e gelo:</b> um aviso aparece antes de cada derrocada. No gelo, vira cedo e com calma.</li><li><b>Pregos:</b> furam um pneu durante 7 segundos. Salta-os, foge para o outro lado ou apanha a chave verde. Os polícias também os podem pisar.</li></ul></section><section><h2>Polícia, mota e danos</h2><ul><li><b>Saídas:</b> ao fim dos quilómetros pedidos aparece uma saída verde à direita. Entra e escapas com o prémio. Passa ao lado e a próxima vale mais, mas se fores apanhado perdes três quartos.</li><li><b>Patrulha:</b> abalroa. Os faróis piscam antes: desvia-te e é ela que bate.</li><li><b>Motas:</b> largam pregos, mas um encosto deita-as ao chão.</li><li><b>Cerco:</b> barreiras e helicóptero. Um salto limpo ou um túnel fazem-nos perder-te.</li><li><b>Pilhas na berma:</b> passa de raspão pela estaca amarela e larga-as em cima de quem vem atrás.</li><li><b>Mota:</b> acelera mais e cabe entre os carros. Inclina-se antes de virar, trava melhor a direito e um choque forte deita-te ao chão.</li><li><b>Danos:</b> o desenho mostra onde bateste. A frente tira potência, a traseira tira aderência e os lados puxam a direção. A 100% ficas destruído: na fuga perdes, nos outros modos perdes tempo. A chave verde repara.</li></ul></section></div>
   <p><a href="../#games/prego-classico">Jogar a versão anterior, com os seis mundos</a></p>
   <footer>Carro: Car Concept, Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0 (modificado). Texturas, céus, rochas e algumas árvores: Poly Haven, CC0. Motas, pilotos, casas e restante vegetação: originais.</footer>
 </main>

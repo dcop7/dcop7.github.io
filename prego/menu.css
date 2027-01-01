@@ -62,6 +62,14 @@ body:not([data-ecra=inicio]) #jogos,body[data-ecra=inicio] #menu,body[data-ecra=
 .arranca:active{transform:translateY(2px)}
 .arranca[aria-disabled=true]{background:#33495a;color:#c4d3dd;cursor:not-allowed}
 
+/* desafio do dia: muda todos os dias, sem castigo para quem falha um */
+.dia{display:grid;gap:2px;padding:10px 20px 11px;border-radius:8px;background:var(--painel);text-decoration:none;min-width:230px;border-left:6px solid var(--amarelo)}
+.dia:hover{background:#275779}
+.dia small{color:var(--ceu);font-size:13px}
+.dia strong{font-style:italic;font-weight:900;font-size:20px;line-height:1.1}
+.dia span{font-size:14px}
+.dia.ok span{color:var(--amarelo)}
+
 /* ─ palco ─ */
 .palco{display:none;position:fixed;inset:0;overflow:hidden;background:var(--noite)}
 body[data-ecra=modo] .palco,body[data-ecra=aventura] .palco{display:block}
@@ -127,6 +135,15 @@ input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 .grelha input:checked+span{background:var(--amarelo);color:var(--tinta);box-shadow:none}
 .grelha input:checked+span small,.grelha input:checked+span svg{color:var(--tinta)}
 #n-d{margin-top:10px}
+.metas{list-style:none;display:grid;gap:3px;justify-items:end;margin:4px 0 8px;font-weight:600}
+.metas li::after{content:"☆";margin-left:9px;color:var(--ceu);font-size:20px;line-height:1}
+.metas .ok::after{content:"★";color:var(--amarelo)}
+.grelha.duelos{grid-template-columns:repeat(5,1fr)}
+.grelha.duelos span{font-size:clamp(13px,1.15vw,17px);height:54px}
+.mods{flex-wrap:wrap}.mods label{flex:1 1 30%}.mods span{min-height:34px}
+.mods .fech span{color:#7f9bad}.mods .fech,.mods .fech input{cursor:not-allowed}
+.mods .fech span{font-weight:500;text-decoration:line-through 1px #5f7d91}
+.niv .grelha:not(.duelos) span{height:clamp(44px,8.2vh,84px)}.niv .mods{flex-wrap:nowrap}.niv .mods label{flex:1 1 auto}.niv .mods span{padding:0 6px;font-size:13.5px}.niv .mods .fech{display:none}
 #n-e{font-size:17px}#n-e b{color:var(--amarelo);font-size:26px;letter-spacing:3px}
 
 /* ─ opções e ajuda ─ */
@@ -176,7 +193,8 @@ footer{margin-top:22px;color:var(--ceu);font-size:14px}
   .aventura img{width:86px;height:64px}
   #av-n{font-size:17px}.aventura .fraco,.aventura h2{font-size:13px}.barra{margin:4px 0 3px}
   .aventura .arranca{font-size:20px;padding:14px 18px 15px;margin:0}
-  .sec{grid-column:1/-1;padding:4px;text-align:center}
+  .sec{grid-column:1/-1;padding:4px;text-align:center}.dia{grid-column:1/-1;padding:8px 14px 9px}
+  .metas{justify-items:start}.metas li::after{float:left;margin:0 8px 0 0}.grelha.duelos span{height:46px;font-size:12.5px}
   .palco{position:absolute;bottom:auto;height:318px}
   .palco img{height:132%;object-position:78% 50%}
   .palco::after{background:linear-gradient(#0d2436f0 0,#0d2436b8 150px,#0d243600 235px),linear-gradient(0deg,#0d2436 0,#0d243600 70px)}
