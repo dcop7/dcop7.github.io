@@ -1,4 +1,4 @@
-const CACHE = 'dcop7-v385';
+const CACHE = 'dcop7-v386';
 const STATIC = [
   '/',
   '/index.html',

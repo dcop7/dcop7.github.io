@@ -55,6 +55,9 @@ export const compacta = (r, mat) => {
 /* rodas do trânsito: muito detalhe para o tamanho que têm no ecrã */
 export const alivia = (r, cel) => { const F = new Map(); r.traverse(m => { if (m.isMesh && /^Wheel/.test(m.parent.name)) { const g = m.geometry; if (!F.has(g)) F.set(g, simples(plano(g), cel / m.getWorldScale(v).x)); m.geometry = F.get(g); } }); };
 
+/* silhueta de uma só peça, para o fantasma */
+export const silhueta = (raiz, W) => { const l = []; raiz.traverse(m => { if (m.isMesh && !(m.material.transparent && !m.isSkinnedMesh)) l.push(m); }); return simples(recolhe(l, raiz), W, 1); };
+
 /* versão de longe (duas ou três peças) e sombra (uma peça) para cada carro ou mota */
 const GL = new WeakMap(), GJ = new Map();
 export const longe = (c, chave, W, mMec, mSom) => {
