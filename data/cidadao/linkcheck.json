@@ -1,8 +1,8 @@
 {
- "generated": "2027-01-01T18:05:34.265Z",
+ "generated": "2027-01-02T05:48:32.708Z",
  "total": 84,
  "broken": 0,
- "unknown": 38,
+ "unknown": 34,
  "results": [
   {
    "id": "apoios:irs-jovem",
@@ -61,8 +61,8 @@
   {
    "id": "apoios:tarifa-social-energia",
    "url": "https://www.dgeg.gov.pt/",
-   "status": 200,
-   "ok": true
+   "status": 0,
+   "ok": null
   },
   {
    "id": "apoios:tarifa-social-net",
@@ -241,32 +241,32 @@
   {
    "id": "apoios:subsidio-morte",
    "url": "https://www.seg-social.pt/subsidio-por-morte",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:reembolso-funeral",
    "url": "https://www.seg-social.pt/subsidio-de-funeral",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:complemento-dependencia",
    "url": "https://www.seg-social.pt/complemento-por-dependencia",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:abono-prenatal",
    "url": "https://www.seg-social.pt/abono-de-familia-pre-natal",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:assistencia-filho",
    "url": "https://www.seg-social.pt/subsidio-para-assistencia-a-filho",
-   "status": 0,
-   "ok": null
+   "status": 403,
+   "ok": true
   },
   {
    "id": "apoios:trabalhador-estudante",
